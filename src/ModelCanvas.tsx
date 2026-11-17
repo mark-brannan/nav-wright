@@ -50,7 +50,8 @@ import { blockTriangles, growPrism, specBlock } from './specBlock.js';
 import type { BlockSpec } from './specBlock.js';
 import type { SilhouetteVariant } from './silhouette.js';
 import { SILHOUETTE_COLOR } from './silhouette.js';
-import { DEFAULT_TILT } from './tilt.js';
+import { DEFAULT_TILT, MAX_TILT, MIN_TILT } from './tilt.js';
+import { PoleOrbitRig } from './PoleOrbitRig.js';
 import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD, postEffectsOn } from './exposure.js';
 import { PostEffects } from './PostEffects.js';
 import type { WaterReflection as Reflection } from './reflection.js';
@@ -687,7 +688,10 @@ function OrbitRig({
   useEffect(() => {
     const r = reported.current;
     if (r && !r.seat && near(r.theta, theta) && near(r.tilt, tilt)) return;
-    reported.current = { theta, tilt, seat: true };
+    // Seated where the camera can go, so a wrapped tilt from the bearing
+    // view does not echo back clamped and pull that view in with it.
+    const seated = Math.min(MAX_TILT, Math.max(MIN_TILT, tilt));
+    reported.current = { theta, tilt: seated, seat: true };
     // At theta 90 the bow falls to the right of the frame, as it does in
     // the 2D profile.
     camera.position.set(...orbitPosition(theta, tilt));
@@ -709,6 +713,10 @@ function OrbitRig({
         if (!c) return;
         const next = orbitAngles(c.getAzimuthalAngle(), c.getPolarAngle());
         const prev = reported.current;
+        // Over a pole the azimuth is undefined and OrbitControls reads it as
+        // 0 (theta 90): keep the heading, or a tilt seated at 90 drags theta
+        // round to 90 with it.
+        if (prev && Math.abs(next.tilt) >= MAX_TILT) next.theta = prev.theta;
         const sameTheta = prev !== null && near(prev.theta, next.theta);
         const sameTilt = prev !== null && near(prev.tilt, next.tilt);
         if (sameTheta && sameTilt) return;
@@ -752,6 +760,7 @@ export function ModelCanvas({
   bloom = 0,
   bloomRadius = DEFAULT_BLOOM_RADIUS,
   bloomThreshold = DEFAULT_BLOOM_THRESHOLD,
+  overPole = false,
   label,
   fallback = <div className="scene-3d" />,
   loading,
@@ -835,6 +844,11 @@ export function ModelCanvas({
   /** The luminance, 0..1, below which nothing blooms. Default
    *  DEFAULT_BLOOM_THRESHOLD. */
   bloomThreshold?: number;
+  /** Let `tilt` wrap past the poles (tilt.ts): the camera goes over her
+   * and on, upside down, in the bearing view's own orbit (PoleOrbitRig)
+   * rather than OrbitControls. `inViewAt` is then where the viewer stands:
+   * pass viewerAt(theta, tilt).bearing. Default off: -90..90. */
+  overPole?: boolean;
   /** Draw her flat, in one unlit colour, from the waterline's level (tilt
    * 0): her own mesh, or a block built from her spec (`blockSpec`). See
    * SilhouetteVariant. Undefined draws the shaded, orbitable model. */
@@ -887,17 +901,30 @@ export function ModelCanvas({
           color={night ? '#8aa2c8' : '#ffffff'}
         />
         <directionalLight position={[-4, 3, -3]} intensity={night ? 0.06 * moonlight : 0.3} />
-        <OrbitRig
-          theta={theta}
-          onTheta={(t) => {
-            if (inViewAt !== undefined) setSeenFrom(t);
-            onTheta?.(t);
-          }}
-          tilt={level ? 0 : tilt}
-          onTilt={level ? undefined : onTilt}
-          pan={pan && !level}
-          level={level}
-        />
+        {overPole ? (
+          <PoleOrbitRig
+            theta={theta}
+            onTheta={onTheta}
+            tilt={level ? 0 : tilt}
+            onTilt={level ? undefined : onTilt}
+            onSeen={(b) => {
+              if (inViewAt !== undefined) setSeenFrom(b);
+            }}
+            level={level}
+          />
+        ) : (
+          <OrbitRig
+            theta={theta}
+            onTheta={(t) => {
+              if (inViewAt !== undefined) setSeenFrom(t);
+              onTheta?.(t);
+            }}
+            tilt={level ? 0 : tilt}
+            onTilt={level ? undefined : onTilt}
+            pan={pan && !level}
+            level={level}
+          />
+        )}
         <Suspense fallback={<Pending onPending={setPending} />}>
           {block ? (
             <BlockHull
