@@ -11,7 +11,7 @@ import type { PlacedLight } from './placement.js';
 import type { SceneLabels } from './labels.js';
 import { defaultSceneLabels } from './labels.js';
 import { bearingLabel } from './bearing.js';
-import { Glow, lightFill, polar, sectorPath } from './svg.js';
+import { Glow, lightFill, polar, ringKey, sectorPath } from './svg.js';
 import type { HullStyle } from './hullStyles.js';
 import { useHullStylePaint } from './hullStyles.js';
 import type { PlacedShape } from './shapes.js';
@@ -56,10 +56,6 @@ export function planThetaForKey(theta: number, key: string, shift = false): numb
 }
 
 const three = (b: number) => String(b).padStart(3, '0');
-
-/** A ring's identity: one colour over one arc. */
-const ringKey = (color: string, arc: NonNullable<PlacedLight['arc']>) =>
-  `${color}:${arc.from_deg}:${arc.to_deg}`;
 
 interface Ring {
   key: string;
