@@ -139,7 +139,7 @@ export function PlanView({
     const x = ((e.clientX - rect.left) / rect.width) * SIZE - C;
     const y = ((e.clientY - rect.top) / rect.height) * SIZE - C;
     const deg = (Math.atan2(x, -y) * 180) / Math.PI;
-    onTheta(Math.round((deg + 360) % 360));
+    onTheta(wrapDegrees(Math.round(deg)));
   };
 
   const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
@@ -236,12 +236,15 @@ export function PlanView({
         {numbers}
         {words.map(([b, w]) => {
           const [x, y] = polar(C, C, ROSE_R - 22, b);
+          // the beam words run along the rose, as ahead and astern do, clear of the rings
+          const along = b === 90 ? 90 : b === 270 ? -90 : 0;
           return (
             <text
               key={b}
               x={x}
               y={y}
-              textAnchor={b === 90 ? 'end' : b === 270 ? 'start' : 'middle'}
+              transform={along ? `rotate(${along} ${x} ${y})` : undefined}
+              textAnchor="middle"
               dominantBaseline="central"
               fontSize={9}
               fill="var(--accent-soft)"

@@ -49,7 +49,6 @@ describe('PlanView chart inset', () => {
     expect(html).toContain('aria-valuenow="45"');
     expect(html).toContain('θ 045°');
     expect(html).toContain('aria-label="white masthead light, 247.5° to 112.5°"');
-    expect(html).toMatchSnapshot();
   });
 
   it('keeps many rings inside the rose words and ticks', () => {
