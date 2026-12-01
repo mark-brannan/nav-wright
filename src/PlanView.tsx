@@ -139,6 +139,7 @@ export function PlanView({
   };
 
   const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const next = planThetaForKey(t, e.key, e.shiftKey);
     if (next === null) return;
     e.preventDefault();
@@ -254,7 +255,7 @@ export function PlanView({
 
       {rings.map((r, i) => {
         const r0 = RING_R0 + i * ringStep;
-        const lit = active === null || active === r.key;
+        const lit = activeRing === null || activeRing === r;
         const [ax0, ay0] = polar(C, C, r0, r.from);
         const [ax1, ay1] = polar(C, C, r0 + ringW, r.from);
         const [bx0, by0] = polar(C, C, r0, r.to);
@@ -277,10 +278,10 @@ export function PlanView({
             <path
               d={sectorPath(C, C, r0, r0 + ringW, r.from, r.to)}
               fill={lightFill(r.color)}
-              opacity={active === r.key ? 0.62 : lit ? 0.3 : 0.12}
+              opacity={activeRing === r ? 0.62 : lit ? 0.3 : 0.12}
               stroke={lightFill(r.color)}
               strokeOpacity={lit ? 0.8 : 0.3}
-              strokeWidth={active === r.key ? 1.6 : 1}
+              strokeWidth={activeRing === r ? 1.6 : 1}
             />
             {/* the sector's edges, so overlapping rings read where each starts and stops */}
             {!full && (
@@ -314,7 +315,7 @@ export function PlanView({
         x1={C}
         y1={C - 74}
         x2={C}
-        y2={C - (ROSE_R - 12)}
+        y2={C - (ROSE_R - 32)}
         stroke="var(--grid-line)"
         strokeWidth={1}
         strokeDasharray="2 5"

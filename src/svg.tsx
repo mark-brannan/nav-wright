@@ -136,13 +136,13 @@ export function polar(cx: number, cy: number, r: number, bearingDeg: number): [n
   return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
 }
 
-/** Annulus sector from bearing `from` clockwise to `to`. */
 /** A light ring's identity: one colour over one arc. PlanView, the situation
  *  view and the tow view all stack one ring per key. */
 export function ringKey(color: string, arc: { from_deg: number; to_deg: number }): string {
   return `${color}:${arc.from_deg}:${arc.to_deg}`;
 }
 
+/** Annulus sector from bearing `from` clockwise to `to`. */
 export function sectorPath(
   cx: number,
   cy: number,
