@@ -10,7 +10,8 @@
   "hullForm": "trireme, three files of oars, waterline ram, aphlaston aft",
   "rig": "single square sail",
   "propulsion": [
-    "oars"
+    "oars",
+    "sail"
   ],
   "shows": [
     "masts",

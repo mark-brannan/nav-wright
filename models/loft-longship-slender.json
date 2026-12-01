@@ -10,14 +10,15 @@
   "hullForm": "clinker-built longship, double-ended, high stem and sternpost",
   "rig": "single square sail",
   "propulsion": [
-    "oars"
+    "oars",
+    "sail"
   ],
   "shows": [
     "masts",
     "yards"
   ],
   "loaM": 30,
-  "beamM": 3.4,
+  "beamM": 3,
   "draftM": null,
   "nominal": true,
   "fitLengthM": [
