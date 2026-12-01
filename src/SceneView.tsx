@@ -9,7 +9,7 @@ import type { SceneLabels } from './labels.js';
 import { defaultSceneLabels } from './labels.js';
 import { fitScale, pairLayout, toScreen } from './sceneGeometry.js';
 import { SceneEnvBackdrop, type SceneEnv } from './sceneEnv.js';
-import { Glow, lightFill, sectorPath } from './svg.js';
+import { Glow, lightFill, ringKey, sectorPath } from './svg.js';
 
 export interface SceneVessel {
   hull: Hull;
@@ -41,7 +41,7 @@ export function ringsOf(placed: PlacedLight[]): PlacedLight[] {
   const seen = new Set<string>();
   return placed.filter((l) => {
     if (l.arc === null) return false;
-    const k = `${l.color}:${l.arc.from_deg}:${l.arc.to_deg}`;
+    const k = ringKey(l.color, l.arc);
     if (seen.has(k)) return false;
     seen.add(k);
     return true;
