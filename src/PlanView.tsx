@@ -29,6 +29,8 @@ const ROSE_NUM_R = 208;
 const RING_R0 = 84;
 const RING_STEP = 13;
 const RING_W = 11;
+/** The outermost ring ends here, inside the rose's words and ticks. */
+const RING_MAX = 170;
 /** The lines where the sidelights and masthead light cut off, and dead ahead. */
 const CUTOFFS = [112.5, 247.5] as const;
 
@@ -55,6 +57,10 @@ export function planThetaForKey(theta: number, key: string, shift = false): numb
 
 const three = (b: number) => String(b).padStart(3, '0');
 
+/** A ring's identity: one colour over one arc. */
+const ringKey = (color: string, arc: NonNullable<PlacedLight['arc']>) =>
+  `${color}:${arc.from_deg}:${arc.to_deg}`;
+
 interface Ring {
   key: string;
   color: string;
@@ -69,7 +75,7 @@ export function planRings(placed: PlacedLight[]): Ring[] {
   const names = new Map<string, string[]>();
   for (const l of placed) {
     if (l.arc === null) continue;
-    const k = `${l.color}:${l.arc.from_deg}:${l.arc.to_deg}`;
+    const k = ringKey(l.color, l.arc);
     const name = `${l.color} ${l.name ?? l.lightId.replace(/^light:/, '').replace(/_/g, ' ')}`;
     if (!names.has(k)) {
       names.set(k, []);
@@ -115,7 +121,12 @@ export function PlanView({
 
   const arcLights = day ? [] : placed.filter((l) => l.arc !== null);
   const rings = planRings(arcLights);
-  const ringKeyOf = (l: PlacedLight) => `${l.color}:${l.arc!.from_deg}:${l.arc!.to_deg}`;
+  // Rings close up as their count grows, so the outermost always ends by RING_MAX.
+  const ringStep = Math.min(
+    RING_STEP,
+    (RING_MAX - RING_R0 - RING_W) / Math.max(rings.length - 1, 1),
+  );
+  const ringW = Math.min(RING_W, Math.max(ringStep - 2, 2));
   const activeRing = rings.find((r) => r.key === active) ?? null;
 
   const hullPath =
@@ -243,12 +254,12 @@ export function PlanView({
       </g>
 
       {rings.map((r, i) => {
-        const r0 = RING_R0 + i * RING_STEP;
+        const r0 = RING_R0 + i * ringStep;
         const lit = active === null || active === r.key;
         const [ax0, ay0] = polar(C, C, r0, r.from);
-        const [ax1, ay1] = polar(C, C, r0 + RING_W, r.from);
+        const [ax1, ay1] = polar(C, C, r0 + ringW, r.from);
         const [bx0, by0] = polar(C, C, r0, r.to);
-        const [bx1, by1] = polar(C, C, r0 + RING_W, r.to);
+        const [bx1, by1] = polar(C, C, r0 + ringW, r.to);
         const full = (r.to - r.from + 360) % 360 === 0;
         const name = sectorName(r.names, r.from, r.to);
         return (
@@ -265,7 +276,7 @@ export function PlanView({
           >
             <title>{name}</title>
             <path
-              d={sectorPath(C, C, r0, r0 + RING_W, r.from, r.to)}
+              d={sectorPath(C, C, r0, r0 + ringW, r.from, r.to)}
               fill={lightFill(r.color)}
               opacity={active === r.key ? 0.62 : lit ? 0.3 : 0.12}
               stroke={lightFill(r.color)}
@@ -309,46 +320,47 @@ export function PlanView({
         strokeWidth={1}
         strokeDasharray="2 5"
       />
-      {CUTOFFS.map((b) => {
-        const [x1, y1] = polar(C, C, 74, b);
-        const [x2, y2] = polar(C, C, ROSE_R + 30, b);
-        const starboard = b < 180;
-        const lx = starboard ? SIZE - 8 : 8;
-        return (
-          <g key={b} className="plan-cutoff">
-            <line
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke="var(--accent-soft)"
-              strokeOpacity={0.55}
-              strokeWidth={1}
-              strokeDasharray="3 4"
-            />
-            <text
-              x={lx}
-              y={y2 + 22}
-              textAnchor={starboard ? 'end' : 'start'}
-              fontSize={11}
-              fontWeight={600}
-              fill="var(--accent-soft)"
-            >
-              {`${b}°`}
-            </text>
-            <text
-              x={lx}
-              y={y2 + 35}
-              textAnchor={starboard ? 'end' : 'start'}
-              fontSize={9.5}
-              fill="var(--accent-soft)"
-              fillOpacity={0.8}
-            >
-              {abaftBeam}
-            </text>
-          </g>
-        );
-      })}
+      {arcLights.length > 0 &&
+        CUTOFFS.map((b) => {
+          const [x1, y1] = polar(C, C, 74, b);
+          const [x2, y2] = polar(C, C, ROSE_R + 30, b);
+          const starboard = b < 180;
+          const lx = starboard ? SIZE - 8 : 8;
+          return (
+            <g key={b} className="plan-cutoff">
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="var(--accent-soft)"
+                strokeOpacity={0.55}
+                strokeWidth={1}
+                strokeDasharray="3 4"
+              />
+              <text
+                x={lx}
+                y={y2 + 22}
+                textAnchor={starboard ? 'end' : 'start'}
+                fontSize={11}
+                fontWeight={600}
+                fill="var(--accent-soft)"
+              >
+                {`${b}°`}
+              </text>
+              <text
+                x={lx}
+                y={y2 + 35}
+                textAnchor={starboard ? 'end' : 'start'}
+                fontSize={9.5}
+                fill="var(--accent-soft)"
+                fillOpacity={0.8}
+              >
+                {abaftBeam}
+              </text>
+            </g>
+          );
+        })}
 
       <path d={hullPath} fill="var(--hull-fill)" stroke="var(--hull-stroke)" strokeWidth={1.5} />
       {/* lights at their true positions on the hull */}
@@ -358,7 +370,7 @@ export function PlanView({
           x={C + l.py * HULL_SCALE}
           y={C - l.fx * HULL_SCALE}
           color={l.color}
-          r={active === ringKeyOf(l) ? 5 : 3.2}
+          r={l.arc && active === ringKey(l.color, l.arc) ? 5 : 3.2}
           flashing={l.character === 'flashing'}
         />
       ))}

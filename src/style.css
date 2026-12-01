@@ -92,7 +92,8 @@
 }
 
 .plan-svg {
-  max-width: 440px;
+  /* the plan's canvas side (SIZE in PlanView.tsx), so its text draws at full size */
+  max-width: 520px;
   margin: 0 auto;
   cursor: crosshair;
 }

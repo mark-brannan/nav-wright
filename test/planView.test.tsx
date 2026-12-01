@@ -52,6 +52,30 @@ describe('PlanView chart inset', () => {
     expect(html).toMatchSnapshot();
   });
 
+  it('keeps many rings inside the rose words and ticks', () => {
+    const { hull, placed } = scene();
+    const base = placed.find((l) => l.arc !== null)!;
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      ...base,
+      key: `ring-${i}`,
+      arc: { from_deg: i * 20, to_deg: i * 20 + 90 },
+    }));
+    const html = renderToStaticMarkup(
+      <PlanView hull={hull} placed={many} theta={0} onTheta={() => {}} />,
+    );
+    const radii = [...html.matchAll(/A([\d.]+),/g)].map((m) => Number(m[1]));
+    expect(radii).toHaveLength(24);
+    expect(Math.max(...radii)).toBeLessThanOrEqual(170);
+  });
+
+  it('draws no cutoff captions by day, when no sector shows', () => {
+    const { hull, placed } = scene();
+    const html = renderToStaticMarkup(
+      <PlanView hull={hull} placed={placed} theta={0} onTheta={() => {}} time="day" />,
+    );
+    expect(html).not.toContain('abaft the beam');
+  });
+
   it('moves θ with the arrow keys, wrapping through 0', () => {
     expect(planThetaForKey(0, 'ArrowRight')).toBe(1);
     expect(planThetaForKey(0, 'ArrowLeft')).toBe(359);
