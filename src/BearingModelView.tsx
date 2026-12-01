@@ -25,7 +25,7 @@ import { K_PRESCRIBED, rangeVisibility, sectorIntensity } from './sectorProfile.
 import type { LightGlow } from './halo.js';
 import { haloProfile } from './halo.js';
 import { glowProfile } from './svg.js';
-import { FLASH_ON_S, mergeLanterns } from './lantern.js';
+import { FLASH_ON_S, singleLanternIntensity } from './lantern.js';
 import type { BenchyLabels } from './benchyLabels.js';
 import { defaultBenchyLabels } from './benchyLabels.js';
 import type { SilhouetteVariant } from './silhouette.js';
@@ -135,8 +135,8 @@ export function BearingModelView({
   /** Draw a combined fixture (tricolor) as one lantern, in the colour facing
    *  the viewer, as BearingView does. Default off: one dot per sector. */
   singleLantern?: boolean;
-  /** Flash rate in flashes per minute for flashing lights (see declaredFlashRate), as BearingView. Default: a 1.2 s period. */
   /** Flash rate in flashes per minute for flashing lights (see declaredFlashRate), as BearingView. Default: a 1.2 s period on the 3D canvas, the stylesheet's cycle on the flat fallback. */
+  flashesPerMinute?: number;
   /** Seconds each flash stays lit, from the start of its period. 3D only. Default 0.35. */
   flashOnSeconds?: number;
   /** Annex I §10 vertical sectors (see verticalSector.ts): each light dims
@@ -199,17 +199,7 @@ export function BearingModelView({
         defectIntensity(light, saltedLens, tiredBulb)
       );
     };
-    if (!singleLantern) return base;
-    // One lantern per combined fixture: of the members that show at this
-    // bearing, only the one facing the viewer keeps its intensity.
-    let kept: { at: number; keys: Set<string> } | undefined;
-    return (light, at) => {
-      if (kept?.at !== at) {
-        const shown = placed.filter((l) => base(l, at) > 0);
-        kept = { at, keys: new Set(mergeLanterns(shown, at).map((l) => l.key)) };
-      }
-      return kept.keys.has(light.key) ? base(light, at) : 0;
-    };
+    return singleLantern ? singleLanternIntensity(placed, base) : base;
   }, [
     sectorProfile,
     rangeDropout,

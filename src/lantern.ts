@@ -4,6 +4,8 @@
 // viewer, instead of a cluster of dots. Pure; placement is untouched.
 
 import type { Arc } from 'colregs-engine/schema';
+import type { PlacedLight } from './placement.js';
+import type { LightIntensity } from './sectorProfile.js';
 import { flashPeriodSeconds } from './svg.js';
 
 export interface LanternMember {
@@ -65,6 +67,26 @@ export function mergeLanterns<T extends LanternMember>(inView: readonly T[], the
     out[at] = { ...winner, intensity: Math.min(1, (kept.intensity ?? 1) + b) };
   }
   return out;
+}
+
+/** `base` with one lantern per combined fixture, as `mergeLanterns` draws
+ *  it in the flat view: at each bearing the members `base` lights are
+ *  merged, the lantern's member reads the merged brightness (so it does not
+ *  dip across a division), and every other member reads 0. */
+export function singleLanternIntensity(
+  placed: readonly PlacedLight[],
+  base: LightIntensity,
+): LightIntensity {
+  let kept: { at: number; by: Map<string, number> } | undefined;
+  return (light, at) => {
+    if (kept?.at !== at) {
+      const shown = placed
+        .map((l) => ({ ...l, intensity: base(l, at) }))
+        .filter((l) => l.intensity > 0);
+      kept = { at, by: new Map(mergeLanterns(shown, at).map((l) => [l.key, l.intensity])) };
+    }
+    return kept.by.get(light.key) ?? 0;
+  };
 }
 
 /** Today's 3D flash: a 1.2 s period, on for the first 0.35 s. */

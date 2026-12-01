@@ -381,11 +381,8 @@ function Playground() {
 
   const hull = allHulls[hullKey];
 
-  const look = lookProps(
-    urlState,
-    flashRateOn ? declaredFlashRate(lightsData, 'light:flashing') : undefined,
-    dropout,
-  );
+  const flashRate = flashRateOn ? declaredFlashRate(lightsData, 'light:flashing') : undefined;
+  const look = lookProps(urlState, flashRate, dropout);
   const [copied, setCopied] = useState(false);
   const copyLook = () => {
     if (!look) return;
@@ -627,9 +624,7 @@ function Playground() {
                   rangeGlow={rangeGlow}
                   haze={haze}
                   singleLantern={singleLantern}
-                  flashesPerMinute={
-                    flashRateOn ? declaredFlashRate(lightsData, 'light:flashing') : undefined
-                  }
+                  flashesPerMinute={flashRate}
                   flashOnSeconds={flashOnSeconds}
                   verticalSector={verticalSector}
                   heel={heel}
@@ -671,9 +666,7 @@ function Playground() {
                       rangeGlow={rangeGlow}
                       haze={haze}
                       singleLantern={singleLantern}
-                      flashesPerMinute={
-                        flashRateOn ? declaredFlashRate(lightsData, 'light:flashing') : undefined
-                      }
+                      flashesPerMinute={flashRate}
                       flashOnSeconds={flashOnSeconds}
                       verticalSector={verticalSector}
                       heel={heel}
@@ -718,9 +711,7 @@ function Playground() {
                 rangeGlow={rangeGlow}
                 lightRangesNm={lightRangesNm}
                 sectorProfile={sectorProfile}
-                flashesPerMinute={
-                  flashRateOn ? declaredFlashRate(lightsData, 'light:flashing') : undefined
-                }
+                flashesPerMinute={flashRate}
                 labels={labels}
               />
             </figure>
@@ -1097,9 +1088,7 @@ function Playground() {
             rangeGlow={rangeGlow}
             lightRangesNm={lightRangesNm}
             sectorProfile={sectorProfile}
-            flashesPerMinute={
-              flashRateOn ? declaredFlashRate(lightsData, 'light:flashing') : undefined
-            }
+            flashesPerMinute={flashRate}
             labels={labels}
             controls={false}
           />

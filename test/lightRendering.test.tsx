@@ -8,8 +8,9 @@ import type { LightsData } from 'colregs-engine/schema';
 import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { BearingView } from '../src/BearingView.js';
 import { selectHull } from '../src/hulls.js';
-import { flashLit, mergeLanterns } from '../src/lantern.js';
+import { flashLit, mergeLanterns, singleLanternIntensity } from '../src/lantern.js';
 import { ANNEX_I_PROFILE, sectorIntensity } from '../src/sectorProfile.js';
+import type { LightIntensity } from '../src/sectorProfile.js';
 import type { PlacedLight } from '../src/placement.js';
 import { declaredFlashRate, flashPeriodSeconds, glowProfile, lightRangesFor } from '../src/svg.js';
 
@@ -113,6 +114,13 @@ describe('single lantern', () => {
     const html = view(tricolor, 115, { singleLantern: true, sectorProfile: ANNEX_I_PROFILE });
     expect(html).not.toMatch(/<g opacity="0\.\d+"><g/);
     expect(dots(html)).toBe(1);
+  });
+  it('in 3D keeps the merged brightness across a soft division, as the flat view does', () => {
+    const base: LightIntensity = (l, at) => sectorIntensity(at, l.arc, ANNEX_I_PROFILE);
+    const lit = singleLanternIntensity(tricolor, base);
+    const [g, r, w] = tricolor.map((l) => lit(l, 112.5));
+    expect(g).toBeCloseTo(1, 6);
+    expect([r, w]).toEqual([0, 0]);
   });
   it('is off by default and draws one glow when on', () => {
     expect(dots(view([stbd, port], 0))).toBe(2);
