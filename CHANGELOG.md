@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.12](https://github.com/mark-brannan/nav-wright/compare/v0.1.11...v0.1.12) (2026-12-10)
+
+
+### Added
+
+* **bearing-model:** flash timing and single lantern on the 3D view ([#153](https://github.com/mark-brannan/nav-wright/issues/153)) ([1afca17](https://github.com/mark-brannan/nav-wright/commit/1afca17a3d796a0b55c2db6e955e5005486fd509))
+* **plan-view:** the arcs view as a chart inset (searoom[#100](https://github.com/mark-brannan/nav-wright/issues/100)) ([#182](https://github.com/mark-brannan/nav-wright/issues/182)) ([8f4e2fb](https://github.com/mark-brannan/nav-wright/commit/8f4e2fbaf1bc907b05b2745e4f139d2489dde6e2))
+* **render:** fail a scene whose 3D canvas is missing or unlit ([#179](https://github.com/mark-brannan/nav-wright/issues/179)) ([6260f2e](https://github.com/mark-brannan/nav-wright/commit/6260f2e4bc5ebdb1ec94b1410a4acb6a30c33115))
+
 ## [0.1.11](https://github.com/mark-brannan/nav-wright/compare/v0.1.10...v0.1.11) (2026-11-17)
 
 
