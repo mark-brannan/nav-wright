@@ -53,11 +53,14 @@ function lengthOf(r: MeshRecord): number {
 /** Lit as what the record says she is: a sailing vessel under sail, an
  * oared boat, else a power-driven vessel underway. */
 function factsOf(r: MeshRecord): FactRecord {
-  const propulsion = r.propulsion.includes('sail')
-    ? 'propulsion:sail'
-    : r.propulsion.includes('power')
-      ? 'propulsion:power'
-      : 'propulsion:oars';
+  // Oars with a sail is oared: the engine selects these hulls by oars, so
+  // the gallery lights them the same way.
+  const propulsion =
+    r.propulsion.includes('sail') && !r.propulsion.includes('oars')
+      ? 'propulsion:sail'
+      : r.propulsion.includes('power')
+        ? 'propulsion:power'
+        : 'propulsion:oars';
   return {
     'fact:position': 'position:underway',
     'fact:making_way': true,
