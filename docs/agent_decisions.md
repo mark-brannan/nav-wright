@@ -126,3 +126,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261211t130402z
 - nav-wright#198 day bearing views: sea always drawn by day, hull solid (hint and range are moonlight), sky/sea night-only, unlit lenses in arc only, no empty note by day, 3D day no pan and DAY_GROUND colours nav-wright#198 2D sea: recolours only (seascape still gates it at night), foot at SEA_FOOT 0.3; presets survive hull change, cleared by rule pick or hand toggle, in URL as ?unlawful; copy-as-props adds time day; PR picture in an add-then-remove commit pair ([#198](https://github.com/mark-brannan/nav-wright/pull/198))
+
+### 20261211t132920z
+- hullMeshCheck reads shipped models/ meshes Z-up with the +X heading only; raw files still try both headings Undo: drop knownBow ([#199](https://github.com/mark-brannan/nav-wright/pull/199))
