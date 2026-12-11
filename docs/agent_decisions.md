@@ -123,3 +123,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261117t211022z
 - mesh projections ship in models/, in hull half-length units, profile from starboard, plan bow up; MODELS.md section deferred to avoid #180's file Undo: move the SVGs out of models/ or change the units ([#181](https://github.com/mark-brannan/nav-wright/pull/181))
+
+### 20261211t130402z
+- nav-wright#198 day bearing views: sea always drawn by day, hull solid (hint and range are moonlight), sky/sea night-only, unlit lenses in arc only, no empty note by day, 3D day no pan and DAY_GROUND colours nav-wright#198 2D sea: recolours only (seascape still gates it at night), foot at SEA_FOOT 0.3; presets survive hull change, cleared by rule pick or hand toggle, in URL as ?unlawful; copy-as-props adds time day; PR picture in an add-then-remove commit pair ([#198](https://github.com/mark-brannan/nav-wright/pull/198))
