@@ -1,14 +1,19 @@
 // Single lantern, range-scaled glow and declared flash rate: each is opt-in,
 // and the default bearing view is byte-for-byte what it was.
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { FactRecord } from 'colregs-engine';
 import type { LightsData } from 'colregs-engine/schema';
 import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { BearingView } from '../src/BearingView.js';
 import { selectHull } from '../src/hulls.js';
-import { flashLit, mergeLanterns, singleLanternIntensity } from '../src/lantern.js';
+import {
+  flashLit,
+  mergeLanterns,
+  prefersReducedMotion,
+  singleLanternIntensity,
+} from '../src/lantern.js';
 import { ANNEX_I_PROFILE, sectorIntensity } from '../src/sectorProfile.js';
 import type { LightIntensity } from '../src/sectorProfile.js';
 import type { PlacedLight } from '../src/placement.js';
@@ -183,5 +188,34 @@ describe('flashLit (the 3D flash)', () => {
     expect(flashLit(0.55, 120, 0.2)).toBe(true);
     expect(flashLit(0.5, 30, 1)).toBe(true); // 2 s period
     expect(flashLit(1.5, 30, 1)).toBe(false);
+  });
+});
+
+describe('reduced motion', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives a steady light: lit at every instant, whatever the rate', () => {
+    for (let t = 0; t < 12; t += 0.01) {
+      expect(flashLit(t, undefined, undefined, true)).toBe(true);
+      expect(flashLit(t, 120, 0.2, true)).toBe(true);
+    }
+  });
+
+  it('reads the prefers-reduced-motion media query', () => {
+    const queries: string[] = [];
+    vi.stubGlobal('window', {
+      matchMedia: (q: string) => {
+        queries.push(q);
+        return { matches: true };
+      },
+    });
+    expect(prefersReducedMotion()).toBe(true);
+    expect(queries).toEqual(['(prefers-reduced-motion: reduce)']);
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    expect(prefersReducedMotion()).toBe(false);
+  });
+
+  it('is false with no window', () => {
+    expect(prefersReducedMotion()).toBe(false);
   });
 });
