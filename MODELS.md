@@ -155,18 +155,20 @@ meshes per hull class; variety is the goal, [docs/decisions.md](docs/decisions.m
 stern (fraction of hull height, quadratic from midships), `freeboard` scales
 the deck's height above the waterline, `house` scales each deckhouse's
 height and rides it up with the deck beneath. Rig spars follow the deck.
-`barge`, `open` and `dragon-boat` carry the extras named in their rows because their
+`barge`, `open`, `dragon-boat`, `pusher` and `partly-submerged` carry the extras named in their rows because their
 drawings fail the mesh check by scaling alone (a square end; no rail line),
 so their `base` lofts above still fail it. Same Z-up, bow-on-`+X`
 convention and flat materials as the base lofts; no textures.
 
-Mesh check: `test/hullMeshCheck.test.ts` over these files turned Y-up
-(`(x, y, z) -> (x, z, -y)`), 3/3 on every row below that gives a score; the
-base lofts score 3/3 except `loft-barge` (bow), `loft-open` (rail) and
-`loft-dragon-boat` (rail and mast: open, and no mast).
-`pusher` and `partly-submerged` (nav-wright#51) score 2/3 by design: the
-push tug's square bow fails the bow test as the barge's does, and the awash
-object has no gunwale for the rail test.
+Mesh check: `test/hullMeshCheck.test.ts` runs over every file in `models/`
+on each `npm test`, read in this convention (turned Y-up by
+`(x, y, z) -> (x, z, -y)`, bow on `+X`), prints one row per mesh, and fails
+when a hull in `allHulls` has no loft that scores 3/3. Every row below that
+gives a score is 3/3; the base lofts score 3/3 except `loft-barge` (bow and
+mast: a square end, and the cargo mound the whole deck), `loft-open` and
+`loft-dragon-boat` (rail and mast: open, and no mast), `loft-pusher` (bow: the
+push tug's square bow) and `loft-partly-submerged` (rail: the awash object
+has no gunwale), which ship as drawn.
 
 | File                                   | Hull class           | Variant  | Parameters (multipliers on the drawing)                                                             | hullMeshCheck |
 | -------------------------------------- | -------------------- | -------- | --------------------------------------------------------------------------------------------------- | ------------- |
@@ -209,9 +211,9 @@ object has no gunwale for the rail test.
 | `loft-open-slender.glb`                | `open`               | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9; console 0.45–0.6 of length, half hull height       | 3/3           |
 | `loft-open-sheered.glb`                | `open`               | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1; console 0.45–0.6 of length, half hull height           | 3/3           |
 | `loft-open-highside.glb`               | `open`               | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3; console 0.45–0.6 of length, half hull height      | 3/3           |
-| `loft-partly-submerged-slender.glb`    | `partly-submerged`   | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9                                                     | 2/3 (rail)    |
-| `loft-partly-submerged-sheered.glb`    | `partly-submerged`   | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1                                                         | 2/3 (rail)    |
-| `loft-partly-submerged-highside.glb`   | `partly-submerged`   | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3                                                    | 2/3 (rail)    |
+| `loft-partly-submerged-slender.glb`    | `partly-submerged`   | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9; log bundle 0.58–0.78 of length, half hull height   | 3/3           |
+| `loft-partly-submerged-sheered.glb`    | `partly-submerged`   | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1; log bundle 0.58–0.78 of length, half hull height       | 3/3           |
+| `loft-partly-submerged-highside.glb`   | `partly-submerged`   | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3; log bundle 0.58–0.78 of length, half hull height  | 3/3           |
 | `loft-pilot-boat-slender.glb`          | `pilot-boat`         | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9                                                     | 3/3           |
 | `loft-pilot-boat-sheered.glb`          | `pilot-boat`         | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1                                                         | 3/3           |
 | `loft-pilot-boat-highside.glb`         | `pilot-boat`         | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3                                                    | 3/3           |
@@ -221,9 +223,9 @@ object has no gunwale for the rail test.
 | `loft-power-small-slender.glb`         | `power-small`        | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9                                                     | 3/3           |
 | `loft-power-small-sheered.glb`         | `power-small`        | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1                                                         | 3/3           |
 | `loft-power-small-highside.glb`        | `power-small`        | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3                                                    | 3/3           |
-| `loft-pusher-slender.glb`              | `pusher`             | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9                                                     | 2/3 (bow)     |
-| `loft-pusher-sheered.glb`              | `pusher`             | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1                                                         | 2/3 (bow)     |
-| `loft-pusher-highside.glb`             | `pusher`             | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3                                                    | 2/3 (bow)     |
+| `loft-pusher-slender.glb`              | `pusher`             | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9; bow tapered 0.5                                    | 3/3           |
+| `loft-pusher-sheered.glb`              | `pusher`             | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1; bow tapered 0.5                                        | 3/3           |
+| `loft-pusher-highside.glb`             | `pusher`             | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3; bow tapered 0.5                                   | 3/3           |
 | `loft-restricted-ability-slender.glb`  | `restricted-ability` | slender  | beam 0.8, sheer 0.06, freeboard 0.92, house 0.9                                                     | 3/3           |
 | `loft-restricted-ability-sheered.glb`  | `restricted-ability` | sheered  | beam 1.05, sheer 0.22, freeboard 1, house 1                                                         | 3/3           |
 | `loft-restricted-ability-highside.glb` | `restricted-ability` | highside | beam 1.15, sheer 0.08, freeboard 1.25, house 1.3                                                    | 3/3           |

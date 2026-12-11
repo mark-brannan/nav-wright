@@ -3655,7 +3655,7 @@ export const meshCatalog: readonly MeshRecord[] = [
     },
     lights: {
       masthead: [-0.53, 1.228],
-      sidelight: [0.958, 0.382],
+      sidelight: [0.773, 0.37],
       stern: [-1, 0.329],
     },
   },
@@ -3687,7 +3687,7 @@ export const meshCatalog: readonly MeshRecord[] = [
     },
     lights: {
       masthead: [-0.53, 1.169],
-      sidelight: [0.958, 0.347],
+      sidelight: [0.773, 0.322],
       stern: [-1, 0.304],
     },
   },
@@ -3719,7 +3719,7 @@ export const meshCatalog: readonly MeshRecord[] = [
     },
     lights: {
       masthead: [-0.53, 1.131],
-      sidelight: [0.958, 0.27],
+      sidelight: [0.773, 0.261],
       stern: [-1, 0.231],
     },
   },

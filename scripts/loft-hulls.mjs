@@ -72,6 +72,10 @@ const EXTRAS = {
   open: { console: { from: 0.45, to: 0.6, height: 0.5 } },
   // the drummer's seat and drum forward, the dragon boat's one fitting above the gunwale
   'dragon-boat': { console: { from: 0.79, to: 0.89, height: 0.8 } },
+  // a square bow eased into a short rake under the push knees
+  pusher: { bowTaper: 0.5 },
+  // a lashed bundle of logs riding proud of the raft forward of the post
+  'partly-submerged': { console: { from: 0.58, to: 0.78, height: 0.5 } },
 };
 
 const COLOURS = {
