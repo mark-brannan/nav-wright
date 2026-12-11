@@ -96,6 +96,7 @@ export function lookProps(
       props.flashesPerMinute = flashesPerMinute;
     }
   }
+  if (state.day) props.time = 'day';
   return { component, props };
 }
 

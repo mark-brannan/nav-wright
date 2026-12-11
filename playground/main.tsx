@@ -45,6 +45,13 @@ import '../src/style.css';
 import './playground.css';
 import { hullFacts } from './hullFacts.js';
 import type { HullKey } from './hullFacts.js';
+import {
+  UNLAWFUL_DISPLAYS,
+  applyUnlawful,
+  changesDisplay,
+  unlawfulDisplay,
+  unlawfulDisplayIds,
+} from './unlawfulDisplays.js';
 
 const lightsData = lightsJson as unknown as LightsData;
 const geometryData = geometryJson as unknown as GeometryData;
@@ -109,6 +116,7 @@ const query = new URLSearchParams(location.search);
 const initial = decodeUrlState(location.search, {
   views: Object.keys(VIEWS),
   variants: VARIANTS,
+  unlawful: unlawfulDisplayIds,
 });
 const initialView = initial.view as ViewKey;
 const initialVariant = initial.variant as VariantKey;
@@ -293,6 +301,8 @@ function Playground() {
   // The drawn lights once one is toggled by hand (null: follow the picked line).
   // Drawing a set no rule calls for is unlawful: no line matches it.
   const [drawnOverride, setDrawnOverride] = useState<string[] | null>(null);
+  // An unlawful display preset (unlawfulDisplays.ts) over the lights drawn, or ''.
+  const [unlawfulId, setUnlawfulId] = useState(initial.unlawful);
   const [model, setModel] = useState(defaultModel(allHulls.powerSmall.spec.id));
   const [theta, setTheta] = useState(initial.theta);
   const [view, setView] = useState<ViewKey>(initialView);
@@ -355,6 +365,7 @@ function Playground() {
   const urlState: UrlState = {
     view,
     variant,
+    unlawful: unlawfulId,
     theta,
     tilt,
     hullHint,
@@ -395,6 +406,7 @@ function Playground() {
       .catch(() => {});
   };
 
+  // The preset stays: it is a fault in any display, so it follows a new hull.
   const resetRule = () => {
     setLineIndex(0);
     setDrawnOverride(null);
@@ -484,14 +496,25 @@ function Playground() {
     () => new Set(drawnOverride ?? (picked ? [...picked.keys] : [])),
     [drawnOverride, picked],
   );
-  const placed = useMemo(
+  const preset = unlawfulDisplay(unlawfulId);
+  const lawfulDrawn = useMemo(
     () => allLights.filter((l) => drawnKeys.has(l.key)),
     [allLights, drawnKeys],
   );
-  // The line whose lights are exactly the ones drawn; none means unlawful.
-  const matched = lines.findIndex(
-    (line) => line.keys.size === drawnKeys.size && [...line.keys].every((k) => drawnKeys.has(k)),
+  const presetBites = preset ? changesDisplay(lawfulDrawn, preset) : false;
+  const placed = useMemo(
+    () => (preset ? applyUnlawful(lawfulDrawn, preset) : lawfulDrawn),
+    [lawfulDrawn, preset],
   );
+  const placedKeys = useMemo(() => new Set(placed.map((l) => l.key)), [placed]);
+  // The line whose lights are exactly the ones drawn; none means unlawful,
+  // as does a preset that changed what is drawn.
+  const matched = presetBites
+    ? -1
+    : lines.findIndex(
+        (line) =>
+          line.keys.size === placedKeys.size && [...line.keys].every((k) => placedKeys.has(k)),
+      );
   const unlawful = matched < 0;
   const inEffect = matched >= 0 ? lines[matched]! : picked;
   const placedShapes = inEffect?.shapes ?? [];
@@ -590,6 +613,7 @@ function Playground() {
                     range={range}
                     sky={sky}
                     sea={sea}
+                    time={day ? 'day' : 'night'}
                     labels={labels}
                     controls={false}
                   />
@@ -615,6 +639,7 @@ function Playground() {
                   range={range}
                   sky={sky}
                   sea={sea}
+                  time={day ? 'day' : 'night'}
                   sectorProfile={sectorProfile}
                   rangeDropout={dropout}
                   lightRangesNm={lightRangesNm}
@@ -659,6 +684,7 @@ function Playground() {
                       range={range}
                       sky={sky}
                       sea={sea}
+                      time={day ? 'day' : 'night'}
                       silhouette={v}
                       lightRangesNm={lightRangesNm}
                       glowSize={glowSize}
@@ -707,6 +733,7 @@ function Playground() {
                 range={range}
                 sky={sky}
                 seascape={false}
+                time={day ? 'day' : 'night'}
                 singleLantern={singleLantern}
                 rangeGlow={rangeGlow}
                 lightRangesNm={lightRangesNm}
@@ -834,6 +861,7 @@ function Playground() {
                 onChange={() => {
                   setLineIndex(i);
                   setDrawnOverride(null);
+                  setUnlawfulId('');
                 }}
               />
               <span>{line.label}</span>
@@ -848,6 +876,21 @@ function Playground() {
               ? 'Selected: the lights drawn match no rule. Toggle them under Lights drawn.'
               : 'Picking a rule draws its lights.'}
           </p>
+          <Field label="unlawful preset">
+            <select value={unlawfulId} onChange={(e) => setUnlawfulId(e.target.value)}>
+              <option value="">none</option>
+              {UNLAWFUL_DISPLAYS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {preset && (
+            <p className="muted">
+              {presetBites ? preset.note : `${preset.label}: nothing to change on this display.`}
+            </p>
+          )}
         </fieldset>
 
         <fieldset>
@@ -955,14 +998,16 @@ function Playground() {
             >
               <input
                 type="checkbox"
-                checked={drawnKeys.has(l.key)}
-                onChange={(e) =>
+                checked={placedKeys.has(l.key)}
+                onChange={(e) => {
+                  // a hand toggle takes over from the preset, from what is drawn
+                  setUnlawfulId('');
                   setDrawnOverride(
                     e.target.checked
-                      ? [...drawnKeys, l.key]
-                      : [...drawnKeys].filter((k) => k !== l.key),
-                  )
-                }
+                      ? [...placedKeys, l.key]
+                      : [...placedKeys].filter((k) => k !== l.key),
+                  );
+                }}
               />
             </Field>
           ))}
@@ -1084,6 +1129,8 @@ function Playground() {
             range={range}
             sky={sky}
             seascape
+            sea={sea}
+            time={day ? 'day' : 'night'}
             singleLantern={singleLantern}
             rangeGlow={rangeGlow}
             lightRangesNm={lightRangesNm}

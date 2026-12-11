@@ -127,6 +127,15 @@ describe.each(pairs)('%s in %s', (_name, _id, hull, style) => {
     expect(danglingRefs(styled)).toEqual([]);
   });
 
+  it("bearing by day: the style's day palette, paints defined", () => {
+    const props = { hull, placed, theta: 60, onTheta: () => {}, hullHint: 0 };
+    const html = renderToStaticMarkup(<BearingScene {...props} style={style} time="day" />);
+    expect(html).toContain('var(--bearing-sky)');
+    expect(html).toContain(`--bearing-horizon:${style.day?.waterline ?? style.waterline}`);
+    expect(glows(html)).toEqual([]);
+    expect(danglingRefs(html)).toEqual([]);
+  });
+
   it('bearing: same lights, paints defined', () => {
     const props = { hull, placed, theta: 60, onTheta: () => {}, hullHint: 1, seascape: true };
     const base = renderToStaticMarkup(<BearingScene {...props} />);

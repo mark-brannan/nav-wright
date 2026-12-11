@@ -27,7 +27,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { ModelErrorBoundary } from './ModelErrorBoundary.js';
-import { lightFill } from './svg.js';
+import { lightFill, UNLIT_RIM, unlitFill } from './svg.js';
 import { flashLit, prefersReducedMotion } from './lantern.js';
 import type { PlacedLight } from './placement.js';
 import type { LightIntensity } from './sectorProfile.js';
@@ -80,6 +80,7 @@ function Hull({
   sea,
   lightIntensity,
   lightGlow,
+  unlit = false,
   flashesPerMinute,
   flashOnSeconds,
   heel = 0,
@@ -102,6 +103,7 @@ function Hull({
   /** See ModelCanvas. */
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
+  unlit?: boolean;
   flashesPerMinute?: number;
   flashOnSeconds?: number;
   heel?: number;
@@ -190,6 +192,7 @@ function Hull({
             position={position}
             intensity={intensity}
             glow={lightGlow?.(light)}
+            unlit={unlit}
             flashesPerMinute={flashesPerMinute}
             flashOnSeconds={flashOnSeconds}
           />
@@ -218,6 +221,7 @@ function BlockHull({
   sea,
   lightIntensity,
   lightGlow,
+  unlit = false,
   flashesPerMinute,
   flashOnSeconds,
   heel = 0,
@@ -235,6 +239,7 @@ function BlockHull({
   sea?: string;
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
+  unlit?: boolean;
   flashesPerMinute?: number;
   flashOnSeconds?: number;
   heel?: number;
@@ -311,6 +316,7 @@ function BlockHull({
             position={position}
             intensity={intensity}
             glow={lightGlow?.(light)}
+            unlit={unlit}
             flashesPerMinute={flashesPerMinute}
             flashOnSeconds={flashOnSeconds}
           />
@@ -393,6 +399,7 @@ function SceneLight({
   position,
   intensity = 1,
   glow = FLAT_HALO,
+  unlit = false,
   flashesPerMinute,
   flashOnSeconds,
 }: {
@@ -405,6 +412,8 @@ function SceneLight({
   intensity?: number;
   /** The halo's size and falloff (see halo.ts). Default: the flat original. */
   glow?: HaloProfile;
+  /** By day: the lens alone, unlit, with no halo and no flash. */
+  unlit?: boolean;
   /** See ModelCanvas. */
   flashesPerMinute?: number;
   flashOnSeconds?: number;
@@ -422,6 +431,21 @@ function SceneLight({
       flashLit(clock.elapsedTime, flashesPerMinute, flashOnSeconds, prefersReducedMotion());
     halo.current.visible = on;
   });
+
+  if (unlit) {
+    return (
+      <group position={at}>
+        <mesh renderOrder={2}>
+          <sphereGeometry args={[r, 12, 12]} />
+          <meshBasicMaterial color={unlitFill(light.color)} depthTest={false} toneMapped={false} />
+        </mesh>
+        <mesh renderOrder={1}>
+          <sphereGeometry args={[r * 1.25, 12, 12]} />
+          <meshBasicMaterial color={UNLIT_RIM} depthTest={false} toneMapped={false} />
+        </mesh>
+      </group>
+    );
+  }
 
   return (
     <group position={at}>
@@ -588,11 +612,13 @@ export function ModelCanvas({
   hullOpacity = 1,
   background = DAY_BACKGROUND,
   night = false,
+  pan = !night,
   sea,
   silhouette,
   blockSpec,
   lightIntensity,
   lightGlow,
+  unlit = false,
   flashesPerMinute,
   flashOnSeconds,
   heel = 0,
@@ -637,6 +663,8 @@ export function ModelCanvas({
    * orbit centre pinned to the vessel, the camera's azimuth is the viewer's
    * relative bearing and nothing else. */
   night?: boolean;
+  /** Let the viewer pan the orbit centre off her. Default: by day only. */
+  pan?: boolean;
   /** The sea's colour: a plane at the waterline, visible from below as well. Undefined draws none. */
   sea?: string;
   /** With `inViewAt`: how bright each light reads, 0..1, from a bearing,
@@ -645,6 +673,8 @@ export function ModelCanvas({
   /** Each light's halo: size, brightness and falloff (see halo.ts).
    *  Undefined draws the flat original on every light. */
   lightGlow?: LightGlow;
+  /** Draw each light as its lens by day, unlit: no glow, no halo, no flash. */
+  unlit?: boolean;
   /** Flash rate for flashing lights, flashes per minute. Default: a 1.2 s period. */
   flashesPerMinute?: number;
   /** Seconds each flash stays lit, from the start of the period. Default 0.35. */
@@ -712,7 +742,7 @@ export function ModelCanvas({
           }}
           tilt={level ? 0 : tilt}
           onTilt={level ? undefined : onTilt}
-          pan={!night && !level}
+          pan={pan && !level}
           level={level}
         />
         <Suspense fallback={<Pending onPending={setPending} />}>
@@ -729,6 +759,7 @@ export function ModelCanvas({
               sea={sea}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
+              unlit={unlit}
               flashesPerMinute={flashesPerMinute}
               flashOnSeconds={flashOnSeconds}
               heel={heel}
@@ -748,6 +779,7 @@ export function ModelCanvas({
               sea={sea}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
+              unlit={unlit}
               flashesPerMinute={flashesPerMinute}
               flashOnSeconds={flashOnSeconds}
               heel={heel}

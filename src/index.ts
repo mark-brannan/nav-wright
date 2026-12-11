@@ -13,6 +13,10 @@ export {
   lightRangesFor,
   polar,
   sectorPath,
+  UNLIT_COLORS,
+  UNLIT_RIM,
+  UnlitLantern,
+  unlitFill,
 } from './svg.js';
 export type { GlowProfile } from './svg.js';
 export { mergeLanterns } from './lantern.js';
@@ -29,7 +33,7 @@ export type { MeshRecord, MeshSidecar } from './meshRecord.js';
 
 // Hull styles: every style paints every hull; a view given none draws the
 // base drawing
-export { hullStyleIds, hullStyles } from './hullStyles.js';
+export { DAY_GROUND, hullStyleIds, hullStyles } from './hullStyles.js';
 export type { Fill, Hatch, HullStyle, HullStyleDay, HullStyleId, Paint } from './hullStyles.js';
 
 // Light placement and arc geometry
@@ -86,7 +90,7 @@ export type { Aspect, SceneLabels } from './labels.js';
 export { bearingLabel } from './bearing.js';
 
 // Scene views
-export { BearingView, SEA_LIGHT, SKY_LIGHT, seaColor, skyColor } from './BearingView.js';
+export { BearingView, SEA_FOOT, SEA_LIGHT, SKY_LIGHT, seaColor, skyColor } from './BearingView.js';
 export { PlanView, planRings, planThetaForKey, PLAN_THETA_SHIFT_STEP } from './PlanView.js';
 export { ProfileView } from './ProfileView.js';
 export { SceneView } from './SceneView.js';

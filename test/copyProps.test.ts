@@ -29,6 +29,12 @@ describe('lookProps', () => {
     });
   });
 
+  it('carries day as the time prop on both bearing views, and night not at all', () => {
+    expect(lookProps(at({ day: true }))?.props.time).toBe('day');
+    expect(lookProps(at({ view: 'bearing', day: true }))?.props.time).toBe('day');
+    expect(lookProps(at({ view: 'bearing' }))?.props).not.toHaveProperty('time');
+  });
+
   it('a silhouette variant becomes the silhouette prop; "all" is not one look', () => {
     expect(lookProps(at({ view: 'silhouette', variant: 'soft' }))?.props.silhouette).toBe('soft');
     expect(lookProps(at({ view: 'silhouette', variant: 'all' }))?.props).not.toHaveProperty(
