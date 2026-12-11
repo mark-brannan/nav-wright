@@ -3,9 +3,9 @@
 ## `models/3dbenchy-lowpoly.glb`
 
 3DBenchy — a small motor-cruiser-shaped calibration boat, used as the
-stand-in hull for _every_ vessel in the "Benchy" scene view, whatever her
+stand-in hull for _every_ vessel in the "model" scene view, whatever her
 hull, size or mode of propulsion (see
-[src/BenchyModel.tsx](src/BenchyModel.tsx)).
+[src/ModelCanvas.tsx](src/ModelCanvas.tsx)).
 
 - **Source:** [CreativeTools/3DBenchy](https://github.com/CreativeTools/3DBenchy)
   at commit `b542785f9642ab39db8a778a0ccc934b3ebd829a`,
@@ -19,14 +19,14 @@ hull, size or mode of propulsion (see
   units are preserved from the STL; the renderer scales the model to a
   vessel's `fact:length_m` at render time.
 - **Shipped in the package**, resolvable as
-  `nav-wright/models/3dbenchy-lowpoly.glb`. `BenchyView` takes the URL as a
+  `nav-wright/models/3dbenchy-lowpoly.glb`. `ModelView` takes the URL as a
   prop rather than importing the file, so resolving it stays the
   consumer's job — see the README's "The 3D view".
 - **Bow orientation:** confirmed against the source mesh, not assumed. The
   hull's cross-section narrows to a point (±1.6 to 2.6mm half-beam) at the
   local `+X` extreme and stays full-width (±11mm half-beam) at the local
   `-X` extreme — the pointed prow is at `+X`, the flat transom at `-X`.
-  `BenchyModel` relies on this: it rotates height (`Z`) onto three.js's
+  `ModelCanvas` relies on this: it rotates height (`Z`) onto three.js's
   `Y`-up axis and leaves `X` alone, so the bow ends up on `+X` in the
   rendered scene — the same "bow right" convention the SVG profile view
   uses (see [src/hulls.tsx](src/hulls.tsx)). The scale, rotation and
@@ -104,7 +104,7 @@ faceted: three flat materials (hull, deckhouse, rig), no textures.
   lofted through rounded sections; every other filled shape is a deckhouse,
   a box at 0.82 of the hull's half-beam; rig lines become thin spars.
 - **License:** the same as the drawings they come from, this package's.
-- **Orientation:** the Benchy convention above, so `BenchyView` and
+- **Orientation:** the Benchy convention above, so `ModelView` and
   `placeHullModel` take them unchanged — Z up, bow on local `+X`,
   half-length units, heights scaled by `LIGHT_Z_TO_X`.
 - **Regenerate** after changing a drawing: `npm run models`. The output is

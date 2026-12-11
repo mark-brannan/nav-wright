@@ -19,9 +19,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./benchy": {
-      "types": "./dist/benchy.d.ts",
-      "import": "./dist/benchy.js"
+    "./model": {
+      "types": "./dist/model.d.ts",
+      "import": "./dist/model.js"
     },
     "./profile": {
       "types": "./dist/profile.d.ts",

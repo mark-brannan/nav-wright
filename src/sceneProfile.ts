@@ -1,10 +1,10 @@
-// Scene -> StationProfile: the pipeline BenchyModel's Hull runs to turn a
+// Scene -> StationProfile: the pipeline ModelCanvas's Hull runs to turn a
 // loaded glTF scene into the station profile anchorLights() reads. Shares
-// three.js with BenchyModel but not React or @react-three/fiber, so it
+// three.js with ModelCanvas but not React or @react-three/fiber, so it
 // loads under a plain Node vitest environment the way test/modelTransform.ts
 // already does.
 //
-// Split out of BenchyModel.tsx (nav-wright#38) so a consumer's own
+// Split out of ModelCanvas.tsx (nav-wright#38) so a consumer's own
 // registration test — comparing anchorLights()'s seats against a HullSpec —
 // runs the exact function the view runs, instead of a ~40-line copy that
 // can drift from it.
@@ -113,7 +113,7 @@ export function placeScene(
 /**
  * Place `scene` as a vessel of `lengthMeters` (fitted to `span`, if given)
  * and read its shape back out as a StationProfile: the same pipeline
- * BenchyModel's Hull runs, so a consumer comparing anchorLights()'s seats
+ * ModelCanvas's Hull runs, so a consumer comparing anchorLights()'s seats
  * against its own HullSpec runs the view's real function rather than a
  * re-implementation.
  */

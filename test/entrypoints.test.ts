@@ -1,5 +1,5 @@
 // The split between the two entry points is the reason this package has a
-// `nav-wright/benchy` subpath at all: `nav-wright` must stay loadable
+// `nav-wright/model` subpath at all: `nav-wright` must stay loadable
 // without three.js installed, since three, @react-three/fiber and
 // @react-three/drei are optional peer dependencies.
 //
@@ -21,7 +21,7 @@ const THREE_D_ONLY = ['three', '@react-three/fiber', '@react-three/drei'];
 /** Every bare specifier reachable from `entry` by *static* imports, and
  * the module each was reached through. A dynamic `import()` is
  * deliberately not followed: deferring three.js behind one is exactly how
- * BenchyView and preloadBenchyModel keep it out of their own chunk. */
+ * ModelView and preloadModel keep it out of their own chunk. */
 function staticImports(entry: string): Map<string, string> {
   const found = new Map<string, string>();
   const seen = new Set<string>();
@@ -69,10 +69,10 @@ describe('entry points', () => {
   });
 
   it(
-    'reaches no 3D dependency from the benchy entry either, since the ' +
+    'reaches no 3D dependency from the model entry either, since the ' +
       'canvas loads behind a dynamic import',
     () => {
-      const imports = staticImports(resolve(SRC, 'benchy.ts'));
+      const imports = staticImports(resolve(SRC, 'model.ts'));
       const leaked = THREE_D_ONLY.filter((dep) => imports.has(dep)).map(
         (dep) => `${dep} (via ${imports.get(dep)})`,
       );
@@ -89,7 +89,7 @@ describe('entry points', () => {
   it('actually resolves the modules it walks', () => {
     // Guards the walker itself: a typo in the resolution above would make
     // both assertions above vacuously true.
-    const imports = staticImports(resolve(SRC, 'benchy.ts'));
+    const imports = staticImports(resolve(SRC, 'model.ts'));
     expect(imports.has('react')).toBe(true);
   });
 
@@ -97,7 +97,7 @@ describe('entry points', () => {
     // The other half of that guard: they are genuinely detectable, so the
     // assertions above are about where they are, not whether the walk
     // works.
-    const imports = staticImports(resolve(SRC, 'BenchyModel.tsx'));
+    const imports = staticImports(resolve(SRC, 'ModelCanvas.tsx'));
     for (const dep of THREE_D_ONLY) expect(imports.has(dep)).toBe(true);
   });
 });

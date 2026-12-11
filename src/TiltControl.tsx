@@ -4,7 +4,7 @@
 // one number, and that number travels in the URL (tl=) next to θ.
 
 import type { ReactElement } from 'react';
-import type { BenchyLabels } from './benchyLabels.js';
+import type { ModelLabels } from './modelLabels.js';
 import { MAX_TILT, MIN_TILT } from './tilt.js';
 
 export function TiltControl({
@@ -14,11 +14,11 @@ export function TiltControl({
 }: {
   tilt: number;
   onTilt: (t: number) => void;
-  labels: BenchyLabels;
+  labels: ModelLabels;
 }): ReactElement {
   return (
     <div className="theta-control">
-      <label htmlFor="tilt">{labels.benchyTiltLabel}</label>
+      <label htmlFor="tilt">{labels.modelTiltLabel}</label>
       <input
         id="tilt"
         type="range"
@@ -27,7 +27,7 @@ export function TiltControl({
         step={1}
         value={Math.round(tilt)}
         onChange={(e) => onTilt(Number(e.target.value))}
-        aria-valuetext={labels.benchyTiltValue(Math.round(tilt))}
+        aria-valuetext={labels.modelTiltValue(Math.round(tilt))}
       />
       <span className="theta-readout">{Math.round(tilt)}°</span>
     </div>

@@ -10,7 +10,7 @@
 // narrower than the hull under them. Rig lines become thin spars on the
 // centreline.
 //
-// The output follows the Benchy convention BenchyView relies on (see
+// The output follows the Benchy convention ModelView relies on (see
 // MODELS.md): Z up, bow on +X, half-length units, so a mesh drops into the
 // same placeHullModel path with no extra transform. Heights are scaled by
 // the profile's own aspect (LIGHT_Z_TO_X), so a deck sits where the 2D

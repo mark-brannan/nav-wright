@@ -77,7 +77,7 @@ describe('Annex I §7 light chromaticity', () => {
   });
 
   it('the 3D view draws lights through lightFill, not CSS names', () => {
-    const src = readFileSync(new URL('../src/BenchyModel.tsx', import.meta.url), 'utf8');
+    const src = readFileSync(new URL('../src/ModelCanvas.tsx', import.meta.url), 'utf8');
     expect(src).not.toMatch(/color=\{light\.color\}/);
     // A defect may hand a colour through the halo (defects.ts); the fallback is lightFill.
     expect(src).toMatch(/const fill = glow\.color \?\? lightFill\(light\.color\);/);

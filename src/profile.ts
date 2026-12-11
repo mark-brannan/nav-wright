@@ -4,7 +4,7 @@
 // Nothing here touches React or @react-three/fiber, so — like
 // hullMeshCheck.test.ts already does for the acceptance gate — a consumer
 // can run this under a plain Node vitest environment: build a
-// StationProfile from a loaded scene exactly as BenchyModel's Hull does,
+// StationProfile from a loaded scene exactly as ModelCanvas's Hull does,
 // and compare it against a HullSpec without copying the pipeline.
 
 export {

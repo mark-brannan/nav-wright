@@ -28,7 +28,7 @@ dependency, for the `FactRecord` / `LightsData` / `Arc` types the renderer
 is written against.
 
 `three`, `@react-three/fiber` and `@react-three/drei` are **optional** peer
-dependencies, needed only by `nav-wright/benchy` (below). Nothing in the
+dependencies, needed only by `nav-wright/model` (below). Nothing in the
 main entry point imports them, so a consumer who only renders the SVG views
 installs none of them.
 
@@ -62,16 +62,16 @@ the hull's hand anchors stand.
 
 ## The 3D view
 
-`nav-wright/benchy` is a separate entry point, so that importing
+`nav-wright/model` is a separate entry point, so that importing
 `nav-wright` never pulls three.js into a bundle that has no use for it.
 `test/entrypoints.test.ts` walks the import graph and fails if it ever
 does.
 
 ```jsx
-import { BenchyView } from 'nav-wright/benchy';
+import { ModelView } from 'nav-wright/model';
 import modelUrl from 'nav-wright/models/3dbenchy-lowpoly.glb?url'; // Vite
 
-<BenchyView
+<ModelView
   modelUrl={modelUrl}
   hull={hull}
   placed={placed}
@@ -83,14 +83,14 @@ import modelUrl from 'nav-wright/models/3dbenchy-lowpoly.glb?url'; // Vite
 />;
 ```
 
-| Export                                | What it is                                                              |
-| ------------------------------------- | ----------------------------------------------------------------------- |
-| `BenchyView`                          | the vessel as an orbitable 3D model, with her lights seated on the mesh |
-| `DEFAULT_TILT`, `MAX_TILT`            | the camera-elevation range, for clamping app state against              |
-| `TiltControl`                         | the camera-elevation slider                                             |
-| `ModelErrorBoundary`                  | degrades a failed model load to a fallback rather than a blank pane     |
-| `preloadBenchyModel(url)`             | warms the model cache; loads three.js on call, not on import            |
-| `BenchyLabels`, `defaultBenchyLabels` | `SceneLabels` plus the 3D view's own labels                             |
+| Export                              | What it is                                                              |
+| ----------------------------------- | ----------------------------------------------------------------------- |
+| `ModelView`                         | the vessel as an orbitable 3D model, with her lights seated on the mesh |
+| `DEFAULT_TILT`, `MAX_TILT`          | the camera-elevation range, for clamping app state against              |
+| `TiltControl`                       | the camera-elevation slider                                             |
+| `ModelErrorBoundary`                | degrades a failed model load to a fallback rather than a blank pane     |
+| `preloadModel(url)`                 | warms the model cache; loads three.js on call, not on import            |
+| `ModelLabels`, `defaultModelLabels` | `SceneLabels` plus the 3D view's own labels                             |
 
 **The model URL is a prop, not a built-in.** The package ships the mesh at
 `nav-wright/models/3dbenchy-lowpoly.glb` (CC0 — see
@@ -116,7 +116,7 @@ losing them is worse than losing the hull rendering.
 lights on the 3D mesh. Nothing in it touches React or `@react-three/fiber`;
 the only import that takes a three.js value is `profileHullModel`, so a
 consumer can run it under a plain Node test environment. Build a
-`StationProfile` from a loaded scene the way `BenchyView` does, then compare
+`StationProfile` from a loaded scene the way `ModelView` does, then compare
 `anchorLights()`'s seats against a `HullSpec` without copying the pipeline.
 
 ```ts
@@ -180,7 +180,7 @@ properties; they ship no stylesheet. A consumer must define:
   `--sea-below`, `--waterline`, `--grid-line`, `--accent-soft`
 - classes: `scene-svg`, `scene-svg-black`, `plan-svg`, `bearing-view`,
   `bearing-empty`, `theta-control`, `theta-readout`, and `light-flash` for
-  the flashing-light animation; `nav-wright/benchy` additionally uses
+  the flashing-light animation; `nav-wright/model` additionally uses
   `model-view`, `scene-3d` and `scene-3d-stack`
 
 `BearingView`'s opt-in `seascape` presentation also reads `--bearing-sea-near`,
