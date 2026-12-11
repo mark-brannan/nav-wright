@@ -95,11 +95,27 @@ export const FLASH_ON_S = 0.35;
 
 /** Whether a flashing light is lit at `t` seconds: on for the first
  * `onSeconds` of each period, the period being 60 / `flashesPerMinute`
- * (FLASH_PERIOD_S without a rate). */
-export function flashLit(t: number, flashesPerMinute?: number, onSeconds = FLASH_ON_S): boolean {
+ * (FLASH_PERIOD_S without a rate). With `reducedMotion` it is steady: always lit. */
+export function flashLit(
+  t: number,
+  flashesPerMinute?: number,
+  onSeconds = FLASH_ON_S,
+  reducedMotion = false,
+): boolean {
+  if (reducedMotion) return true;
   const period =
     flashesPerMinute !== undefined && flashesPerMinute > 0
       ? flashPeriodSeconds(flashesPerMinute)
       : FLASH_PERIOD_S;
   return t % period < onSeconds;
+}
+
+/** Whether the viewer asks the system for less motion; false where there is no
+ * matchMedia (server render, tests without a DOM). */
+export function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }

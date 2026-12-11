@@ -28,7 +28,7 @@ import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { ModelErrorBoundary } from './ModelErrorBoundary.js';
 import { lightFill } from './svg.js';
-import { flashLit } from './lantern.js';
+import { flashLit, prefersReducedMotion } from './lantern.js';
 import type { PlacedLight } from './placement.js';
 import type { LightIntensity } from './sectorProfile.js';
 import type { HaloProfile, LightGlow } from './halo.js';
@@ -416,9 +416,10 @@ function SceneLight({
 
   useFrame(({ clock }) => {
     if (!halo.current) return;
+    // Read each frame, so a change in the system setting lands without a remount.
     const on =
       light.character !== 'flashing' ||
-      flashLit(clock.elapsedTime, flashesPerMinute, flashOnSeconds);
+      flashLit(clock.elapsedTime, flashesPerMinute, flashOnSeconds, prefersReducedMotion());
     halo.current.visible = on;
   });
 
