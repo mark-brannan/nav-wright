@@ -129,3 +129,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261211t132920z
 - hullMeshCheck reads shipped models/ meshes Z-up with the +X heading only; raw files still try both headings Undo: drop knownBow ([#199](https://github.com/mark-brannan/nav-wright/pull/199))
+
+### 20261211t132940z
+- a hull's meshes are its lofts loft-<id>*.glb; MODELS.md mesh-check rows and paragraph updated beside the card's named files Undo: revert MODELS.md hunk ([#199](https://github.com/mark-brannan/nav-wright/pull/199))
