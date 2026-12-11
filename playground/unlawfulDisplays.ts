@@ -56,7 +56,7 @@ export const UNLAWFUL_DISPLAYS: readonly UnlawfulDisplay[] = [
   {
     id: 'masthead-only',
     label: 'Masthead light alone',
-    note: 'One white light ahead and on either bow, nothing abaft: no aspect to read.',
+    note: 'One white light from ahead to 22.5° abaft either beam, none from astern: no aspect to read.',
     only: ['light:masthead'],
   },
 ];
