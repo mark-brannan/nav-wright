@@ -231,7 +231,7 @@ function table(rows: MeshVerdict[]): string {
     pad('model', 34) +
       pad('verts', 7) +
       pad('L:B:H', 16) +
-      pad('bow', 7) +
+      pad('bow', 9) +
       pad('rail', 12) +
       'mast',
   ];
@@ -240,7 +240,7 @@ function table(rows: MeshVerdict[]): string {
       pad(r.model, 34) +
         pad(r.verts, 7) +
         pad(r.dims.join(':'), 16) +
-        pad(mark(r.bowOk, r.bow), 7) +
+        pad(mark(r.bowOk, r.bow), 9) +
         pad(mark(r.railOk, `${r.railStations}/${r.railGap}`), 12) +
         mark(r.mastOk, r.mastSpan),
     );
@@ -299,9 +299,10 @@ describe('shipped hull meshes', () => {
       const { rows } = await shipped;
       const own = rows.filter(
         (r) => r.model === `loft-${hull.spec.id}` || r.model.startsWith(`loft-${hull.spec.id}-`),
+      );
+      // A failure names every loft of the hull with its score.
       expect(own.map((r) => `${r.model} ${r.score}/3`)).toContainEqual(
         expect.stringMatching(/ 3\/3$/),
       );
-      expect(own.filter((r) => r.score === 3).map((r) => r.model)).not.toEqual([]);
     });
 });
