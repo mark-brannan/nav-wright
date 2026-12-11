@@ -226,7 +226,7 @@ export async function checkHullMesh(
 
 function table(rows: MeshVerdict[]): string {
   const pad = (s: unknown, n: number): string => String(s).padEnd(n);
-  const mark = (ok: boolean, v: unknown): string => (ok ? '+' : '-') + v;
+  const mark = (ok: boolean, v: unknown): string => (ok ? '+ ' : '- ') + v;
   const lines = [
     pad('model', 34) +
       pad('verts', 7) +
@@ -299,8 +299,9 @@ describe('shipped hull meshes', () => {
       const { rows } = await shipped;
       const own = rows.filter(
         (r) => r.model === `loft-${hull.spec.id}` || r.model.startsWith(`loft-${hull.spec.id}-`),
+      expect(own.map((r) => `${r.model} ${r.score}/3`)).toContainEqual(
+        expect.stringMatching(/ 3\/3$/),
       );
-      expect(own.length).toBeGreaterThan(0);
       expect(own.filter((r) => r.score === 3).map((r) => r.model)).not.toEqual([]);
     });
 });
