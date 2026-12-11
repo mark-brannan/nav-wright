@@ -11,16 +11,20 @@
 //      there is superstructure, i.e. DECK_EDGE_BAND catches the rail;
 //   3. a mast band — mast.aftX..foreX is a narrow span, not the whole hull.
 //
-// Skipped with no HULL_MESH_DIR set, because the meshes are not in the repo:
+// Every mesh shipped in models/ is checked on each run, in the convention it
+// is baked into (Z up, bow on +X), and every hull in allHulls must have one
+// that passes all three (nav-wright#44). A directory of raw candidate glTF
+// files is checked only when named, and only reported:
 //
 //   HULL_MESH_DIR=/path/to/glbs npx vitest run test/hullMeshCheck.test.ts
 //
-// glTF is Y-up with no fixed heading, so the hull's own axes are recovered
-// from its bounding box — longest horizontal axis is the length — and both
-// headings are tried, keeping whichever reads better. A real integration
-// would know its models' orientation; this only has to judge the shape.
+// Raw glTF is Y-up with no fixed heading, so the hull's own axes are
+// recovered from its bounding box — longest horizontal axis is the length —
+// and both headings are tried, keeping whichever reads better. A shipped
+// mesh's heading is known, so only +X is tried.
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -32,6 +36,7 @@ import {
   stationProfile,
   type ModelBox,
 } from '../src/modelTransform.js';
+import { allHulls } from '../src/hulls.js';
 
 /** Any length works: every criterion is a ratio. */
 const LENGTH = 30;
@@ -69,10 +74,15 @@ function loadScene(file: string): Promise<THREE.Object3D> {
   });
 }
 
-/** Every mesh's vertices in scene coordinates, with one merged triangle
- * index so sampleEdges() sees the real edges rather than the seams between
- * the parts. */
-function meshPoints(scene: THREE.Object3D): Points {
+/** Which way is up in a file. Raw kit files are glTF Y-up; everything
+ * shipped in models/ is baked into the Benchy convention, Z up with the bow
+ * on +X (MODELS.md), and is read through (x, y, z) -> (x, z, -y). */
+export type MeshUp = 'y' | 'z';
+
+/** Every mesh's vertices in scene coordinates, turned Y-up, with one merged
+ * triangle index so sampleEdges() sees the real edges rather than the seams
+ * between the parts. */
+function meshPoints(scene: THREE.Object3D, up: MeshUp): Points {
   scene.updateMatrixWorld(true);
   const xyz: number[] = [];
   const index: number[] = [];
@@ -85,7 +95,8 @@ function meshPoints(scene: THREE.Object3D): Points {
     const base = xyz.length / 3;
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos as THREE.BufferAttribute, i).applyMatrix4(mesh.matrixWorld);
-      xyz.push(v.x, v.y, v.z);
+      if (up === 'z') xyz.push(v.x, v.z, -v.y);
+      else xyz.push(v.x, v.y, v.z);
     }
     const idx = mesh.geometry.getIndex();
     if (idx) for (let i = 0; i < idx.count; i++) index.push(base + idx.getX(i));
@@ -195,12 +206,17 @@ function judge(pts: Points, flip: boolean, model: string): MeshVerdict | null {
   };
 }
 
-/** The better-reading of the two headings for one mesh. */
-export async function checkHullMesh(file: string): Promise<MeshVerdict | null> {
-  const pts = meshPoints(await loadScene(file));
+/** The better-reading of the headings tried for one mesh: both, for a raw
+ * file whose bow is unknown; +X alone (`knownBow`), for a shipped one whose
+ * bow is fixed by convention. */
+export async function checkHullMesh(
+  file: string,
+  { up = 'y', knownBow = false }: { up?: MeshUp; knownBow?: boolean } = {},
+): Promise<MeshVerdict | null> {
+  const pts = meshPoints(await loadScene(file), up);
   if (pts.xyz.length === 0) return null;
   let best: MeshVerdict | null = null;
-  for (const flip of [false, true]) {
+  for (const flip of knownBow ? [false] : [false, true]) {
     const v = judge(pts, flip, basename(file, '.glb'));
     if (!v) continue;
     if (!best || v.score > best.score || (v.score === best.score && v.bow > best.bow)) best = v;
@@ -210,21 +226,21 @@ export async function checkHullMesh(file: string): Promise<MeshVerdict | null> {
 
 function table(rows: MeshVerdict[]): string {
   const pad = (s: unknown, n: number): string => String(s).padEnd(n);
-  const mark = (ok: boolean, v: unknown): string => (ok ? '+' : '-') + v;
+  const mark = (ok: boolean, v: unknown): string => (ok ? '+ ' : '- ') + v;
   const lines = [
-    pad('model', 26) +
+    pad('model', 34) +
       pad('verts', 7) +
       pad('L:B:H', 16) +
-      pad('bow', 7) +
+      pad('bow', 9) +
       pad('rail', 12) +
       'mast',
   ];
   for (const r of rows) {
     lines.push(
-      pad(r.model, 26) +
+      pad(r.model, 34) +
         pad(r.verts, 7) +
         pad(r.dims.join(':'), 16) +
-        pad(mark(r.bowOk, r.bow), 7) +
+        pad(mark(r.bowOk, r.bow), 9) +
         pad(mark(r.railOk, `${r.railStations}/${r.railGap}`), 12) +
         mark(r.mastOk, r.mastSpan),
     );
@@ -239,21 +255,54 @@ function table(rows: MeshVerdict[]): string {
   return lines.join('\n');
 }
 
+async function checkDir(dir: string, opts: { up?: MeshUp; knownBow?: boolean }) {
+  const files = readdirSync(dir)
+    .filter((f) => f.toLowerCase().endsWith('.glb'))
+    .sort()
+    .map((f) => join(dir, f));
+  const rows: MeshVerdict[] = [];
+  for (const f of files) {
+    const v = await checkHullMesh(f, opts);
+    if (v) rows.push(v);
+  }
+  return { files, rows };
+}
+
 const dir = process.env.HULL_MESH_DIR;
 
 describe.skipIf(!dir)('candidate hull meshes', () => {
   it('reports what anchorLights can read out of each', async () => {
-    const files = readdirSync(dir as string)
-      .filter((f) => f.toLowerCase().endsWith('.glb'))
-      .sort()
-      .map((f) => join(dir as string, f));
+    const { files, rows } = await checkDir(dir as string, {});
     expect(files.length).toBeGreaterThan(0);
-    const rows: MeshVerdict[] = [];
-    for (const f of files) {
-      const v = await checkHullMesh(f);
-      if (v) rows.push(v);
-    }
     console.log('\n' + table(rows));
     expect(rows.length).toBe(files.length);
   }, 120_000);
+});
+
+// nav-wright#44: every hull in allHulls has at least one mesh in models/
+// that passes all three criteria. Its meshes are its lofts,
+// models/loft-<id>.glb and models/loft-<id>-<variant>.glb. Every shipped mesh
+// is reported; a failing one is never dropped while its hull has another
+// that passes.
+describe('shipped hull meshes', () => {
+  const shipped = checkDir(fileURLToPath(new URL('../models/', import.meta.url)), {
+    up: 'z',
+    knownBow: true,
+  });
+  it('reads every mesh in models/', async () => {
+    const { files, rows } = await shipped;
+    console.log('\n' + table(rows));
+    expect(rows.map((r) => r.model)).toEqual(files.map((f) => basename(f, '.glb')));
+  }, 60_000);
+  for (const [key, hull] of Object.entries(allHulls))
+    it(`${key} has a mesh that passes all three`, async () => {
+      const { rows } = await shipped;
+      const own = rows.filter(
+        (r) => r.model === `loft-${hull.spec.id}` || r.model.startsWith(`loft-${hull.spec.id}-`),
+      );
+      // A failure names every loft of the hull with its score.
+      expect(own.map((r) => `${r.model} ${r.score}/3`)).toContainEqual(
+        expect.stringMatching(/ 3\/3$/),
+      );
+    });
 });
