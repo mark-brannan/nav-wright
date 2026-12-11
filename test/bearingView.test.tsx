@@ -8,11 +8,14 @@ import {
   BearingView,
   HULL_HINT_FAR_NM,
   HULL_HINT_NEAR_NM,
+  SEA_FOOT,
   SKY_LIGHT,
   hullHintOpacity,
   hullSilhouette,
+  seaColor,
   skyColor,
 } from '../src/BearingView.js';
+import { LIGHT_COLORS, unlitFill } from '../src/svg.js';
 import { selectHull } from '../src/hulls.js';
 import type { PlacedLight } from '../src/placement.js';
 import type { SectorProfile } from '../src/sectorProfile.js';
@@ -273,5 +276,113 @@ describe('BearingView sector softening', () => {
         />,
       ),
     ).toContain('bearing-empty');
+  });
+});
+
+// #117 item 4: the 2D seascape takes the 3D view's sea number; without one
+// it keeps the palette it always had, so the default night does not change.
+describe('BearingView sea', () => {
+  const stops = (html: string) =>
+    [...html.matchAll(/<stop offset="[^"]*" stop-color="([^"]*)"/g)].map((m) => m[1]);
+
+  it('keeps the seascape palette when no sea is given', () => {
+    expect(stops(render({ seascape: true }))).toEqual([
+      'var(--bearing-sea-near, #0a1424)',
+      'var(--bearing-sea-far, #03060b)',
+    ]);
+  });
+
+  it("shades from the 3D view's sea colour at the horizon to darker at the foot", () => {
+    const html = renderToStaticMarkup(
+      <BearingView
+        hull={hull}
+        placed={[]}
+        theta={0}
+        onTheta={noop}
+        hullHint={0}
+        seascape
+        sea={0.6}
+      />,
+    );
+    expect(stops(html)).toEqual([seaColor(0.6), seaColor(0.6 * SEA_FOOT)]);
+  });
+
+  it('draws no sea without the seascape at night', () => {
+    const html = renderToStaticMarkup(
+      <BearingView hull={hull} placed={[]} theta={0} onTheta={noop} hullHint={0} sea={0.6} />,
+    );
+    expect(html).not.toContain('bearing-sea');
+  });
+});
+
+// #117 item 3: by day the bearing view is the daylit scene, and the lights
+// in view are there but unlit.
+describe('BearingView by day', () => {
+  const lamp = (lightId: string, color: string, from_deg: number, to_deg: number): PlacedLight => ({
+    key: lightId,
+    lightId,
+    color,
+    character: lightId === 'light:flashing' ? 'flashing' : 'steady',
+    arc: { from_deg, to_deg },
+    fx: 0.1,
+    py: 0.2,
+    z: 0.5,
+    sourceEntry: 'test',
+  });
+  const placed = [
+    lamp('light:masthead', 'white', 247.5, 112.5),
+    lamp('light:sidelight_starboard', 'green', 0, 112.5),
+    lamp('light:sternlight', 'white', 112.5, 247.5),
+  ];
+  const day = (over: { theta?: number; hullHint?: number; range?: number; sky?: number } = {}) =>
+    renderToStaticMarkup(
+      <BearingView
+        hull={hull}
+        placed={placed}
+        theta={over.theta ?? 45}
+        onTheta={noop}
+        hullHint={over.hullHint ?? 0}
+        range={over.range}
+        sky={over.sky}
+        time="day"
+      />,
+    );
+
+  it('paints a day sky, sea and horizon, seascape or not, whatever the night sky', () => {
+    const html = day({ sky: 1 });
+    expect(skyFill(html)).toBe('var(--bearing-sky)');
+    expect(html).toContain('fill="var(--bearing-sea)"');
+    expect(html).toContain('stroke="var(--bearing-horizon)"');
+    expect(html).toContain('--bearing-sky:var(--sky-day, #cfe6f7)');
+  });
+
+  it('shows the hull solid, with the hint off and far beyond moonlight', () => {
+    const html = day({ hullHint: 0, range: HULL_HINT_FAR_NM + 2 });
+    expect(hintOpacity(html)).toBe(1);
+    expect(html).toContain('fill="var(--hint-fill)"');
+  });
+
+  it('draws the lights in arc unlit: lens colours, no glow', () => {
+    const html = day({ theta: 45 });
+    const lit = new Set(Object.values(LIGHT_COLORS));
+    const fills = [...html.matchAll(/<circle[^>]*fill="([^"]*)"/g)].map((m) => m[1]);
+    expect(fills.some((f) => lit.has(f!))).toBe(false);
+    const unlit = [...html.matchAll(/class="light-unlit"[^>]*fill="([^"]*)"/g)].map((m) => m[1]);
+    expect(unlit.sort()).toEqual([unlitFill('green'), unlitFill('white')].sort());
+  });
+
+  it('leaves out the no-lights note: by day there is still a vessel to see', () => {
+    expect(
+      renderToStaticMarkup(
+        <BearingView hull={hull} placed={[]} theta={0} onTheta={noop} hullHint={0} time="day" />,
+      ),
+    ).not.toContain('bearing-empty');
+  });
+
+  it('changes nothing at night when time is given as night', () => {
+    const props = { hull, placed, theta: 45, onTheta: noop, hullHint: 0.5, range: 1 };
+    expect(renderToStaticMarkup(<BearingView {...props} time="night" />)).toBe(
+      renderToStaticMarkup(<BearingView {...props} />),
+    );
   });
 });

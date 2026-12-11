@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BearingModelView, bearingHullOpacity } from '../src/BearingModelView.js';
 import { BearingView } from '../src/BearingView.js';
+import { DAY_GROUND } from '../src/hullStyles.js';
 import { selectHull } from '../src/hulls.js';
 import type { PlacedLight } from '../src/placement.js';
 import { lightsInView } from '../src/placement.js';
@@ -85,6 +86,24 @@ describe('BearingModelView', () => {
         flat,
       );
     }
+  });
+
+  it('by day: the day sky behind the canvas, and no empty note with nothing in arc', () => {
+    const html = renderToStaticMarkup(
+      <BearingModelView
+        modelUrl="/nowhere.glb"
+        hull={hull}
+        placed={[masthead]}
+        facts={{}}
+        theta={180}
+        onTheta={noop}
+        hullHint={0}
+        sky={1}
+        time="day"
+      />,
+    );
+    expect(html).toContain(`background:${DAY_GROUND.sky}`);
+    expect(html).not.toContain('bearing-empty');
   });
 
   it('paints the sky behind the canvas before the model loads', () => {

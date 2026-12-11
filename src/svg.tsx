@@ -20,6 +20,47 @@ export function lightFill(color: string): string {
   return LIGHT_COLORS[color] ?? LIGHT_COLORS.white;
 }
 
+/** Each lens by day, unlit: the coloured glass with no lamp behind it. A
+ *  white light's lens is clear, so it reads as grey glass. */
+export const UNLIT_COLORS: Record<string, string> = {
+  white: '#aab3bd',
+  red: '#7a1f1f',
+  green: '#1f6b4f',
+  yellow: '#8a5a1a',
+};
+
+export function unlitFill(color: string): string {
+  return UNLIT_COLORS[color] ?? UNLIT_COLORS.white;
+}
+
+/** The lantern's rim, by day, so an unlit lens reads against sky or hull. */
+export const UNLIT_RIM = '#1d2733';
+
+/** A light by day: its lens, unlit, with no glow and no flash. */
+export function UnlitLantern({
+  x,
+  y,
+  color,
+  r = 3,
+}: {
+  x: number;
+  y: number;
+  color: string;
+  r?: number;
+}): ReactElement {
+  return (
+    <circle
+      className="light-unlit"
+      cx={x}
+      cy={y}
+      r={r}
+      fill={unlitFill(color)}
+      stroke={UNLIT_RIM}
+      strokeWidth={0.8}
+    />
+  );
+}
+
 /** Glow sizing for one light: radius multipliers for the bloom and halo and an
  *  opacity for both. `FLAT_GLOW` is the original look. */
 export interface GlowProfile {

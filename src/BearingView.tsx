@@ -4,7 +4,9 @@
 // sectorProfile the edges soften per Annex I §9(a) (sectorProfile.ts), the
 // same profile the 3D view draws; without one, the exam's hard cut.
 // The night seascape (horizon, sea, hull hint) is an opt-in extra, kept in
-// its own block at the bottom of this file.
+// its own block at the bottom of this file. By day (`time="day"`) the view
+// is the daylit scene instead: sky, sea and hull in daylight colours, and
+// the lights in view drawn unlit.
 
 import { useId } from 'react';
 import type { ReactElement } from 'react';
@@ -16,7 +18,7 @@ import { defaultSceneLabels } from './labels.js';
 import { ThetaControl } from './ThetaControl.js';
 import { useDragRotate } from './rotate.js';
 import { mergeLanterns } from './lantern.js';
-import { Glow, glowProfile } from './svg.js';
+import { Glow, glowProfile, UnlitLantern } from './svg.js';
 import type { SectorProfile } from './sectorProfile.js';
 import { sectorIntensity } from './sectorProfile.js';
 import type { HullStyle } from './hullStyles.js';
@@ -36,10 +38,18 @@ type BearingSceneProps = {
   hullHint: number;
   /** Range to her in nautical miles; fades the hull hint (see hullHintOpacity). */
   range?: number;
-  /** Background, 0 (black, the exam default) .. 1 (a lighter night blue). See skyColor. */
+  /** Background, 0 (black, the exam default) .. 1 (a lighter night blue). See skyColor. Night only. */
   sky?: number;
-  /** Opt-in night seascape: a horizon and a sea under the lights. Default: lights only on black. */
+  /** Opt-in night seascape: a horizon and a sea under the lights. Default: lights only on black. Day always draws its sea. */
   seascape?: boolean;
+  /** The seascape's sea, 0 (black) .. 1 (deep navy), as BearingModelView's
+   *  `sea` (see seaColor). Default: the seascape's own palette, or the
+   *  style's. Night only. */
+  sea?: number;
+  /** `day` draws the daylit scene: daylight sky, sea and hull (the style's
+   *  day palette, or the stylesheet's day tokens) at full strength, and the
+   *  lights in view unlit. Default: night. */
+  time?: 'day' | 'night';
   /** Draw a combined fixture (tricolor) as one lantern in the colour facing the viewer. Default off: one dot per sector. */
   singleLantern?: boolean;
   /** Scale each glow by the light's range (`lightRangesNm`, by lightId) and the viewing `range`. Default off: every glow alike. */
@@ -53,7 +63,7 @@ type BearingSceneProps = {
   /** Flash rate in flashes per minute for flashing lights (see declaredFlashRate). Default: the stylesheet's cycle. */
   flashesPerMinute?: number;
   labels?: SceneLabels;
-  /** Paint the hull hint and seascape in one of `hullStyles`. Default: the base look. Lights and sky are the same in every style. */
+  /** Paint the hull hint and seascape in one of `hullStyles`. Default: the base look. At night the lights and sky are the same in every style. */
   style?: HullStyle;
 };
 
@@ -86,6 +96,8 @@ export function BearingScene({
   range,
   sky = 0,
   seascape = false,
+  sea,
+  time = 'night',
   singleLantern = false,
   rangeGlow = false,
   lightRangesNm,
@@ -95,7 +107,8 @@ export function BearingScene({
   style,
 }: BearingSceneProps): ReactElement {
   const drag = useDragRotate<SVGSVGElement>(theta, onTheta);
-  const paint = useHullStylePaint(style, 'bearing');
+  const day = time === 'day';
+  const paint = useHullStylePaint(style, 'bearing', time);
   const rad = (theta * Math.PI) / 180;
   const sin = Math.sin(rad);
   const cos = Math.cos(rad);
@@ -122,25 +135,42 @@ export function BearingScene({
       {...drag}
     >
       {paint.defs}
-      <rect className="bearing-sky" width="440" height="240" fill={skyColor(sky)} />
-      {seascape && <Seascape />}
-      {hullHint > 0 && (
-        <HullHint hull={hull} theta={theta} range={range} strength={hullHint} styled={!!style} />
+      <rect
+        className="bearing-sky"
+        width="440"
+        height="240"
+        fill={day ? 'var(--bearing-sky)' : skyColor(sky)}
+      />
+      {day ? (
+        <Seascape fill="var(--bearing-sea)" horizon="var(--bearing-horizon)" />
+      ) : (
+        seascape && <Seascape sea={sea} />
       )}
-      {projected.map((p) => (
-        <Glow
-          key={p.light.key}
-          x={p.x}
-          y={p.y}
-          color={p.light.color}
-          flashing={p.light.character === 'flashing'}
-          flashesPerMinute={flashesPerMinute}
-          glow={rangeGlow ? glowProfile(lightRangesNm?.[p.light.lightId], range) : undefined}
-          intensity={p.intensity}
-          r={5.5}
-        />
-      ))}
-      {projected.length === 0 && (
+      {day ? (
+        <HullHint hull={hull} theta={theta} strength={1} styled />
+      ) : (
+        hullHint > 0 && (
+          <HullHint hull={hull} theta={theta} range={range} strength={hullHint} styled={!!style} />
+        )
+      )}
+      {projected.map((p) =>
+        day ? (
+          <UnlitLantern key={p.light.key} x={p.x} y={p.y} color={p.light.color} />
+        ) : (
+          <Glow
+            key={p.light.key}
+            x={p.x}
+            y={p.y}
+            color={p.light.color}
+            flashing={p.light.character === 'flashing'}
+            flashesPerMinute={flashesPerMinute}
+            glow={rangeGlow ? glowProfile(lightRangesNm?.[p.light.lightId], range) : undefined}
+            intensity={p.intensity}
+            r={5.5}
+          />
+        ),
+      )}
+      {projected.length === 0 && !day && (
         <text x="220" y="120" textAnchor="middle" className="bearing-empty">
           {labels.bearingNoLights}
         </text>
@@ -223,23 +253,47 @@ export function hullSilhouette(hull: Hull, theta: number): [number, number][] {
   ];
 }
 
-function Seascape(): ReactElement {
+/** How much darker the seascape's sea is at the foot of the view than at
+ *  the horizon, as a share of its brightness: the default palette's ratio. */
+export const SEA_FOOT = 0.3;
+
+/** The sea and its horizon. `fill` paints the sea in one paint (the day
+ *  palette); otherwise it shades from the horizon down, from `sea` (see
+ *  seaColor) or, without one, the seascape's custom properties. */
+function Seascape({
+  sea,
+  fill,
+  horizon = 'var(--bearing-horizon, #1b2a42)',
+}: {
+  sea?: number;
+  fill?: string;
+  horizon?: string;
+}): ReactElement {
   const id = `${useId()}-sea`;
+  const shaded = sea === undefined || !Number.isFinite(sea);
   return (
     <>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--bearing-sea-near, #0a1424)" />
-          <stop offset="1" stopColor="var(--bearing-sea-far, #03060b)" />
-        </linearGradient>
-      </defs>
+      {fill === undefined && (
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <stop
+              offset="0"
+              stopColor={shaded ? 'var(--bearing-sea-near, #0a1424)' : seaColor(sea)}
+            />
+            <stop
+              offset="1"
+              stopColor={shaded ? 'var(--bearing-sea-far, #03060b)' : seaColor(sea * SEA_FOOT)}
+            />
+          </linearGradient>
+        </defs>
+      )}
       <rect
         className="bearing-sea"
         x="0"
         y={HORIZON}
         width="440"
         height={240 - HORIZON}
-        fill={`url(#${id})`}
+        fill={fill ?? `url(#${id})`}
       />
       <line
         className="bearing-horizon"
@@ -247,7 +301,7 @@ function Seascape(): ReactElement {
         y1={HORIZON}
         x2="440"
         y2={HORIZON}
-        stroke="var(--bearing-horizon, #1b2a42)"
+        stroke={horizon}
         strokeWidth={1}
       />
     </>

@@ -36,7 +36,8 @@ export type Fill = Paint | Hatch;
 
 /** The daylight palette of a style: the same gradient and hatch geometry as
  *  its night look, in daylight colours (lighter sky and sea, the hull kept
- *  dark enough to read as the same vessel). Bearing view has no day. */
+ *  dark enough to read as the same vessel). The bearing view by day paints
+ *  its sky, sea, horizon and hull from it too. */
 export type HullStyleDay = Pick<
   HullStyle,
   | 'sky'
@@ -73,7 +74,7 @@ export interface HullStyle {
   plan: { sea: Fill; fill: Fill; stroke: string };
   /** The same look by day, for views given `time="day"`. */
   day?: HullStyleDay;
-  /** Bearing view: the hull hint's silhouette and the opt-in seascape. */
+  /** Bearing view at night: the hull hint's silhouette and the opt-in seascape. */
   bearing: { hintFill: Fill; hintStroke: string; seaNear: string; seaFar: string; horizon: string };
 }
 
@@ -377,18 +378,46 @@ export function styleForTime(style: HullStyle, time: 'day' | 'night'): HullStyle
   return time === 'day' && style.day ? { ...style, ...style.day } : style;
 }
 
+/** The plain daylight ground of an unstyled view: style.css's day tokens'
+ *  own values, and the colours a view that cannot read CSS (the 3D canvas)
+ *  paints by day. */
+export const DAY_GROUND = {
+  sky: '#cfe6f7',
+  sea: '#5f93b8',
+  waterline: '#2f5f86',
+  hullFill: '#e9eef3',
+  hullStroke: '#2b3a4d',
+  rig: '#3a4a5f',
+} as const;
+
+const dayToken = (token: string, value: string) => `var(--${token}, ${value})`;
+const SKY_DAY = dayToken('sky-day', DAY_GROUND.sky);
+const SEA_DAY = dayToken('sea-day', DAY_GROUND.sea);
+const WATERLINE_DAY = dayToken('waterline-day', DAY_GROUND.waterline);
+const HULL_FILL_DAY = dayToken('hull-fill-day', DAY_GROUND.hullFill);
+const HULL_STROKE_DAY = dayToken('hull-stroke-day', DAY_GROUND.hullStroke);
+
 /** Plain daylight ground for an unstyled view: points the scene's custom
  *  properties at the day tokens in style.css (each with a fallback). */
-function dayGroundVars(view: 'profile' | 'plan'): CSSProperties {
+function dayGroundVars(view: StyledView): CSSProperties {
+  if (view === 'bearing') {
+    return {
+      '--bearing-sky': SKY_DAY,
+      '--bearing-sea': SEA_DAY,
+      '--bearing-horizon': WATERLINE_DAY,
+      '--hint-fill': HULL_FILL_DAY,
+      '--hint-stroke': HULL_STROKE_DAY,
+    } as CSSProperties;
+  }
   const vars: Record<string, string> = {
-    '--sea-night': view === 'profile' ? 'var(--sky-day, #cfe6f7)' : 'var(--sea-day, #5f93b8)',
-    '--hull-fill': 'var(--hull-fill-day, #e9eef3)',
-    '--hull-stroke': 'var(--hull-stroke-day, #2b3a4d)',
+    '--sea-night': view === 'profile' ? SKY_DAY : SEA_DAY,
+    '--hull-fill': HULL_FILL_DAY,
+    '--hull-stroke': HULL_STROKE_DAY,
   };
   if (view === 'profile') {
-    vars['--sea-below'] = 'var(--sea-day, #5f93b8)';
-    vars['--waterline'] = 'var(--waterline-day, #2f5f86)';
-    vars['--rig-stroke'] = 'var(--rig-stroke-day, #3a4a5f)';
+    vars['--sea-below'] = SEA_DAY;
+    vars['--waterline'] = WATERLINE_DAY;
+    vars['--rig-stroke'] = dayToken('rig-stroke-day', DAY_GROUND.rig);
   }
   return vars as CSSProperties;
 }
@@ -407,12 +436,9 @@ export function useHullStylePaint(
   const style = styleIn && styleForTime(styleIn, time);
   if (!style) {
     // an unstyled hull gets a plain day ground; night is the stylesheet's
-    return {
-      defs: null,
-      vars: time === 'day' && view !== 'bearing' ? dayGroundVars(view) : undefined,
-      uid,
-    };
+    return { defs: null, vars: time === 'day' ? dayGroundVars(view) : undefined, uid };
   }
+  const dayBearing = view === 'bearing' && time === 'day';
   const slots: Record<string, Fill> =
     view === 'profile'
       ? {
@@ -428,7 +454,15 @@ export function useHullStylePaint(
             '--sea-night': style.plan.sea,
             '--hull-fill': style.plan.fill,
           }
-        : { '--hint-fill': style.bearing.hintFill };
+        : dayBearing
+          ? {
+              // by day the bearing view wears the profile's day palette
+              '--bearing-sky': style.sky,
+              '--bearing-sea': style.sea,
+              '--hint-fill': style.hullFill,
+              '--hint-stroke': style.hullStroke,
+            }
+          : { '--hint-fill': style.bearing.hintFill };
   const defs: ReactElement[] = [];
   const vars: Record<string, string> = {};
   for (const [name, fill] of Object.entries(slots)) {
@@ -441,6 +475,8 @@ export function useHullStylePaint(
     vars['--rig-stroke'] = style.rig;
   } else if (view === 'plan') {
     vars['--hull-stroke'] = style.plan.stroke;
+  } else if (dayBearing) {
+    vars['--bearing-horizon'] = style.waterline;
   } else {
     vars['--hint-stroke'] = style.bearing.hintStroke;
     vars['--bearing-sea-near'] = style.bearing.seaNear;

@@ -8,12 +8,17 @@
 // the fallback keeps the exam's meaning, where the model view's profile
 // fallback would not. While three.js or the model loads, the 2D bearing
 // scene stands in on the canvas, so the lights are never a blank wait.
+//
+// By day (`time="day"`) she is lit by daylight under a daylight sky, on a
+// daylit sea, solid whatever the hull hint, and her lights in arc are drawn
+// unlit, as the 2D bearing view draws them.
 
 import { Suspense, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { FactRecord } from 'colregs-engine';
 import { BearingScene, BearingView, hullHintOpacity, seaColor, skyColor } from './BearingView.js';
 import type { Hull } from './hulls.js';
+import { DAY_GROUND } from './hullStyles.js';
 import type { MeshRecord } from './meshRecord.js';
 import { meshTopZ } from './modelTransform.js';
 import { LazyModelCanvas } from './lazyModel.js';
@@ -56,6 +61,7 @@ export function BearingModelView({
   range,
   sky = 0,
   sea = 0.1,
+  time = 'night',
   silhouette,
   sectorProfile,
   rangeDropout = false,
@@ -97,10 +103,14 @@ export function BearingModelView({
   hullHint: number;
   /** Range to her in nautical miles; fades the hull (see hullHintOpacity). */
   range?: number;
-  /** Background, 0 (black) .. 1 (a lighter night blue). See skyColor. */
+  /** Background, 0 (black) .. 1 (a lighter night blue). See skyColor. Night only. */
   sky?: number;
-  /** The sea, always drawn above the waterline: 0 (black) .. 1 (deep navy). See seaColor. */
+  /** The sea, always drawn above the waterline: 0 (black) .. 1 (deep navy). See seaColor. Night only. */
   sea?: number;
+  /** `day` draws her by daylight: the day sky and sea (DAY_GROUND), the hull
+   *  solid whatever `hullHint` and `range`, and the lights in arc unlit.
+   *  `sky` and `sea` are night controls. Default: night. */
+  time?: 'day' | 'night';
   /** Draw her as a flat silhouette from the waterline's level (tilt 0)
    * rather than a shaded model; see SilhouetteVariant. The hull hint, range,
    * sky and sea apply alike. Default: the model. */
@@ -250,6 +260,7 @@ export function BearingModelView({
       hullHint={hullHint}
       range={range}
       sky={sky}
+      time={time}
       rangeGlow={rangeGlow}
       lightRangesNm={lightRangesNm}
       singleLantern={singleLantern}
@@ -262,7 +273,8 @@ export function BearingModelView({
   if (modelFailed) return flat;
 
   const lengthMeters = typeof facts['fact:length_m'] === 'number' ? facts['fact:length_m'] : 12;
-  const background = skyColor(sky);
+  const day = time === 'day';
+  const background = day ? DAY_GROUND.sky : skyColor(sky);
   const standIn = (
     <BearingScene
       hull={hull}
@@ -272,6 +284,7 @@ export function BearingModelView({
       hullHint={hullHint}
       range={range}
       sky={sky}
+      time={time}
       rangeGlow={rangeGlow}
       lightRangesNm={lightRangesNm}
       singleLantern={singleLantern}
@@ -281,15 +294,17 @@ export function BearingModelView({
     />
   );
   const blank = <div className="scene-3d" style={{ background }} aria-hidden="true" />;
-  const noneInView = lightIntensity
-    ? placed.every((l) => lightIntensity(l, theta) === 0)
-    : lightsInView(placed, theta).length === 0;
+  const noneInView = day
+    ? false
+    : lightIntensity
+      ? placed.every((l) => lightIntensity(l, theta) === 0)
+      : lightsInView(placed, theta).length === 0;
 
   return (
     <ModelErrorBoundary fallback={flat} onError={() => setModelFailed(true)}>
       <div className="bearing-view model-view">
         <div
-          className="scene-3d-stack scene-3d-night"
+          className={`scene-3d-stack ${day ? 'scene-3d-day' : 'scene-3d-night'}`}
           role="img"
           aria-label={labels.bearingAlt(Math.round(theta))}
           style={{ background }}
@@ -307,10 +322,12 @@ export function BearingModelView({
               hull={hull.spec}
               topZ={mesh ? meshTopZ(mesh.proportions.lengthHeight) : undefined}
               inViewAt={theta}
-              hullOpacity={bearingHullOpacity(hullHint, range)}
+              hullOpacity={day ? 1 : bearingHullOpacity(hullHint, range)}
               background={background}
-              night
-              sea={seaColor(sea)}
+              night={!day}
+              pan={false}
+              unlit={day}
+              sea={day ? DAY_GROUND.sea : seaColor(sea)}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               flashesPerMinute={flashesPerMinute}

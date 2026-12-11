@@ -12,6 +12,8 @@ import { MAX_SCREEN_SKEW } from '../src/defects.js';
 export interface UrlState {
   view: string;
   variant: string;
+  /** An unlawful display preset's id (unlawfulDisplays.ts), or '' for none. */
+  unlawful: string;
   theta: number;
   tilt: number;
   hullHint: number;
@@ -39,6 +41,7 @@ export interface UrlState {
 export const URL_DEFAULTS: UrlState = {
   view: '3d',
   variant: 'all',
+  unlawful: '',
   theta: 45,
   tilt: DEFAULT_TILT,
   hullHint: 0.5,
@@ -62,10 +65,11 @@ export const URL_DEFAULTS: UrlState = {
   verticalSector: false,
 };
 
-/** Which values a view or variant may take. */
+/** Which values a view, variant or unlawful preset may take. */
 export interface UrlOptions {
   views: readonly string[];
   variants: readonly string[];
+  unlawful?: readonly string[];
 }
 
 const NUMBERS = {
@@ -127,6 +131,8 @@ export function decodeUrlState(search: string, options: UrlOptions): UrlState {
   if (view !== null && options.views.includes(view)) state.view = view;
   const variant = q.get('variant');
   if (variant !== null && options.variants.includes(variant)) state.variant = variant;
+  const unlawful = q.get('unlawful');
+  if (unlawful !== null && options.unlawful?.includes(unlawful)) state.unlawful = unlawful;
   for (const k of Object.keys(NUMBERS) as (keyof typeof NUMBERS)[]) {
     const raw = q.get(NUMBERS[k]);
     if (raw === null || raw.trim() === '') continue;
@@ -145,6 +151,7 @@ export function encodeUrlState(state: UrlState, search = ''): string {
     v === fallback ? q.delete(key) : q.set(key, v);
   text('view', state.view, URL_DEFAULTS.view);
   text('variant', state.variant, URL_DEFAULTS.variant);
+  text('unlawful', state.unlawful, URL_DEFAULTS.unlawful);
   for (const k of Object.keys(NUMBERS) as (keyof typeof NUMBERS)[]) {
     text(NUMBERS[k], String(state[k]), String(URL_DEFAULTS[k]));
   }
