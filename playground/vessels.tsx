@@ -13,7 +13,7 @@ import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
 import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { allHulls, meshCatalog, placeLights, selectHull } from '../src/index.js';
 import type { Hull, MeshRecord } from '../src/index.js';
-import { BearingModelView } from '../src/benchy.js';
+import { BearingModelView } from '../src/model.js';
 import '../src/style.css';
 import './playground.css';
 

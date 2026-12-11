@@ -263,7 +263,7 @@ interface Seat {
 }
 
 /** Every light of DISPLAY, placed on cruiseShip's drawing and seated on the
- * mesh by anchorLights(): the pipeline BenchyModel runs, with the profile
+ * mesh by anchorLights(): the pipeline ModelCanvas runs, with the profile
  * swapped for whichever one is under test. */
 function seat(profile: StationProfile): Seat[] {
   const hull = allHulls.cruiseShip.spec;
@@ -277,7 +277,7 @@ function seat(profile: StationProfile): Seat[] {
     bowX: hull.bowX,
     sternX: hull.sternX,
   };
-  // BenchyModel's lightRadius(): how far off the surface a light is seated.
+  // ModelCanvas's lightRadius(): how far off the surface a light is seated.
   const clearance = Math.max(LENGTH * 0.012, 0.12);
   const at = anchorLights(placed, LENGTH, stations, profile, clearance);
   return placed.map((l, i) => ({ id: l.lightId, color: l.color, at: at[i] }));

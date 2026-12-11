@@ -4,6 +4,6 @@
 
 import { lazy } from 'react';
 
-export const LazyBenchyModel = lazy(() =>
-  import('./BenchyModel.js').then((m) => ({ default: m.BenchyModel })),
+export const LazyModelCanvas = lazy(() =>
+  import('./ModelCanvas.js').then((m) => ({ default: m.ModelCanvas })),
 );

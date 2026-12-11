@@ -34,13 +34,13 @@ import {
 } from '../src/index.js';
 import {
   BearingModelView,
-  BenchyView,
+  ModelView,
   MAX_TILT,
   MIN_TILT,
   SILHOUETTE_VARIANTS,
-  defaultBenchyLabels,
-} from '../src/benchy.js';
-import type { SilhouetteVariant } from '../src/benchy.js';
+  defaultModelLabels,
+} from '../src/model.js';
+import type { SilhouetteVariant } from '../src/model.js';
 import '../src/style.css';
 import './playground.css';
 import { hullFacts } from './hullFacts.js';
@@ -498,9 +498,9 @@ function Playground() {
 
   // "Labels off" blanks every label string, to see the views without text.
   const labels = useMemo(() => {
-    if (labelsOn) return defaultBenchyLabels;
+    if (labelsOn) return defaultModelLabels;
     const blank = Object.fromEntries(
-      Object.entries(defaultBenchyLabels).map(([k, v]) => [
+      Object.entries(defaultModelLabels).map(([k, v]) => [
         k,
         typeof v === 'function' ? () => '' : typeof v === 'string' ? '' : v,
       ]),
@@ -508,7 +508,7 @@ function Playground() {
     return {
       ...blank,
       aspect: Object.fromEntries(Object.keys(defaultSceneLabels.aspect).map((a) => [a, ''])),
-    } as typeof defaultBenchyLabels;
+    } as typeof defaultModelLabels;
   }, [labelsOn]);
 
   const num = (k: string) =>
@@ -720,7 +720,7 @@ function Playground() {
         <aside className="side">
           <figure>
             <figcaption>Benchy</figcaption>
-            <BenchyView
+            <ModelView
               modelUrl={models['3dbenchy-lowpoly.glb']!}
               hull={hull}
               placed={placed}

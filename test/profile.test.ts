@@ -2,7 +2,7 @@
 // scene-to-profile pipeline (nav-wright#38). The pure math itself is
 // covered by modelTransform.test.ts; this checks the subpath actually
 // re-exports it, and that profileHullModel() runs the same placement +
-// sampling pipeline BenchyModel's Hull does.
+// sampling pipeline ModelCanvas's Hull does.
 
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';

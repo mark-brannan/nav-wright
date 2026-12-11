@@ -9,17 +9,17 @@ import type { FactRecord } from 'colregs-engine';
 import type { Hull } from './hulls.js';
 import type { MeshRecord } from './meshRecord.js';
 import { meshTopZ } from './modelTransform.js';
-import { LazyBenchyModel as BenchyModel } from './lazyModel.js';
+import { LazyModelCanvas as ModelCanvas } from './lazyModel.js';
 import { ModelErrorBoundary } from './ModelErrorBoundary.js';
 import type { PlacedLight } from './placement.js';
-import type { BenchyLabels } from './benchyLabels.js';
-import { defaultBenchyLabels } from './benchyLabels.js';
+import type { ModelLabels } from './modelLabels.js';
+import { defaultModelLabels } from './modelLabels.js';
 import { ProfileView } from './ProfileView.js';
 import { DEFAULT_TILT } from './tilt.js';
 import { ThetaControl } from './ThetaControl.js';
 import { TiltControl } from './TiltControl.js';
 
-export function BenchyView({
+export function ModelView({
   modelUrl,
   hull,
   mesh,
@@ -29,7 +29,7 @@ export function BenchyView({
   onTheta,
   tilt = DEFAULT_TILT,
   onTilt,
-  labels = defaultBenchyLabels,
+  labels = defaultModelLabels,
   controls = true,
 }: {
   /** URL of the .glb to render. This package ships one at
@@ -48,7 +48,7 @@ export function BenchyView({
   /** Camera elevation above the waterline, degrees; see TiltControl. */
   tilt?: number;
   onTilt?: (t: number) => void;
-  labels?: BenchyLabels;
+  labels?: ModelLabels;
   /** Draw the dial and elevation slider under the picture. False when the page places its own. */
   controls?: boolean;
 }): ReactElement {
@@ -63,13 +63,13 @@ export function BenchyView({
   const lengthMeters = typeof facts['fact:length_m'] === 'number' ? facts['fact:length_m'] : 12;
 
   // The outer boundary catches a failed chunk load for the lazy import,
-  // which happens before BenchyModel's own boundary exists to catch it.
+  // which happens before ModelCanvas's own boundary exists to catch it.
   return (
     <ModelErrorBoundary fallback={svgProfile} onError={() => setModelFailed(true)}>
       <div className="model-view">
-        <div className="scene-3d-stack" role="img" aria-label={labels.benchyAlt}>
+        <div className="scene-3d-stack" role="img" aria-label={labels.modelAlt}>
           <Suspense fallback={<div className="scene-3d" aria-hidden="true" />}>
-            <BenchyModel
+            <ModelCanvas
               modelUrl={modelUrl}
               lengthMeters={lengthMeters}
               placed={placed}
@@ -80,7 +80,7 @@ export function BenchyView({
               onTilt={onTilt}
               hull={hull.spec}
               topZ={mesh ? meshTopZ(mesh.proportions.lengthHeight) : undefined}
-              label={labels.benchyAlt}
+              label={labels.modelAlt}
               fallback={<div className="scene-3d" aria-hidden="true" />}
               onError={() => setModelFailed(true)}
             />

@@ -43,7 +43,7 @@
 /* The 3D scene's frame: one box, one border, the canvas filling it. The
    canvas stays in flow — react-three-fiber sets position/width/height on
    its container inline, so it can't be absolutely positioned from here.
-   Only nav-wright/benchy renders these. */
+   Only nav-wright/model renders these. */
 .scene-3d {
   width: 100%;
   aspect-ratio: 440 / 240;

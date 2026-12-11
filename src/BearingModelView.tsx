@@ -5,7 +5,7 @@
 // faded by `hullHint` (0 is lights only) and by range, as in the 2D view.
 //
 // Falls back to the 2D BearingView, same props, if the model or WebGL fails:
-// the fallback keeps the exam's meaning, where the Benchy view's profile
+// the fallback keeps the exam's meaning, where the model view's profile
 // fallback would not. While three.js or the model loads, the 2D bearing
 // scene stands in on the canvas, so the lights are never a blank wait.
 
@@ -16,7 +16,7 @@ import { BearingScene, BearingView, hullHintOpacity, seaColor, skyColor } from '
 import type { Hull } from './hulls.js';
 import type { MeshRecord } from './meshRecord.js';
 import { meshTopZ } from './modelTransform.js';
-import { LazyBenchyModel } from './lazyModel.js';
+import { LazyModelCanvas } from './lazyModel.js';
 import { ModelErrorBoundary } from './ModelErrorBoundary.js';
 import type { PlacedLight } from './placement.js';
 import { bearingInArc, lightsInView } from './placement.js';
@@ -26,8 +26,8 @@ import type { LightGlow } from './halo.js';
 import { haloProfile } from './halo.js';
 import { glowProfile } from './svg.js';
 import { FLASH_ON_S, singleLanternIntensity } from './lantern.js';
-import type { BenchyLabels } from './benchyLabels.js';
-import { defaultBenchyLabels } from './benchyLabels.js';
+import type { ModelLabels } from './modelLabels.js';
+import { defaultModelLabels } from './modelLabels.js';
 import type { SilhouetteVariant } from './silhouette.js';
 import { DEFAULT_TILT } from './tilt.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from './verticalSector.js';
@@ -74,10 +74,10 @@ export function BearingModelView({
   screenSkew = 0,
   saltedLens = 0,
   tiredBulb = 0,
-  labels = defaultBenchyLabels,
+  labels = defaultModelLabels,
   controls = true,
 }: {
-  /** URL of the hull's .glb; a consumer resolves one per hull (see BenchyView). */
+  /** URL of the hull's .glb; a consumer resolves one per hull (see ModelView). */
   modelUrl: string;
   hull: Hull;
   /** The catalog record of the mesh at `modelUrl` (meshCatalog): the view is
@@ -164,7 +164,7 @@ export function BearingModelView({
   /** A tired bulb in every white light, 0..1: dimmer and yellower.
    *  Default 0. 3D only. */
   tiredBulb?: number;
-  labels?: BenchyLabels;
+  labels?: ModelLabels;
   /** Draw the dial and elevation slider under the picture. False when the page places its own. */
   controls?: boolean;
 }): ReactElement {
@@ -295,7 +295,7 @@ export function BearingModelView({
           style={{ background }}
         >
           <Suspense fallback={standIn}>
-            <LazyBenchyModel
+            <LazyModelCanvas
               modelUrl={modelUrl}
               lengthMeters={lengthMeters}
               placed={placed}

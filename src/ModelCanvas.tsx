@@ -1,4 +1,4 @@
-// Renders the vessel as a 3D model, for the Benchy view and the 3D bearing
+// Renders the vessel as a 3D model, for the model view and the 3D bearing
 // view (BearingModelView: night, faint hull, lights in arc only). Every
 // vessel uses the same stand-in mesh regardless of hull, size or mode of
 // propulsion; only the length scaling varies.
@@ -99,7 +99,7 @@ function Hull({
   flat?: boolean;
   /** The sea's colour; undefined draws no sea. */
   sea?: string;
-  /** See BenchyModel. */
+  /** See ModelCanvas. */
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
   flashesPerMinute?: number;
@@ -405,7 +405,7 @@ function SceneLight({
   intensity?: number;
   /** The halo's size and falloff (see halo.ts). Default: the flat original. */
   glow?: HaloProfile;
-  /** See BenchyModel. */
+  /** See ModelCanvas. */
   flashesPerMinute?: number;
   flashOnSeconds?: number;
 }): ReactElement {
@@ -488,7 +488,7 @@ function AnchorCable({ lengthMeters }: { lengthMeters: number }): ReactElement {
   return <primitive object={line} />;
 }
 
-/** The in-canvas Suspense fallback: tells BenchyModel a model is on its way,
+/** The in-canvas Suspense fallback: tells ModelCanvas a model is on its way,
  * so it can show its `loading` stand-in over the empty canvas meanwhile. */
 function Pending({ onPending }: { onPending: (p: boolean) => void }): null {
   useLayoutEffect(() => {
@@ -572,7 +572,7 @@ function OrbitRig({
   );
 }
 
-export function BenchyModel({
+export function ModelCanvas({
   modelUrl,
   lengthMeters,
   placed,
