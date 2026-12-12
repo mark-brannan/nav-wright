@@ -361,6 +361,7 @@ function Playground() {
   const [labelsOn, setLabelsOn] = useState(true);
   // every control above is in the URL (see urlState.ts), ?day included
   const [day, setDay] = useState(initial.day);
+  const [unlitDay, setUnlitDay] = useState(initial.unlitDay);
   const urlState: UrlState = {
     view,
     variant,
@@ -381,6 +382,7 @@ function Playground() {
     saltedLens,
     tiredBulb,
     day,
+    unlitDay,
     singleLantern,
     rangeGlow,
     flashRateOn,
@@ -717,6 +719,7 @@ function Playground() {
                 labels={labels}
                 time={day ? 'day' : 'night'}
                 shapes={placedShapes}
+                dayLights={unlitDay ? 'unlit' : 'hidden'}
               />
             </figure>
           )}
@@ -994,6 +997,13 @@ function Playground() {
           <Field label="day">
             <input type="checkbox" checked={day} onChange={(e) => setDay(e.target.checked)} />
           </Field>
+          <Field label="unlit lights by day (profile)">
+            <input
+              type="checkbox"
+              checked={unlitDay}
+              onChange={(e) => setUnlitDay(e.target.checked)}
+            />
+          </Field>
         </fieldset>
 
         <fieldset>
@@ -1122,6 +1132,7 @@ function Playground() {
               labels={labels}
               time={day ? 'day' : 'night'}
               shapes={placedShapes}
+              dayLights={unlitDay ? 'unlit' : 'hidden'}
               side={side}
             />
           </figure>
