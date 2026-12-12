@@ -341,6 +341,18 @@ describe('day views', () => {
     expect(html).toMatchSnapshot();
   });
 
+  it('day profile draws no lights by default, and unlit lanterns on dayLights=unlit', () => {
+    const hidden = profile({ time: 'day', shapes });
+    expect(profile({ time: 'day', shapes, dayLights: 'hidden' })).toBe(hidden);
+    expect(hidden).not.toContain('light-unlit');
+    const unlit = profile({ time: 'day', shapes, dayLights: 'unlit' });
+    expect((unlit.match(/class="light-unlit"/g) ?? []).length).toBe(placed.length);
+    expect(unlit).not.toContain('<radialGradient');
+    expect((unlit.match(/class="day-shape"/g) ?? []).length).toBe(shapes.length);
+    // night ignores the switch
+    expect(profile({ dayLights: 'unlit' })).toBe(profile());
+  });
+
   it('day plan marks every shape position and lists what they are', () => {
     const html = plan({ time: 'day', shapes });
     expect(html).toContain('sea-day');
