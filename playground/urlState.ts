@@ -30,6 +30,8 @@ export interface UrlState {
   saltedLens: number;
   tiredBulb: number;
   day: boolean;
+  /** By day, the profile view draws its lights as unlit lanterns (option B). */
+  unlitDay: boolean;
   singleLantern: boolean;
   rangeGlow: boolean;
   flashRateOn: boolean;
@@ -58,6 +60,7 @@ export const URL_DEFAULTS: UrlState = {
   saltedLens: 0,
   tiredBulb: 0,
   day: false,
+  unlitDay: false,
   singleLantern: false,
   rangeGlow: false,
   flashRateOn: false,
@@ -92,6 +95,7 @@ const NUMBERS = {
 } as const;
 const FLAGS = {
   day: 'day',
+  unlitDay: 'unlit',
   singleLantern: 'lantern',
   rangeGlow: 'glow',
   flashRateOn: 'flash',

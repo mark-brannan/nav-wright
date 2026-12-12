@@ -8,7 +8,7 @@ import { PX, PZ } from './hulls.js';
 import type { PlacedLight } from './placement.js';
 import type { SceneLabels } from './labels.js';
 import { defaultSceneLabels } from './labels.js';
-import { Glow } from './svg.js';
+import { Glow, UnlitLantern } from './svg.js';
 import type { HullStyle } from './hullStyles.js';
 import { StyledProfile, styleForTime, useHullStylePaint } from './hullStyles.js';
 import type { PlacedShape } from './shapes.js';
@@ -27,6 +27,7 @@ export function ProfileView({
   style,
   time = 'night',
   shapes,
+  dayLights = 'hidden',
   side = 'starboard',
 }: {
   hull: Hull;
@@ -39,6 +40,8 @@ export function ProfileView({
   time?: 'day' | 'night';
   /** Day shapes from `placeShapes`, drawn on the mast when `time` is `day`. */
   shapes?: PlacedShape[];
+  /** By day, `hidden` draws no lights; `unlit` draws each as an unlit lantern, lens colour and no glow. Default: hidden. */
+  dayLights?: 'hidden' | 'unlit';
   /** Which side is toward the viewer; lights on the far side are dimmed. */
   side?: 'starboard' | 'port';
 }): ReactElement {
@@ -95,6 +98,17 @@ export function ProfileView({
               flashing={l.character === 'flashing'}
               dim={port ? l.py > 0.05 : l.py < -0.05}
               r={l.lightId === 'light:deck_lights' ? 9 : 5}
+            />
+          ))}
+        {day &&
+          dayLights === 'unlit' &&
+          placed.map((l) => (
+            <UnlitLantern
+              key={l.key}
+              x={PX(l.fx) + (port ? -l.py : l.py) * 10}
+              y={PZ(l.z)}
+              color={l.color}
+              r={l.lightId === 'light:deck_lights' ? 4 : 3}
             />
           ))}
         {day && shapes && <ProfileShapes shapes={shapes} />}
