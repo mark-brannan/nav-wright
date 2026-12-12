@@ -33,6 +33,7 @@ const changed: UrlState = {
   saltedLens: 0.4,
   tiredBulb: 0.7,
   day: true,
+  unlitDay: true,
   singleLantern: true,
   rangeGlow: true,
   flashRateOn: true,
