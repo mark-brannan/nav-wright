@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.08 -0.2105 2.16 0.2905" width="432" height="58" data-view="profile" data-bearing="90" data-u="-1 1" data-v="0 0.1305">
+<title>Dragon boat (slender), profile from starboard</title>
+<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.951 -0.07L0.78 -0.066L0.78 -0.13L0.599 -0.13L0.58 -0.129L0.58 -0.064L0.624 -0.063L-0.031 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="#3a4a60" fill-rule="evenodd"/>
+<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.951 -0.07L0.424 -0.059L-0.031 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="#6f8499" fill-rule="evenodd" stroke="#6f8499" stroke-width="0.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<path d="M0.58 -0.064L0.78 -0.066L0.78 -0.13L0.58 -0.129Z" fill="#eff0ed" fill-rule="evenodd" stroke="#eff0ed" stroke-width="0.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.951 -0.07L0.78 -0.066L0.78 -0.13L0.599 -0.13L0.58 -0.129L0.58 -0.064L0.624 -0.063L-0.031 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="none" stroke="#0a1424" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<line x1="-1.08" y1="0" x2="1.08" y2="0" stroke="#3d7fb0" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg>
