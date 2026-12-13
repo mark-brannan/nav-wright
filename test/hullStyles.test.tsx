@@ -1,6 +1,7 @@
-// Every style paints every hull, and painting is all it does: the base
-// drawing is inside the styled picture unchanged, the lights land where they
-// land unstyled, and every paint the markup refers to is defined in it.
+// Every style paints every hull. A paint style only paints: the base drawing
+// is inside the styled picture unchanged. The mesh style draws the hull's
+// mesh projection instead. In every style the lights land where they land
+// unstyled, and every paint the markup refers to is defined in it.
 
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -13,7 +14,7 @@ import { BearingScene } from '../src/BearingView.js';
 import { PlanView } from '../src/PlanView.js';
 import { ProfileView } from '../src/ProfileView.js';
 import { allHulls } from '../src/hulls.js';
-import { hasSails, hullStyleIds, hullStyles } from '../src/hullStyles.js';
+import { hasSails, hullStyleIds, hullStyles, meshDrawing } from '../src/hullStyles.js';
 import { placeLights } from '../src/placement.js';
 import { LIGHT_COLORS } from '../src/svg.js';
 
@@ -32,6 +33,9 @@ const lights = evaluateSignals(facts).displays[0]!.lights;
 const pairs = Object.entries(allHulls).flatMap(([name, hull]) =>
   hullStyleIds.map((id) => [name, id, hull, hullStyles[id]] as const),
 );
+/** The styles that only paint the line drawing, and the one that redraws it. */
+const paintIds = hullStyleIds.filter((id) => !hullStyles[id].mesh);
+const meshIds = hullStyleIds.filter((id) => hullStyles[id].mesh);
 
 /** Light glows: the circles filled with a light colour, in render order. */
 function glows(markup: string): string[] {
@@ -87,8 +91,12 @@ describe('sails', () => {
   const profile = (f: FactRecord, id: (typeof hullStyleIds)[number]) =>
     renderToStaticMarkup(<ProfileView hull={hull} placed={[]} facts={f} style={hullStyles[id]} />);
 
-  it.each(hullStyleIds)('%s: set underway', (id) => {
+  it.each(paintIds)('%s: set underway', (id) => {
     expect(profile(sail, id)).toContain('hull-sails');
+  });
+
+  it.each(meshIds)('%s: none, the mesh rig is what shows', (id) => {
+    expect(profile(sail, id)).not.toContain('hull-sails');
   });
 
   it.each(
@@ -106,23 +114,32 @@ describe('sails', () => {
 describe.each(pairs)('%s in %s', (_name, _id, hull, style) => {
   const placed = placeLights(lights, hull.spec, facts, lightsData, geometryData);
 
-  it('profile: paints the base drawing unchanged and lights it where unstyled', () => {
+  const drawing = renderToStaticMarkup(<hull.Profile />);
+  const mesh = style.mesh ? meshDrawing(hull) : undefined;
+
+  it('profile: draws the base drawing or the mesh, and lights it where unstyled', () => {
     const base = renderToStaticMarkup(<ProfileView hull={hull} placed={placed} facts={facts} />);
     const styled = renderToStaticMarkup(
       <ProfileView hull={hull} placed={placed} facts={facts} style={style} />,
     );
-    expect(styled).toContain(renderToStaticMarkup(<hull.Profile />));
+    if (mesh) {
+      expect(styled).not.toContain(drawing);
+      expect(styled).toContain(`d="${mesh.profile.outline}"`);
+    } else {
+      expect(styled).toContain(drawing);
+      expect(styled).not.toContain('hull-mesh');
+    }
     expect(glows(styled)).toEqual(glows(base));
     expect(glows(styled).length).toBeGreaterThan(0);
     expect(danglingRefs(styled)).toEqual([]);
   });
 
-  it('plan: same outline and lights, paints defined', () => {
+  it('plan: the base outline or the mesh, same lights, paints defined', () => {
     const props = { hull, placed, theta: 45, onTheta: () => {} };
     const base = renderToStaticMarkup(<PlanView {...props} />);
     const styled = renderToStaticMarkup(<PlanView {...props} style={style} />);
     const outline = (m: string) => m.match(/<path d="([^"]+)" fill="var\(--hull-fill\)"/)?.[1];
-    expect(outline(styled)).toBe(outline(base));
+    expect(outline(styled)).toBe(mesh ? mesh.plan.outline : outline(base));
     expect(glows(styled)).toEqual(glows(base));
     expect(danglingRefs(styled)).toEqual([]);
   });

@@ -9,11 +9,18 @@
 // one <svg>. It may add what the line drawings leave out (sails, a
 // reflection), always derived from the drawing's own coordinates. No
 // HullSpec changes, so light placement is the same in every style.
+//
+// One style redraws: `projected` draws each hull's profile and plan from
+// the projection of its 3D mesh (meshDrawings, written by
+// scripts/mesh-projections.mjs) in place of the line drawing, fitted to
+// the HullSpec's stern-to-bow span as the 3D view fits the mesh. The lights
+// still stand at the HullSpec's stations.
 
 import { useId } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
-import type { Hull } from './hulls.js';
+import type { Hull, HullSpec } from './hulls.js';
 import { PX, PZ } from './hulls.js';
+import { meshDrawings } from './meshDrawings.js';
 
 /** A colour, or a two-or-more-stop linear gradient. `across: true` runs it
  *  left to right instead of top to bottom. `scene: true` lays it over the
@@ -49,7 +56,24 @@ export type HullStyleDay = Pick<
   | 'sailFill'
   | 'sailStroke'
   | 'plan'
+  | 'mesh'
 >;
+
+/** One view of a hull's mesh, projected: the silhouette and, inside it,
+ *  where each of the mesh's paints is the nearest surface. SVG path data
+ *  in half-length units, the hull fitted to [-1, 1], y down; fill even-odd. */
+export interface MeshDrawingView {
+  outline: string;
+  layers: readonly { fill: string; d: string }[];
+}
+
+/** A hull's mesh in profile (from starboard, bow right) and plan (from
+ *  above, bow up), and the .glb under models/ it was projected from. */
+export interface MeshDrawing {
+  mesh: string;
+  profile: MeshDrawingView;
+  plan: MeshDrawingView;
+}
 
 export interface HullStyle {
   id: string;
@@ -72,6 +96,12 @@ export interface HullStyle {
   ripple?: boolean;
   /** Plan view: the sea seen from above, and the deck outline. */
   plan: { sea: Fill; fill: Fill; stroke: string };
+  /** Draw the hull in profile and plan from its mesh's projection
+   *  (meshDrawings) in place of the line drawing: the silhouette in the
+   *  hull fill and stroke, the mesh's own paints over it at `paints`
+   *  opacity (0 .. 1). No sails: the mesh's rig is what shows. A hull with
+   *  no projection keeps its line drawing. */
+  mesh?: { paints: number };
   /** The same look by day, for views given `time="day"`. */
   day?: HullStyleDay;
   /** Bearing view at night: the hull hint's silhouette and the opt-in seascape. */
@@ -303,9 +333,66 @@ const moonlit: HullStyle = {
   },
 };
 
+const projected: HullStyle = {
+  id: 'projected',
+  name: 'Projected mesh',
+  note: "Each hull as its 3D mesh projects: profile and plan traced from the mesh, in the mesh's own paints.",
+  sky: {
+    stops: [
+      [0, '#060d1a'],
+      [1, '#16263f'],
+    ],
+  },
+  sea: {
+    stops: [
+      [0, '#122540'],
+      [1, '#040a14'],
+    ],
+  },
+  waterline: '#4d6a90',
+  hullFill: '#1b2638',
+  hullStroke: '#8ea3c0',
+  rig: '#7d91b0',
+  sailFill: '#1b2638',
+  sailStroke: '#8ea3c0',
+  reflection: 0.25,
+  ripple: true,
+  plan: { sea: '#0b1628', fill: '#1b2638', stroke: '#8ea3c0' },
+  mesh: { paints: 0.4 },
+  day: {
+    sky: {
+      stops: [
+        [0, '#8fbfe3'],
+        [1, '#dcebf6'],
+      ],
+    },
+    sea: {
+      stops: [
+        [0, '#4a86b3'],
+        [1, '#1d4a72'],
+      ],
+    },
+    waterline: '#2c5a85',
+    hullFill: '#d8dde3',
+    hullStroke: '#1f2c3d',
+    rig: '#2a3f60',
+    sailFill: '#f4f7fb',
+    sailStroke: '#1f2c3d',
+    plan: { sea: '#3d78a6', fill: '#d8dde3', stroke: '#1f2c3d' },
+    mesh: { paints: 1 },
+  },
+  bearing: {
+    hintFill: '#1b2638',
+    hintStroke: '#8ea3c0',
+    seaNear: '#122540',
+    seaFar: '#040a14',
+    horizon: '#3b5a84',
+  },
+};
+
 /** Every style the package ships. There is no default among them: a view
  *  given no style draws the base drawing, the look it always had. */
-export const hullStyles = { painted, plate, moonlit } as const;
+export const hullStyles = { painted, plate, moonlit, projected } as const;
 
 export type HullStyleId = keyof typeof hullStyles;
 
@@ -558,10 +645,91 @@ function Sails({ hull }: { hull: Hull }): ReactElement | null {
   );
 }
 
+// --- the mesh's own drawing ----------------------------------------------------
+
+/** The projection of the mesh the 3D view loads for this hull, if it has one. */
+export function meshDrawing(hull: Hull): MeshDrawing | undefined {
+  return meshDrawings[hull.spec.id];
+}
+
+/** The projection a style draws for this hull, or none when the style
+ *  paints the line drawing (or the hull has no projection). */
+export function styleMesh(
+  hull: Hull,
+  style: HullStyle | undefined,
+): { drawing: MeshDrawing; paints: number } | undefined {
+  const drawing = style?.mesh && meshDrawing(hull);
+  return drawing ? { drawing, paints: style.mesh!.paints } : undefined;
+}
+
+/**
+ * The SVG transform that lays a projection over a view: the projection's
+ * [-1, 1] fitted to the spec's stern-to-bow span, as the 3D view fits the
+ * mesh (placeHullModel), so it lands in the frame the spec's lights are
+ * drawn in. `origin` is where fx = 0 sits on the waterline (profile) or the
+ * centreline (plan), `unit` the view's pixels per half-length. Both axes
+ * share the scale: the profile's PZ counts LIGHT_Z_TO_X per half-length.
+ */
+export function meshTransform(
+  spec: HullSpec,
+  view: 'profile' | 'plan',
+  origin: readonly [number, number],
+  unit: number,
+): string {
+  const k = (spec.bowX - spec.sternX) / 2;
+  const mid = spec.sternX + k;
+  const [x, y] =
+    view === 'profile' ? [origin[0] + mid * unit, origin[1]] : [origin[0], origin[1] - mid * unit];
+  return `translate(${+x.toFixed(2)} ${+y.toFixed(2)}) scale(${+(unit * k).toFixed(3)})`;
+}
+
+/** One projected view: the silhouette in the hull fill, the mesh's paints
+ *  over it at `paints` opacity, and the silhouette's edge in the hull stroke. */
+export function MeshShape({
+  view,
+  transform,
+  paints,
+}: {
+  view: MeshDrawingView;
+  transform: string;
+  paints: number;
+}): ReactElement {
+  return (
+    <g className="hull-mesh" transform={transform}>
+      <path d={view.outline} fill="var(--hull-fill)" fillRule="evenodd" />
+      {paints > 0 && (
+        <g opacity={paints}>
+          {view.layers.map((l, i) => (
+            <path
+              key={i}
+              d={l.d}
+              fill={l.fill}
+              fillRule="evenodd"
+              stroke={l.fill}
+              strokeWidth={0.75}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </g>
+      )}
+      <path
+        d={view.outline}
+        fill="none"
+        stroke="var(--hull-stroke)"
+        strokeWidth={1.25}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </g>
+  );
+}
+
 /** The hull in a style, for the profile view: sails under the rig, the
  *  base drawing itself untouched, and a reflection in the sea below. Sails
  *  are set only while the vessel is underway: at anchor, moored or aground
- *  the rig stands bare, as it does in the base drawing. */
+ *  the rig stands bare, as it does in the base drawing. A `mesh` style
+ *  draws the mesh's projection in place of the drawing, and no sails. */
 export function StyledProfile({
   hull,
   style,
@@ -578,7 +746,14 @@ export function StyledProfile({
   const fadeGrad = `hs-${uid}-fadegrad`;
   const ripple = `hs-${uid}-ripple`;
   const W = PZ(0);
-  const boat = (
+  const mesh = styleMesh(hull, style);
+  const boat = mesh ? (
+    <MeshShape
+      view={mesh.drawing.profile}
+      transform={meshTransform(hull.spec, 'profile', [PX(0), W], PX(1) - PX(0))}
+      paints={mesh.paints}
+    />
+  ) : (
     <>
       {sails && <Sails hull={hull} />}
       <hull.Profile />
