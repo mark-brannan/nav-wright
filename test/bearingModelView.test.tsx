@@ -223,6 +223,23 @@ describe('BearingModelView', () => {
     expect(given).toBe(render(45));
   });
 
+  it('draws the same markup with exposure and bloom at their defaults', () => {
+    const given = renderToStaticMarkup(
+      <BearingModelView
+        modelUrl="/nowhere.glb"
+        hull={hull}
+        placed={underway}
+        facts={{}}
+        theta={45}
+        onTheta={noop}
+        hullHint={0.3}
+        exposure={0}
+        bloom={0}
+      />,
+    );
+    expect(given).toBe(render(45));
+  });
+
   it('names the bearing it is seen from', () => {
     expect(render(135)).toContain('135');
   });

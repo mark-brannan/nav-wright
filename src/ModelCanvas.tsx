@@ -51,6 +51,8 @@ import type { BlockSpec } from './specBlock.js';
 import type { SilhouetteVariant } from './silhouette.js';
 import { SILHOUETTE_COLOR } from './silhouette.js';
 import { DEFAULT_TILT } from './tilt.js';
+import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD, postEffectsOn } from './exposure.js';
+import { PostEffects } from './PostEffects.js';
 
 const NO_HULL: HullStations = { beam: 0, mastX: NaN, aftMastX: NaN, sternX: NaN, bowX: NaN };
 
@@ -622,6 +624,10 @@ export function ModelCanvas({
   flashesPerMinute,
   flashOnSeconds,
   heel = 0,
+  exposure = 0,
+  bloom = 0,
+  bloomRadius = DEFAULT_BLOOM_RADIUS,
+  bloomThreshold = DEFAULT_BLOOM_THRESHOLD,
   label,
   fallback = <div className="scene-3d" />,
   loading,
@@ -683,6 +689,16 @@ export function ModelCanvas({
    *  about her fore-and-aft axis at the waterline. The sea stays level, and
    *  the camera's tilt stays from the sea. Default 0, upright. */
   heel?: number;
+  /** The camera's exposure in stops: +1 doubles every pixel's light, sky
+   *  and lights alike, -1 halves it. Default 0. */
+  exposure?: number;
+  /** Bloom: the glare round a bright light, 0 (none) .. MAX_BLOOM. Default 0. */
+  bloom?: number;
+  /** How far the bloom spreads, 0..1. Default DEFAULT_BLOOM_RADIUS. */
+  bloomRadius?: number;
+  /** The luminance, 0..1, below which nothing blooms. Default
+   *  DEFAULT_BLOOM_THRESHOLD. */
+  bloomThreshold?: number;
   /** Draw her flat, in one unlit colour, from the waterline's level (tilt
    * 0): her own mesh, or a block built from her spec (`blockSpec`). See
    * SilhouetteVariant. Undefined draws the shaded, orbitable model. */
@@ -788,6 +804,14 @@ export function ModelCanvas({
             />
           )}
         </Suspense>
+        {postEffectsOn(exposure, bloom) && (
+          <PostEffects
+            exposure={exposure}
+            bloom={bloom}
+            bloomRadius={bloomRadius}
+            bloomThreshold={bloomThreshold}
+          />
+        )}
       </Canvas>
       {pending && loading && (
         <div className="scene-3d-loading" style={{ position: 'absolute', inset: 0 }}>

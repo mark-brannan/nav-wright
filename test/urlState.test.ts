@@ -32,6 +32,10 @@ const changed: UrlState = {
   screenSkew: -6.5,
   saltedLens: 0.4,
   tiredBulb: 0.7,
+  exposure: -1.5,
+  bloom: 1.2,
+  bloomRadius: 0.8,
+  bloomThreshold: 0.25,
   day: true,
   unlitDay: true,
   singleLantern: true,
@@ -74,6 +78,16 @@ describe('playground url state', () => {
       saltedLens: 1,
       tiredBulb: 0,
     });
+  });
+
+  it('clamps exposure and bloom to their sliders', () => {
+    expect(decodeUrlState('?ev=9&bloom=-1&bloomr=3&bloomt=-2', options)).toMatchObject({
+      exposure: 4,
+      bloom: 0,
+      bloomRadius: 1,
+      bloomThreshold: 0,
+    });
+    expect(decodeUrlState('?ev=-9&bloom=9', options)).toMatchObject({ exposure: -4, bloom: 3 });
   });
 
   it('clamps the filament bleed to the slider', () => {

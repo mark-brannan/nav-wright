@@ -38,6 +38,7 @@ import { DEFAULT_TILT } from './tilt.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from './verticalSector.js';
 import { filamentDivisions, filamentIntensity } from './filament.js';
 import { defectHalo, defectIntensity, screenArc } from './defects.js';
+import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD } from './exposure.js';
 import { ThetaControl } from './ThetaControl.js';
 import { TiltControl } from './TiltControl.js';
 
@@ -80,6 +81,10 @@ export function BearingModelView({
   screenSkew = 0,
   saltedLens = 0,
   tiredBulb = 0,
+  exposure = 0,
+  bloom = 0,
+  bloomRadius = DEFAULT_BLOOM_RADIUS,
+  bloomThreshold = DEFAULT_BLOOM_THRESHOLD,
   labels = defaultModelLabels,
   controls = true,
 }: {
@@ -174,6 +179,17 @@ export function BearingModelView({
   /** A tired bulb in every white light, 0..1: dimmer and yellower.
    *  Default 0. 3D only. */
   tiredBulb?: number;
+  /** The camera's exposure in stops, -MAX_EXPOSURE..MAX_EXPOSURE: +1 doubles
+   *  the light in every pixel, sky, hull and lights alike. Default 0. 3D only. */
+  exposure?: number;
+  /** Bloom, the glare a lens spreads round a bright light: 0 (none) ..
+   *  MAX_BLOOM. Default 0. 3D only. */
+  bloom?: number;
+  /** How far the bloom spreads, 0..1. Default DEFAULT_BLOOM_RADIUS. 3D only. */
+  bloomRadius?: number;
+  /** The luminance, 0..1, below which nothing blooms. Default
+   *  DEFAULT_BLOOM_THRESHOLD: everything, in proportion to its brightness. 3D only. */
+  bloomThreshold?: number;
   labels?: ModelLabels;
   /** Draw the dial and elevation slider under the picture. False when the page places its own. */
   controls?: boolean;
@@ -333,6 +349,10 @@ export function BearingModelView({
               flashesPerMinute={flashesPerMinute}
               flashOnSeconds={flashOnSeconds}
               heel={heel}
+              exposure={exposure}
+              bloom={bloom}
+              bloomRadius={bloomRadius}
+              bloomThreshold={bloomThreshold}
               silhouette={silhouette}
               blockSpec={hull.spec}
               label={labels.bearingAlt(Math.round(theta))}

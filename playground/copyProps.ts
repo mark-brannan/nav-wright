@@ -8,6 +8,7 @@
 import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT } from '../src/tilt.js';
+import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD } from '../src/exposure.js';
 import type { UrlState } from './urlState.js';
 
 export type LookComponent = 'BearingModelView' | 'BearingView';
@@ -40,6 +41,10 @@ const MODEL_DEFAULTS = {
   screenSkew: 0,
   saltedLens: 0,
   tiredBulb: 0,
+  exposure: 0,
+  bloom: 0,
+  bloomRadius: DEFAULT_BLOOM_RADIUS,
+  bloomThreshold: DEFAULT_BLOOM_THRESHOLD,
 } as const;
 const BEARING_DEFAULTS = { sky: 0 } as const;
 
@@ -75,6 +80,10 @@ export function lookProps(
       'screenSkew',
       'saltedLens',
       'tiredBulb',
+      'exposure',
+      'bloom',
+      'bloomRadius',
+      'bloomThreshold',
     ] as const) {
       if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
     }
