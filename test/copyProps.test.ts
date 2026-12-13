@@ -39,6 +39,14 @@ describe('lookProps', () => {
     expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('reflection');
   });
 
+  it('carries her own lights on her hull and the moon on the 3D view only, at their defaults not at all', () => {
+    expect(lookProps(at({ lightsOnHull: 0, moon: 1 }))?.props).not.toHaveProperty('moon');
+    const look = at({ lightsOnHull: 0.8, moon: 0 });
+    expect(lookProps(look)?.props).toMatchObject({ lightsOnHull: 0.8, moon: 0 });
+    expect(lookProps({ ...look, view: 'silhouette' })?.props).not.toHaveProperty('lightsOnHull');
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('moon');
+  });
+
   it('carries day as the time prop on both bearing views, and night not at all', () => {
     expect(lookProps(at({ day: true }))?.props.time).toBe('day');
     expect(lookProps(at({ view: 'bearing', day: true }))?.props.time).toBe('day');

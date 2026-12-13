@@ -37,6 +37,9 @@ export interface UrlState {
   chop: number;
   streak: number;
   reflectionBlend: number;
+  /** Her own lanterns lighting her hull, 0..1, and the moon, 0 (none) ..1, on the 3D view. */
+  lightsOnHull: number;
+  moon: number;
   glowSize: number;
   glowFalloff: number;
   /** Glare that grows as she closes, 0..1, on the 3D view. */
@@ -80,6 +83,8 @@ export const URL_DEFAULTS: UrlState = {
   chop: DEFAULT_CHOP,
   streak: DEFAULT_STREAK,
   reflectionBlend: 0,
+  lightsOnHull: 0,
+  moon: 1,
   glowSize: 1,
   glowFalloff: 0,
   closingGlare: 0,
@@ -122,6 +127,8 @@ const NUMBERS = {
   chop: 'chop',
   streak: 'streak',
   reflectionBlend: 'rblend',
+  lightsOnHull: 'onhull',
+  moon: 'moon',
   glowSize: 'halo',
   glowFalloff: 'falloff',
   closingGlare: 'glare',
@@ -167,6 +174,8 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   chop: (n) => clamp(n, 0, 1),
   streak: (n) => clamp(n, 1, MAX_STREAK),
   reflectionBlend: (n) => clamp(n, 0, MAX_REFLECTION_BLEND),
+  lightsOnHull: (n) => clamp(n, 0, 1),
+  moon: (n) => clamp(n, 0, 1),
   glowSize: (n) => clamp(n, 0, 4),
   glowFalloff: (n) => clamp(n, 0, 1),
   closingGlare: (n) => clamp(n, 0, 1),

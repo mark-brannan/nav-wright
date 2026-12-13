@@ -75,6 +75,8 @@ export function BearingModelView({
   chop = DEFAULT_CHOP,
   streak = DEFAULT_STREAK,
   reflectionBlend = 0,
+  lightsOnHull = 0,
+  moon = 1,
   time = 'night',
   silhouette,
   sectorProfile,
@@ -142,6 +144,14 @@ export function BearingModelView({
    *  wider in the sheen: red and green dead ahead. Default 0: only the
    *  geometry's own mix, at her end of the column. */
   reflectionBlend?: number;
+  /** Her own lanterns lighting her deck, rail and topsides, each in its
+   *  colour and only across its own arc, whether or not the viewer sees the
+   *  lantern itself: 0 (none, the default) .. 1. See ownLights.ts. Night
+   *  only, on the shaded model; the hull hint still fades her. 3D only. */
+  lightsOnHull?: number;
+  /** The moonlight on her, 0 (a moonless night: only her own lights light
+   *  her) .. 1 (full moon, the default). Night only. 3D only. */
+  moon?: number;
   /** `day` draws her by daylight: the day sky and sea (DAY_GROUND), the hull
    *  solid whatever `hullHint` and `range`, and the lights in arc unlit.
    *  `sky` and `sea` are night controls. Default: night. */
@@ -438,6 +448,8 @@ export function BearingModelView({
               flashesPerMinute={flashesPerMinute}
               flashOnSeconds={flashOnSeconds}
               heel={heel}
+              lightsOnHull={lightsOnHull}
+              moon={moon}
               exposure={exposure}
               bloom={bloom}
               bloomRadius={bloomRadius}
