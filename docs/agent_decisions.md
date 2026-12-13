@@ -135,3 +135,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261213t003753z
 - The hull deck datum is the drawn sheer (top of the lowest hull-filled shape, as the lofter reads it), leaving out stem and stern posts on the longship, trireme and tessarakonteres and reading the raised fore part of diveSupport and restrictedAbility as a forecastle, so the datum there runs the working deck under it. Undo: edit the deck arrays in src/hulls.tsx ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
+
+### 20261213t003806z
+- Annex I's 'above the gunwale' (2(c), 2(d), 2(i)(ii)) is measured from the same deck line as 'above the hull'. Undo: give HullSpec a separate gunwale line ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
