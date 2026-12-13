@@ -55,7 +55,7 @@ const BEARING_DEFAULTS = { sky: 0 } as const;
  *   toggle is on (declaredFlashRate); both components take it.
  * @param rangeDropout the playground's range dropout toggle, which is not in
  *   the URL; only the 3D view passes it, and without it K changes only the
- *   haze and the white loom nothing.
+ *   haze, and the white loom nothing.
  */
 export function lookProps(
   state: UrlState,
