@@ -37,6 +37,8 @@ const MODEL_DEFAULTS = {
   chop: DEFAULT_CHOP,
   streak: DEFAULT_STREAK,
   reflectionBlend: 0,
+  lightsOnHull: 0,
+  moon: 1,
   glowSize: 1,
   glowFalloff: 0,
   closingGlare: 0,
@@ -78,9 +80,15 @@ export function lookProps(
     if (state.tilt !== MODEL_DEFAULTS.tilt) props.tilt = state.tilt;
     if (state.sky !== MODEL_DEFAULTS.sky) props.sky = state.sky;
     if (state.sea !== MODEL_DEFAULTS.sea) props.sea = state.sea;
-    if (state.view === '3d' && state.reflection !== MODEL_DEFAULTS.reflection) {
-      // the waves shape the reflection and nothing else; the silhouette, at tilt 0, sees none
-      for (const k of ['reflection', 'chop', 'streak', 'reflectionBlend'] as const) {
+    if (state.view === '3d') {
+      if (state.reflection !== MODEL_DEFAULTS.reflection) {
+        // the waves shape the reflection and nothing else; the silhouette, at tilt 0, sees none
+        for (const k of ['reflection', 'chop', 'streak', 'reflectionBlend'] as const) {
+          if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
+        }
+      }
+      // the flat silhouette takes no light, from her lanterns or the moon
+      for (const k of ['lightsOnHull', 'moon'] as const) {
         if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
       }
     }

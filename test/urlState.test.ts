@@ -30,6 +30,8 @@ const changed: UrlState = {
   chop: 0.85,
   streak: 3.5,
   reflectionBlend: 4,
+  lightsOnHull: 0.65,
+  moon: 0.2,
   glowSize: 1.5,
   glowFalloff: 0.4,
   closingGlare: 0.75,
@@ -115,6 +117,18 @@ describe('playground url state', () => {
       streak: 1,
       reflectionBlend: 0,
     });
+  });
+
+  it('clamps her own lights on her hull and the moon to their sliders, moon 0 kept', () => {
+    expect(decodeUrlState('?onhull=3&moon=-1', options)).toMatchObject({
+      lightsOnHull: 1,
+      moon: 0,
+    });
+    expect(decodeUrlState('?onhull=-2&moon=9', options)).toMatchObject({
+      lightsOnHull: 0,
+      moon: 1,
+    });
+    expect(encodeUrlState({ ...URL_DEFAULTS, moon: 0 }, '')).toContain('moon=0');
   });
 
   it('clamps the filament bleed to the slider', () => {

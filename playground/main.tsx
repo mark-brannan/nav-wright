@@ -353,6 +353,8 @@ function Playground() {
   const [chop, setChop] = useState(initial.chop);
   const [streak, setStreak] = useState(initial.streak);
   const [reflectionBlend, setReflectionBlend] = useState(initial.reflectionBlend);
+  const [lightsOnHull, setLightsOnHull] = useState(initial.lightsOnHull);
+  const [moon, setMoon] = useState(initial.moon);
   const [glowSize, setGlowSize] = useState(initial.glowSize);
   const [glowFalloff, setGlowFalloff] = useState(initial.glowFalloff);
   const [closingGlare, setClosingGlare] = useState(initial.closingGlare);
@@ -396,6 +398,8 @@ function Playground() {
     chop,
     streak,
     reflectionBlend,
+    lightsOnHull,
+    moon,
     glowSize,
     glowFalloff,
     closingGlare,
@@ -674,6 +678,8 @@ function Playground() {
                   chop={chop}
                   streak={streak}
                   reflectionBlend={reflectionBlend}
+                  lightsOnHull={lightsOnHull}
+                  moon={moon}
                   time={day ? 'day' : 'night'}
                   sectorProfile={sectorProfile}
                   rangeDropout={dropout}
@@ -1041,6 +1047,21 @@ function Playground() {
               onChange={(e) => setUnlitDay(e.target.checked)}
             />
           </Field>
+        </fieldset>
+
+        <fieldset>
+          <legend>Her own lights and the moon, 3D (#118)</legend>
+          <Field label="lights on her hull">
+            <Range value={lightsOnHull} min={0} max={1} step={0.05} onChange={setLightsOnHull} />
+          </Field>
+          <Field label="moon (0 is none)">
+            <Range value={moon} min={0} max={1} step={0.05} onChange={setMoon} />
+          </Field>
+          <p className="muted">
+            Each lantern lights her deck and topsides in its own colour, across its own arc, seen or
+            not. Take the moon down to see her by her own lights alone; raise the hull hint to see
+            more of her.
+          </p>
         </fieldset>
 
         <fieldset>
