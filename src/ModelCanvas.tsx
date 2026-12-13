@@ -196,7 +196,10 @@ function Hull({
   }, [placed, positions, inViewAt, lightIntensity]);
 
   // Her lanterns light her shaded mesh only: by day they are unlit, and the
-  // flat silhouette takes no light.
+  // flat silhouette takes no light. On the shaded mesh they stay mounted, day
+  // or night, at any `lightsOnHull`, dark by intensity: a change in the
+  // scene's light count recompiles every lit material, and the slider would
+  // hitch each time it crossed 0.
   const worldLength = fit.scale * lengthMeters;
   const cast = unlit || flat || opacity <= 0 ? 0 : hullLightIntensity(lightsOnHull, worldLength);
 
@@ -233,7 +236,7 @@ function Hull({
           />
         ))}
         {/* Every lantern, seen or not: one out of the viewer's arc still lights her. */}
-        {cast > 0 &&
+        {!flat &&
           placed.map((light, i) => (
             <HullLight
               key={light.key}
@@ -549,7 +552,8 @@ function SceneLight({
 /** One lantern's light on her own hull (see ownLights.ts): a hemisphere spot
  * down the middle of a screened arc, a point light for an all-round one, in
  * the lantern's colour, flashing with its halo. Dark during a flash's off-time by
- * intensity, not visibility, so the scene's light count never changes. */
+ * intensity, not visibility, so the scene's light count never changes; Hull
+ * mounts it on the shaded mesh whatever the light, for the same reason. */
 function HullLight({
   light,
   position,
