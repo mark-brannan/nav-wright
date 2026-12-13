@@ -343,6 +343,7 @@ function Playground() {
   const [sea, setSea] = useState(initial.sea);
   const [glowSize, setGlowSize] = useState(initial.glowSize);
   const [glowFalloff, setGlowFalloff] = useState(initial.glowFalloff);
+  const [closingGlare, setClosingGlare] = useState(initial.closingGlare);
   const [transmissivity, setTransmissivity] = useState(initial.transmissivity);
   const [haze, setHaze] = useState(initial.haze);
   const [heel, setHeel] = useState(initial.heel);
@@ -380,6 +381,7 @@ function Playground() {
     sea,
     glowSize,
     glowFalloff,
+    closingGlare,
     transmissivity,
     haze,
     heel,
@@ -658,6 +660,7 @@ function Playground() {
                   glowSize={glowSize}
                   glowFalloff={glowFalloff}
                   rangeGlow={rangeGlow}
+                  closingGlare={closingGlare}
                   haze={haze}
                   singleLantern={singleLantern}
                   flashesPerMinute={flashRate}
@@ -705,6 +708,7 @@ function Playground() {
                       glowSize={glowSize}
                       glowFalloff={glowFalloff}
                       rangeGlow={rangeGlow}
+                      closingGlare={closingGlare}
                       haze={haze}
                       singleLantern={singleLantern}
                       flashesPerMinute={flashRate}
@@ -1051,6 +1055,9 @@ function Playground() {
           <Field label="glow falloff">
             <Range value={glowFalloff} min={0} max={1} step={0.05} onChange={setGlowFalloff} />
           </Field>
+          <Field label="closing glare">
+            <Range value={closingGlare} min={0} max={1} step={0.05} onChange={setClosingGlare} />
+          </Field>
           <Field label="haze">
             <Range value={haze} min={0} max={1} step={0.05} onChange={setHaze} />
           </Field>
@@ -1064,7 +1071,8 @@ function Playground() {
             />
           </Field>
           <p className="muted">
-            K drives range dropout; range glow (under View) drives both views.
+            K drives range dropout; range glow (under View) drives both views. Closing glare sizes
+            each halo by the range (1/d²) in place of range glow.
           </p>
         </fieldset>
 
