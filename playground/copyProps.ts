@@ -9,6 +9,7 @@ import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT } from '../src/tilt.js';
 import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD } from '../src/exposure.js';
+import { DEFAULT_CHOP, DEFAULT_STREAK } from '../src/reflection.js';
 import type { UrlState } from './urlState.js';
 
 export type LookComponent = 'BearingModelView' | 'BearingView';
@@ -32,6 +33,10 @@ const MODEL_DEFAULTS = {
   tilt: DEFAULT_TILT,
   sky: 0,
   sea: 0.1,
+  reflection: 0,
+  chop: DEFAULT_CHOP,
+  streak: DEFAULT_STREAK,
+  reflectionBlend: 0,
   glowSize: 1,
   glowFalloff: 0,
   closingGlare: 0,
@@ -73,6 +78,12 @@ export function lookProps(
     if (state.tilt !== MODEL_DEFAULTS.tilt) props.tilt = state.tilt;
     if (state.sky !== MODEL_DEFAULTS.sky) props.sky = state.sky;
     if (state.sea !== MODEL_DEFAULTS.sea) props.sea = state.sea;
+    if (state.view === '3d' && state.reflection !== MODEL_DEFAULTS.reflection) {
+      // the waves shape the reflection and nothing else; the silhouette, at tilt 0, sees none
+      for (const k of ['reflection', 'chop', 'streak', 'reflectionBlend'] as const) {
+        if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
+      }
+    }
     for (const k of [
       'glowSize',
       'glowFalloff',

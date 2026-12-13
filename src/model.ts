@@ -30,6 +30,9 @@ export {
   MAX_EXPOSURE,
 } from './exposure.js';
 
+// The water reflection: the ranges and defaults a consumer's sliders clamp against
+export { DEFAULT_CHOP, DEFAULT_STREAK, MAX_REFLECTION_BLEND, MAX_STREAK } from './reflection.js';
+
 // The controls, for a consumer laying out its own chrome
 export { TiltControl } from './TiltControl.js';
 

@@ -47,6 +47,7 @@ import { lightElevation, verticalIntensity, verticalSectorFor } from './vertical
 import { filamentDivisions, filamentIntensity } from './filament.js';
 import { defectHalo, defectIntensity, screenArc } from './defects.js';
 import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD } from './exposure.js';
+import { DEFAULT_CHOP, DEFAULT_STREAK, waterReflection } from './reflection.js';
 import { ThetaControl } from './ThetaControl.js';
 import { TiltControl } from './TiltControl.js';
 
@@ -70,6 +71,10 @@ export function BearingModelView({
   range,
   sky = 0,
   sea = 0.1,
+  reflection = 0,
+  chop = DEFAULT_CHOP,
+  streak = DEFAULT_STREAK,
+  reflectionBlend = 0,
   time = 'night',
   silhouette,
   sectorProfile,
@@ -122,6 +127,21 @@ export function BearingModelView({
   sky?: number;
   /** The sea, always drawn above the waterline: 0 (black) .. 1 (deep navy). See seaColor. Night only. */
   sea?: number;
+  /** The lights' reflection on the sea, 0 (none, the default) .. 1: each
+   *  light glitters in a column from under her towards the viewer, by the
+   *  bearing each wave facet catches (see reflection.ts). Night only. 3D only. */
+  reflection?: number;
+  /** The waves under the reflection, 0 (a flat calm: a mirror point) .. 1
+   *  (a fresh breeze: a long, broken column). Default DEFAULT_CHOP. */
+  chop?: number;
+  /** How far the reflection's column stretches towards the viewer, 1 ..
+   *  MAX_STREAK. Default DEFAULT_STREAK. */
+  streak?: number;
+  /** Degrees, 0 .. MAX_REFLECTION_BLEND, by which spray and chop scatter the
+   *  bearing a facet catches, so the colours either side of an arc edge mix
+   *  wider in the sheen: red and green dead ahead. Default 0: only the
+   *  geometry's own mix, at her end of the column. */
+  reflectionBlend?: number;
   /** `day` draws her by daylight: the day sky and sea (DAY_GROUND), the hull
    *  solid whatever `hullHint` and `range`, and the lights in arc unlit.
    *  `sky` and `sea` are night controls. Default: night. */
@@ -277,6 +297,10 @@ export function BearingModelView({
     saltedLens,
     tiredBulb,
   ]);
+  const sheen = useMemo(
+    () => waterReflection(reflection, chop, streak, reflectionBlend),
+    [reflection, chop, streak, reflectionBlend],
+  );
   const lightGlow = useMemo((): LightGlow | undefined => {
     if (
       glowSize === 1 &&
@@ -408,6 +432,7 @@ export function BearingModelView({
               pan={false}
               unlit={day}
               sea={day ? DAY_GROUND.sea : seaColor(sea)}
+              reflection={sheen}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               flashesPerMinute={flashesPerMinute}

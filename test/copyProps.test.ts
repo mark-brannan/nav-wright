@@ -29,6 +29,16 @@ describe('lookProps', () => {
     });
   });
 
+  it('carries the reflection and its waves on the 3D view only, and the waves only with it', () => {
+    const waves = { chop: 0.9, streak: 4, reflectionBlend: 3 };
+    expect(lookProps(at(waves))?.props).not.toHaveProperty('chop');
+    const look = at({ reflection: 0.6, ...waves });
+    expect(lookProps(look)?.props).toMatchObject({ reflection: 0.6, ...waves });
+    expect(lookProps(at({ reflection: 0.6 }))?.props).not.toHaveProperty('streak');
+    expect(lookProps({ ...look, view: 'silhouette' })?.props).not.toHaveProperty('reflection');
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('reflection');
+  });
+
   it('carries day as the time prop on both bearing views, and night not at all', () => {
     expect(lookProps(at({ day: true }))?.props.time).toBe('day');
     expect(lookProps(at({ view: 'bearing', day: true }))?.props.time).toBe('day');
