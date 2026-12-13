@@ -86,12 +86,7 @@ export function lookProps(
         if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
       }
     }
-    if (state.view === '3d') {
-      // the flat silhouette takes no light, from her lanterns or the moon
-      for (const k of ['lightsOnHull', 'moon'] as const) {
-        if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
-      }
-    }
+    // (moved into the `state.view === '3d'` block above, beside the reflection loop)
     for (const k of [
       'glowSize',
       'glowFalloff',
