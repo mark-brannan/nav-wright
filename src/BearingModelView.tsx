@@ -26,7 +26,14 @@ import { ModelErrorBoundary } from './ModelErrorBoundary.js';
 import type { PlacedLight } from './placement.js';
 import { bearingInArc, lightsInView } from './placement.js';
 import type { LightIntensity, SectorProfile } from './sectorProfile.js';
-import { K_PRESCRIBED, rangeVisibility, sectorIntensity } from './sectorProfile.js';
+import {
+  airHaze,
+  K_PRESCRIBED,
+  loomCore,
+  loomReach,
+  rangeVisibility,
+  sectorIntensity,
+} from './sectorProfile.js';
 import type { LightGlow } from './halo.js';
 import { haloProfile } from './halo.js';
 import { closingGlare as glareFor, glareHalo } from './glare.js';
@@ -69,6 +76,7 @@ export function BearingModelView({
   rangeDropout = false,
   lightRangesNm,
   transmissivity = K_PRESCRIBED,
+  whiteLoom = 0,
   glowSize = 1,
   glowFalloff = 0,
   rangeGlow = false,
@@ -132,10 +140,17 @@ export function BearingModelView({
   /** Rule 22 range in nautical miles by lightId, from lights.json
    *  visibility. Used by rangeDropout and rangeGlow. */
   lightRangesNm?: Record<string, number>;
-  /** Annex I §8's atmospheric transmissivity K, 0..1, per nautical mile:
-   *  lower is thicker air, and rangeDropout loses a light sooner. Default
-   *  K_PRESCRIBED, the value the luminous ranges are prescribed at. 3D only. */
+  /** Annex I §8's atmospheric transmissivity K, 0..1, per nautical mile: the
+   *  one visibility value. Lower is thicker air: rangeDropout loses a light
+   *  sooner, and each halo hazes as `haze` does (airHaze), on top of it.
+   *  Default K_PRESCRIBED, the value the luminous ranges are prescribed at,
+   *  and no haze of its own. 3D only. */
   transmissivity?: number;
+  /** In air thicker than K_PRESCRIBED, how far a white light looms past its
+   *  point, 0..1 (see loomReach): its glow on the haze outlasts the bead,
+   *  while a coloured light is gone with its point. Needs `rangeDropout`.
+   *  Default 0: white and colour drop out alike. 3D only. */
+  whiteLoom?: number;
   /** The halo round each light, as a multiple of its original size
    *  (2.6 bead radii). Default 1. 3D only. */
   glowSize?: number;
@@ -153,8 +168,9 @@ export function BearingModelView({
    *  0 (the default) is today's halo; 1 is the 1/d² law alone. Needs
    *  `range`. 3D only. */
   closingGlare?: number;
-  /** Haze in the air, 0 (clear, the original) .. 1: widens each halo, up to
-   *  three times, and softens it towards a full falloff. 3D only. */
+  /** Haze, 0 (clear, the original) .. 1: widens each halo, up to three
+   *  times, and softens it towards a full falloff. Thick air (`transmissivity`)
+   *  adds its own. 3D only. */
   haze?: number;
   /** Draw a combined fixture (tricolor) as one lantern, in the colour facing
    *  the viewer, as BearingView does. Default off: one dot per sector. */
@@ -209,6 +225,10 @@ export function BearingModelView({
   const vertical = verticalSector ? verticalSectorFor(facts) : undefined;
   const bleed = filamentBleed > 0 ? filamentBleed : 0;
   const divisions = useMemo(() => (bleed ? filamentDivisions(placed) : undefined), [bleed, placed]);
+  // One visibility value: K's haze on top of the haze knob, none at K_PRESCRIBED.
+  const air = airHaze(transmissivity);
+  const hazed = air > 0 ? 1 - (1 - Math.min(1, Math.max(0, haze || 0))) * (1 - air) : haze;
+  const looming = rangeDropout && whiteLoom > 0 && air > 0;
   const lightIntensity = useMemo((): LightIntensity | undefined => {
     const defects = screenSkew !== 0 || saltedLens > 0 || tiredBulb > 0;
     if (
@@ -228,7 +248,11 @@ export function BearingModelView({
             ? sectorIntensity(at, arc, sectorProfile, light.arc ?? undefined)
             : Number(bearingInArc(at, arc)))) *
         (rangeDropout
-          ? rangeVisibility(lightRangesNm?.[light.lightId], range, transmissivity)
+          ? rangeVisibility(
+              loomReach(lightRangesNm?.[light.lightId], light.color, transmissivity, whiteLoom),
+              range,
+              transmissivity,
+            )
           : 1) *
         (vertical ? verticalIntensity(lightElevation(at, viewTilt, heel), vertical) : 1) *
         defectIntensity(light, saltedLens, tiredBulb)
@@ -241,6 +265,7 @@ export function BearingModelView({
     lightRangesNm,
     range,
     transmissivity,
+    whiteLoom,
     singleLantern,
     placed,
     vertical,
@@ -258,9 +283,10 @@ export function BearingModelView({
       glowFalloff === 0 &&
       !rangeGlow &&
       !(closingGlare > 0) &&
-      haze === 0 &&
+      hazed === 0 &&
       !(saltedLens > 0) &&
-      !(tiredBulb > 0)
+      !(tiredBulb > 0) &&
+      !looming
     )
       return undefined;
     return (light) => {
@@ -269,23 +295,36 @@ export function BearingModelView({
         range,
         closingGlare,
       );
-      return glareHalo(
+      const halo = glareHalo(
         light,
         defectHalo(
           light,
-          haloProfile({ glowSize, glowFalloff, haze, glow: glare.glow }),
+          haloProfile({ glowSize, glowFalloff, haze: hazed, glow: glare.glow }),
           saltedLens,
           tiredBulb,
         ),
         glare,
       );
+      if (!looming) return halo;
+      // The intensity carries the loom; the bead keeps the point's share of it.
+      const core = loomCore(
+        lightRangesNm?.[light.lightId],
+        light.color,
+        range,
+        transmissivity,
+        whiteLoom,
+      );
+      return core < 1 ? { ...halo, core } : halo;
     };
   }, [
     glowSize,
     glowFalloff,
     rangeGlow,
     closingGlare,
-    haze,
+    hazed,
+    looming,
+    transmissivity,
+    whiteLoom,
     lightRangesNm,
     range,
     saltedLens,

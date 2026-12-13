@@ -412,7 +412,7 @@ function SceneLight({
   position?: [number, number, number];
   /** 0..1, dims the bead and the halo together. */
   intensity?: number;
-  /** The halo's size and falloff (see halo.ts). Default: the flat original. */
+  /** The halo's size and falloff, and the bead's share (see halo.ts). Default: the flat original. */
   glow?: HaloProfile;
   /** By day: the lens alone, unlit, with no halo and no flash. */
   unlit?: boolean;
@@ -457,7 +457,7 @@ function SceneLight({
         <meshBasicMaterial
           color={fill}
           transparent
-          opacity={intensity}
+          opacity={intensity * (glow.core ?? 1)}
           depthTest={false}
           depthWrite={false}
           toneMapped={false}

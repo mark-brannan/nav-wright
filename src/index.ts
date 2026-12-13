@@ -39,10 +39,16 @@ export type { Fill, Hatch, HullStyle, HullStyleDay, HullStyleId, Paint } from '.
 // Light placement and arc geometry
 export { bearingInArc, lightsInView, placeLights } from './placement.js';
 export {
+  airHaze,
   ANNEX_I_PROFILE,
+  FOG_NM,
   K_PRESCRIBED,
+  LOOM_REACH,
+  loomCore,
+  loomReach,
   rangeVisibility,
   sectorIntensity,
+  visibilityNm,
 } from './sectorProfile.js';
 export type { EdgeProfile, LightIntensity, SectorProfile } from './sectorProfile.js';
 export { FLAT_HALO, HALO_OPACITY, HALO_RADIUS, haloProfile, haloShells } from './halo.js';

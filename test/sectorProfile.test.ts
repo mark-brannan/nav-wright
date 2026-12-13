@@ -1,7 +1,17 @@
 // Annex I §9(a) sector-edge profiles and the §8 range dropout (#118).
 
 import { describe, expect, it } from 'vitest';
-import { ANNEX_I_PROFILE, rangeVisibility, sectorIntensity } from '../src/sectorProfile.js';
+import {
+  airHaze,
+  ANNEX_I_PROFILE,
+  FOG_NM,
+  K_PRESCRIBED,
+  loomCore,
+  loomReach,
+  rangeVisibility,
+  sectorIntensity,
+  visibilityNm,
+} from '../src/sectorProfile.js';
 
 const masthead = { from_deg: 247.5, to_deg: 112.5 };
 const starboard = { from_deg: 0, to_deg: 112.5 };
@@ -100,5 +110,74 @@ describe('rangeVisibility, Annex I §8', () => {
   it('unknown reach or range leaves the light alone', () => {
     expect(rangeVisibility(undefined, 3)).toBe(1);
     expect(rangeVisibility(2, undefined)).toBe(1);
+  });
+
+  it('thicker air brings the reach in: in mist a 3 nm sidelight is gone by 2 nm', () => {
+    expect(rangeVisibility(3, 2)).toBeGreaterThan(0.5);
+    expect(rangeVisibility(3, 2, 0.3)).toBe(0);
+    expect(rangeVisibility(3, 1, 0.3)).toBeGreaterThan(0.5);
+  });
+
+  it('clearer air than §8 assumes carries a light past its reach', () => {
+    expect(rangeVisibility(3, 3.5, 0.95)).toBeGreaterThan(rangeVisibility(3, 3.5));
+  });
+});
+
+describe('one visibility value, K', () => {
+  it('reads as a meteorological visibility: §8 K is about 13 nm', () => {
+    expect(visibilityNm(K_PRESCRIBED)).toBeCloseTo(13.4, 1);
+    expect(visibilityNm(1)).toBe(Infinity);
+    expect(visibilityNm(0)).toBe(0);
+  });
+
+  it('lays no haze at K_PRESCRIBED or clearer, full haze in fog', () => {
+    expect(airHaze()).toBe(0);
+    expect(airHaze(0.95)).toBe(0);
+    expect(airHaze(0.05 ** (1 / FOG_NM))).toBeCloseTo(1, 9);
+    expect(airHaze(0.001)).toBe(1);
+  });
+
+  it('hazes more as the air thickens', () => {
+    let last = 0;
+    for (let k = 0.79; k > 0.005; k -= 0.01) {
+      const h = airHaze(k);
+      expect(h).toBeGreaterThan(last);
+      last = h;
+    }
+  });
+});
+
+describe('loom: white looms further than colour', () => {
+  it('a coloured light never looms', () => {
+    expect(loomReach(3, 'green', 0.05, 1)).toBe(3);
+    expect(loomReach(3, 'red', 0.05, 1)).toBe(3);
+  });
+
+  it('a white light looms only in air thicker than §8 and with loom on', () => {
+    expect(loomReach(3, 'white', K_PRESCRIBED, 1)).toBe(3);
+    expect(loomReach(3, 'white', 0.05)).toBe(3);
+    expect(loomReach(3, 'white', 0.05, 1)).toBeGreaterThan(3);
+    expect(loomReach(3, 'white', 0.05 ** (1 / FOG_NM), 1)).toBeCloseTo(6, 9);
+    expect(loomReach(undefined, 'white', 0.05, 1)).toBeUndefined();
+  });
+
+  it('in mist a white light is still seen where a green of the same range is gone', () => {
+    const k = 0.05;
+    const at = 1;
+    const green = rangeVisibility(loomReach(2, 'green', k, 1), at, k);
+    const white = rangeVisibility(loomReach(2, 'white', k, 1), at, k);
+    expect(green).toBe(0);
+    expect(white).toBeGreaterThan(0.2);
+  });
+
+  it('past the point only the glow is left; close in, the point is whole', () => {
+    const k = 0.05;
+    expect(loomCore(2, 'white', 1, k, 1)).toBe(0);
+    expect(loomCore(2, 'white', 0.3, k, 1)).toBe(1);
+    const between = loomCore(2, 'white', 0.75, k, 1);
+    expect(between).toBeGreaterThan(0);
+    expect(between).toBeLessThan(1);
+    expect(loomCore(2, 'green', 1, k, 1)).toBe(1);
+    expect(loomCore(2, 'white', 1, k, 0)).toBe(1);
   });
 });

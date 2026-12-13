@@ -7,7 +7,8 @@ import { StrictMode, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { formatLook, lookProps } from './copyProps.js';
-import { decodeUrlState, encodeUrlState, MAX_HEEL, type UrlState } from './urlState.js';
+import { decodeUrlState, encodeUrlState, MAX_HEEL, MIN_K, type UrlState } from './urlState.js';
+import { K_PRESCRIBED, visibilityNm } from '../src/sectorProfile.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from '../src/verticalSector.js';
 import { filamentDivisions, filamentShare, MAX_FILAMENT_BLEED } from '../src/filament.js';
 import { isSidelight, MAX_SCREEN_SKEW, SALT_DIM, TIRED_DIM } from '../src/defects.js';
@@ -182,6 +183,12 @@ function verticalReadout(
   return `${entry.cite.replace('AnxI.', 'Annex I §')}: ${bands}. Seen ${e.toFixed(1)}° off her lights' plane: ${reads}. Figures hand-typed until colregs#228 reaches nav-wright.`;
 }
 
+/** K as a visibility in nautical miles, for the slider's label. */
+function visibilityLabel(k: number): string {
+  const v = visibilityNm(k);
+  return Number.isFinite(v) ? `${v < 10 ? v.toFixed(1) : Math.round(v)} nm` : 'clear';
+}
+
 /** What the filament bleed does here and now: each combined lantern's
  *  colours and the share of the filament each shows from `theta`. */
 function bleedReadout(placed: PlacedLight[], theta: number, bleed: number): string {
@@ -345,6 +352,7 @@ function Playground() {
   const [glowFalloff, setGlowFalloff] = useState(initial.glowFalloff);
   const [closingGlare, setClosingGlare] = useState(initial.closingGlare);
   const [transmissivity, setTransmissivity] = useState(initial.transmissivity);
+  const [whiteLoom, setWhiteLoom] = useState(initial.whiteLoom);
   const [haze, setHaze] = useState(initial.haze);
   const [heel, setHeel] = useState(initial.heel);
   const [verticalSector, setVerticalSector] = useState(initial.verticalSector);
@@ -383,6 +391,7 @@ function Playground() {
     glowFalloff,
     closingGlare,
     transmissivity,
+    whiteLoom,
     haze,
     heel,
     filamentBleed,
@@ -657,6 +666,7 @@ function Playground() {
                   rangeDropout={dropout}
                   lightRangesNm={lightRangesNm}
                   transmissivity={transmissivity}
+                  whiteLoom={whiteLoom}
                   glowSize={glowSize}
                   glowFalloff={glowFalloff}
                   rangeGlow={rangeGlow}
@@ -705,6 +715,7 @@ function Playground() {
                       time={day ? 'day' : 'night'}
                       silhouette={v}
                       lightRangesNm={lightRangesNm}
+                      transmissivity={transmissivity}
                       glowSize={glowSize}
                       glowFalloff={glowFalloff}
                       rangeGlow={rangeGlow}
@@ -1061,18 +1072,23 @@ function Playground() {
           <Field label="haze">
             <Range value={haze} min={0} max={1} step={0.05} onChange={setHaze} />
           </Field>
-          <Field label="visibility K">
+          <Field label={`visibility K (${visibilityLabel(transmissivity)})`}>
             <Range
               value={transmissivity}
-              min={0.05}
+              min={MIN_K}
               max={1}
-              step={0.05}
+              step={0.001}
               onChange={setTransmissivity}
             />
           </Field>
+          <Field label="white loom">
+            <Range value={whiteLoom} min={0} max={1} step={0.05} onChange={setWhiteLoom} />
+          </Field>
           <p className="muted">
-            K drives range dropout; range glow (under View) drives both views. Closing glare sizes
-            each halo by the range (1/d²) in place of range glow.
+            K drives range dropout and, below {K_PRESCRIBED}, haze on top of the haze slider; white
+            loom lets a white light&apos;s glow outlast its point in that air, colour not. Range
+            glow (under View) drives both views. Closing glare sizes each halo by the range (1/d²)
+            in place of range glow.
           </p>
         </fieldset>
 

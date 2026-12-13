@@ -29,6 +29,10 @@ export interface HaloProfile {
   /** The light's drawn colour, bead and halo, when something has changed it
    *  (defects.ts); its own colour otherwise. */
   color?: string;
+  /** The bead's opacity as a share of the halo's, 0..1: below 1 when the
+   *  glow is seen past the point, as a white light looms in haze
+   *  (loomReach). Default 1. */
+  core?: number;
 }
 
 export const FLAT_HALO: HaloProfile = { scale: 1, opacity: 1, falloff: 0 };

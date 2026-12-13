@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TILT } from '../src/tilt.js';
+import { airHaze, loomReach } from '../src/sectorProfile.js';
 import {
+  MIN_K,
   URL_DEFAULTS,
   decodeUrlState,
   encodeUrlState,
@@ -27,6 +29,7 @@ const changed: UrlState = {
   glowFalloff: 0.4,
   closingGlare: 0.75,
   transmissivity: 0.5,
+  whiteLoom: 0.6,
   haze: 0.3,
   heel: -15,
   filamentBleed: 4.5,
@@ -117,12 +120,18 @@ describe('playground url state', () => {
     );
     expect(s).toEqual({ ...URL_DEFAULTS, tilt: 90, range: 0, hullHint: 1 });
     expect(decodeUrlState('?theta=-90', options).theta).toBe(270);
-    expect(decodeUrlState('?halo=9&falloff=-1&k=0&haze=2', options)).toEqual({
+    expect(decodeUrlState('?halo=9&falloff=-1&k=0&haze=2&loom=3', options)).toEqual({
       ...URL_DEFAULTS,
       glowSize: 4,
       glowFalloff: 0,
-      transmissivity: 0.05,
+      transmissivity: MIN_K,
       haze: 1,
+      whiteLoom: 1,
     });
+  });
+
+  it('the K slider floor reaches fog: full air haze, so full loom', () => {
+    expect(airHaze(MIN_K)).toBe(1);
+    expect(loomReach(3, 'white', MIN_K, 1)).toBe(6);
   });
 });

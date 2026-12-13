@@ -36,6 +36,7 @@ const MODEL_DEFAULTS = {
   glowFalloff: 0,
   closingGlare: 0,
   transmissivity: K_PRESCRIBED,
+  whiteLoom: 0,
   haze: 0,
   heel: 0,
   filamentBleed: 0,
@@ -53,7 +54,8 @@ const BEARING_DEFAULTS = { sky: 0 } as const;
  * @param flashesPerMinute the flash rate the playground passes when its flash
  *   toggle is on (declaredFlashRate); both components take it.
  * @param rangeDropout the playground's range dropout toggle, which is not in
- *   the URL; only the 3D view passes it, and without it K changes nothing.
+ *   the URL; only the 3D view passes it, and without it K changes only the
+ *   haze, and the white loom nothing.
  */
 export function lookProps(
   state: UrlState,
@@ -91,7 +93,11 @@ export function lookProps(
     }
     if (state.rangeGlow) props.rangeGlow = true;
     if (state.verticalSector) props.verticalSector = true;
-    if (rangeDropout && state.view === '3d') props.rangeDropout = true;
+    if (rangeDropout && state.view === '3d') {
+      props.rangeDropout = true;
+      // the loom is part of range dropout: without it the prop does nothing
+      if (state.whiteLoom !== MODEL_DEFAULTS.whiteLoom) props.whiteLoom = state.whiteLoom;
+    }
     // the silhouette is drawn at tilt 0, so it carries none; 'all' is the playground's side-by-side of the three, not one look
     if (state.view === 'silhouette' && state.variant !== 'all') props.silhouette = state.variant;
     if (state.singleLantern) props.singleLantern = true;

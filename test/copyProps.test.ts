@@ -183,6 +183,21 @@ describe('lookProps', () => {
     expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('closingGlare');
   });
 
+  it('the 3D view carries white loom off its default with range dropout, else none', () => {
+    expect(lookProps(URL_DEFAULTS, undefined, true)?.props).not.toHaveProperty('whiteLoom');
+    const look = at({ whiteLoom: 0.5, transmissivity: 0.1 });
+    expect(lookProps(look, undefined, true)?.props).toMatchObject({
+      rangeDropout: true,
+      whiteLoom: 0.5,
+      transmissivity: 0.1,
+    });
+    // without range dropout the loom does nothing, so the look carries none
+    expect(lookProps(look)?.props).not.toHaveProperty('whiteLoom');
+    expect(lookProps({ ...look, view: 'bearing' }, undefined, true)?.props).not.toHaveProperty(
+      'whiteLoom',
+    );
+  });
+
   it('the profile view has no component', () => {
     expect(lookComponent('profile')).toBeNull();
     expect(lookProps(at({ view: 'profile' }))).toBeNull();
