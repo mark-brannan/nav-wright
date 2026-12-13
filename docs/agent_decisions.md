@@ -141,3 +141,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261213t005024z
 - Sternlight and sidelight anchors that sat below the deck are moved onto the deck edge (rounded up to 0.01 z), not above it. Undo: per-hull sternZ and sideLightZ values in src/hulls.tsx ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
+
+### 20261213t005042z
+- heightM is always set once a length and geometry are known; a hand-built HullSpec with a light below its own deck gets a negative height. Undo: restore the m >= 0 guard in applyAnnexI's final pass ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
