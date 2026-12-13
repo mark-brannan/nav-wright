@@ -8,6 +8,12 @@ import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT, MAX_TILT, MIN_TILT } from '../src/tilt.js';
 import { MAX_FILAMENT_BLEED } from '../src/filament.js';
 import { MAX_SCREEN_SKEW } from '../src/defects.js';
+import {
+  DEFAULT_BLOOM_RADIUS,
+  DEFAULT_BLOOM_THRESHOLD,
+  MAX_BLOOM,
+  MAX_EXPOSURE,
+} from '../src/exposure.js';
 
 export interface UrlState {
   view: string;
@@ -29,6 +35,11 @@ export interface UrlState {
   screenSkew: number;
   saltedLens: number;
   tiredBulb: number;
+  /** Stops, on the 3D view. */
+  exposure: number;
+  bloom: number;
+  bloomRadius: number;
+  bloomThreshold: number;
   day: boolean;
   /** By day, the profile view draws its lights as unlit lanterns (option B). */
   unlitDay: boolean;
@@ -59,6 +70,10 @@ export const URL_DEFAULTS: UrlState = {
   screenSkew: 0,
   saltedLens: 0,
   tiredBulb: 0,
+  exposure: 0,
+  bloom: 0,
+  bloomRadius: DEFAULT_BLOOM_RADIUS,
+  bloomThreshold: DEFAULT_BLOOM_THRESHOLD,
   day: false,
   unlitDay: false,
   singleLantern: false,
@@ -92,6 +107,10 @@ const NUMBERS = {
   screenSkew: 'screen',
   saltedLens: 'salt',
   tiredBulb: 'bulb',
+  exposure: 'ev',
+  bloom: 'bloom',
+  bloomRadius: 'bloomr',
+  bloomThreshold: 'bloomt',
 } as const;
 const FLAGS = {
   day: 'day',
@@ -124,6 +143,10 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   screenSkew: (n) => clamp(n, -MAX_SCREEN_SKEW, MAX_SCREEN_SKEW),
   saltedLens: (n) => clamp(n, 0, 1),
   tiredBulb: (n) => clamp(n, 0, 1),
+  exposure: (n) => clamp(n, -MAX_EXPOSURE, MAX_EXPOSURE),
+  bloom: (n) => clamp(n, 0, MAX_BLOOM),
+  bloomRadius: (n) => clamp(n, 0, 1),
+  bloomThreshold: (n) => clamp(n, 0, 1),
 };
 
 /** Read the playground state out of a query string; anything missing or

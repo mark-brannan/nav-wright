@@ -11,6 +11,7 @@ import { decodeUrlState, encodeUrlState, MAX_HEEL, type UrlState } from './urlSt
 import { lightElevation, verticalIntensity, verticalSectorFor } from '../src/verticalSector.js';
 import { filamentDivisions, filamentShare, MAX_FILAMENT_BLEED } from '../src/filament.js';
 import { isSidelight, MAX_SCREEN_SKEW, SALT_DIM, TIRED_DIM } from '../src/defects.js';
+import { MAX_BLOOM, MAX_EXPOSURE } from '../src/exposure.js';
 import { evaluateSignals } from 'colregs-engine';
 import type { DisplayEvaluation, FactRecord } from 'colregs-engine';
 import type { GeometryData, LightsData } from 'colregs-engine/schema';
@@ -350,6 +351,10 @@ function Playground() {
   const [screenSkew, setScreenSkew] = useState(initial.screenSkew);
   const [saltedLens, setSaltedLens] = useState(initial.saltedLens);
   const [tiredBulb, setTiredBulb] = useState(initial.tiredBulb);
+  const [exposure, setExposure] = useState(initial.exposure);
+  const [bloom, setBloom] = useState(initial.bloom);
+  const [bloomRadius, setBloomRadius] = useState(initial.bloomRadius);
+  const [bloomThreshold, setBloomThreshold] = useState(initial.bloomThreshold);
   const lightRangesNm = useMemo(
     () => lightRangesFor(lightsData, Number(facts['fact:length_m'] ?? 12)),
     [facts],
@@ -382,6 +387,10 @@ function Playground() {
     screenSkew,
     saltedLens,
     tiredBulb,
+    exposure,
+    bloom,
+    bloomRadius,
+    bloomThreshold,
     day,
     unlitDay,
     singleLantern,
@@ -659,6 +668,10 @@ function Playground() {
                   screenSkew={screenSkew}
                   saltedLens={saltedLens}
                   tiredBulb={tiredBulb}
+                  exposure={exposure}
+                  bloom={bloom}
+                  bloomRadius={bloomRadius}
+                  bloomThreshold={bloomThreshold}
                   labels={labels}
                   controls={false}
                 />
@@ -702,6 +715,10 @@ function Playground() {
                       screenSkew={screenSkew}
                       saltedLens={saltedLens}
                       tiredBulb={tiredBulb}
+                      exposure={exposure}
+                      bloom={bloom}
+                      bloomRadius={bloomRadius}
+                      bloomThreshold={bloomThreshold}
                       labels={labels}
                       controls={false}
                     />
@@ -1049,6 +1066,34 @@ function Playground() {
           <p className="muted">
             K drives range dropout; range glow (under View) drives both views.
           </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Exposure and bloom, 3D (#118)</legend>
+          <Field label="exposure (stops)">
+            <Range
+              value={exposure}
+              min={-MAX_EXPOSURE}
+              max={MAX_EXPOSURE}
+              step={0.25}
+              onChange={setExposure}
+            />
+          </Field>
+          <Field label="bloom">
+            <Range value={bloom} min={0} max={MAX_BLOOM} step={0.05} onChange={setBloom} />
+          </Field>
+          <Field label="bloom radius">
+            <Range value={bloomRadius} min={0} max={1} step={0.05} onChange={setBloomRadius} />
+          </Field>
+          <Field label="bloom threshold">
+            <Range
+              value={bloomThreshold}
+              min={0}
+              max={1}
+              step={0.05}
+              onChange={setBloomThreshold}
+            />
+          </Field>
         </fieldset>
 
         <fieldset>

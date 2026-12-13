@@ -163,6 +163,19 @@ describe('lookProps', () => {
     );
   });
 
+  it('the 3D view carries exposure and bloom off their defaults, and the flat view none', () => {
+    expect(lookProps(URL_DEFAULTS)?.props).not.toHaveProperty('exposure');
+    expect(lookProps(URL_DEFAULTS)?.props).not.toHaveProperty('bloomRadius');
+    const look = at({ exposure: 1.5, bloom: 0.8, bloomRadius: 0.7, bloomThreshold: 0.2 });
+    expect(lookProps(look)?.props).toMatchObject({
+      exposure: 1.5,
+      bloom: 0.8,
+      bloomRadius: 0.7,
+      bloomThreshold: 0.2,
+    });
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('bloom');
+  });
+
   it('the profile view has no component', () => {
     expect(lookComponent('profile')).toBeNull();
     expect(lookProps(at({ view: 'profile' }))).toBeNull();
