@@ -3,6 +3,7 @@
 // out of the URL, so a bare link is unchanged. Keys it does not own are left
 // as they are.
 
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/BearingModelView.js';
 import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT, MAX_TILT, MIN_TILT } from '../src/tilt.js';
@@ -20,6 +21,10 @@ export interface UrlState {
   range: number;
   sky: number;
   sea: number;
+  /** The 3D view's opt-in sea and horizon (BearingModelView's seascape). */
+  seascape: boolean;
+  horizonGlow: number;
+  horizonHaze: number;
   glowSize: number;
   glowFalloff: number;
   transmissivity: number;
@@ -50,6 +55,9 @@ export const URL_DEFAULTS: UrlState = {
   range: 0.5,
   sky: 0,
   sea: 0.1,
+  seascape: false,
+  horizonGlow: DEFAULT_HORIZON_GLOW,
+  horizonHaze: DEFAULT_HORIZON_HAZE,
   glowSize: 1,
   glowFalloff: 0,
   transmissivity: K_PRESCRIBED,
@@ -82,6 +90,8 @@ const NUMBERS = {
   range: 'range',
   sky: 'sky',
   sea: 'sea',
+  horizonGlow: 'hglow',
+  horizonHaze: 'hhaze',
   glowSize: 'halo',
   glowFalloff: 'falloff',
   transmissivity: 'k',
@@ -100,6 +110,7 @@ const FLAGS = {
   rangeGlow: 'glow',
   flashRateOn: 'flash',
   verticalSector: 'vsector',
+  seascape: 'seascape',
 } as const;
 
 /** The heel slider's reach either way, degrees. */
@@ -114,6 +125,8 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   range: (n) => clamp(n, 0, 5),
   sky: (n) => clamp(n, 0, 1),
   sea: (n) => clamp(n, 0, 1),
+  horizonGlow: (n) => clamp(n, 0, 1),
+  horizonHaze: (n) => clamp(n, 0, 1),
   glowSize: (n) => clamp(n, 0, 4),
   glowFalloff: (n) => clamp(n, 0, 1),
   transmissivity: (n) => clamp(n, 0.05, 1),

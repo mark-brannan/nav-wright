@@ -228,6 +228,30 @@ describe('BearingModelView', () => {
   });
 });
 
+describe('seascape', () => {
+  const draw = (extra: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      <BearingModelView
+        modelUrl="/nowhere.glb"
+        hull={hull}
+        placed={underway}
+        facts={{}}
+        theta={45}
+        onTheta={noop}
+        hullHint={0.3}
+        {...extra}
+      />,
+    );
+
+  it('is off by default: the markup is the same with the props at rest', () => {
+    expect(draw({ seascape: false, horizonGlow: 0.9, horizonHaze: 1 })).toBe(render(45));
+  });
+
+  it('keeps the canvas stack and the sky when on', () => {
+    expect(draw({ seascape: true })).toBe(render(45));
+  });
+});
+
 describe('bearingHullOpacity', () => {
   it('is the hull hint at close range', () => {
     expect(bearingHullOpacity(0.4, 0.2)).toBeCloseTo(0.4);

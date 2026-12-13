@@ -38,6 +38,7 @@ import { DEFAULT_TILT } from './tilt.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from './verticalSector.js';
 import { filamentDivisions, filamentIntensity } from './filament.js';
 import { defectHalo, defectIntensity, screenArc } from './defects.js';
+import type { Horizon } from './ModelCanvas.js';
 import { ThetaControl } from './ThetaControl.js';
 import { TiltControl } from './TiltControl.js';
 
@@ -46,6 +47,10 @@ export function bearingHullOpacity(hullHint: number, rangeNm?: number): number {
   const s = Number.isFinite(hullHint) ? Math.min(1, Math.max(0, hullHint)) : 0;
   return s * hullHintOpacity(rangeNm);
 }
+
+/** The horizon brightness and haze height a seascape starts with. */
+export const DEFAULT_HORIZON_GLOW = 0.5;
+export const DEFAULT_HORIZON_HAZE = 0.4;
 
 export function BearingModelView({
   modelUrl,
@@ -61,6 +66,9 @@ export function BearingModelView({
   range,
   sky = 0,
   sea = 0.1,
+  seascape = false,
+  horizonGlow = DEFAULT_HORIZON_GLOW,
+  horizonHaze = DEFAULT_HORIZON_HAZE,
   time = 'night',
   silhouette,
   sectorProfile,
@@ -107,6 +115,17 @@ export function BearingModelView({
   sky?: number;
   /** The sea, always drawn above the waterline: 0 (black) .. 1 (deep navy). See seaColor. Night only. */
   sea?: number;
+  /** Opt-in horizon: the sea runs out to a horizon, lighter with distance,
+   *  under a band of haze that fades into the sky. Default off: the sea
+   *  plane alone. Night only (day draws its own sea); `sea` sets the sea's
+   *  colour near her. 3D only. */
+  seascape?: boolean;
+  /** The seascape's horizon brightness, 0 (black) .. 1 (a lighter night
+   *  blue, as `sky`). Default 0.5. 3D only. */
+  horizonGlow?: number;
+  /** The height of the haze standing on the horizon, 0 (none) .. 1 (five of
+   *  her lengths). Default 0.4. 3D only. */
+  horizonHaze?: number;
   /** `day` draws her by daylight: the day sky and sea (DAY_GROUND), the hull
    *  solid whatever `hullHint` and `range`, and the lights in arc unlit.
    *  `sky` and `sea` are night controls. Default: night. */
@@ -227,6 +246,17 @@ export function BearingModelView({
     saltedLens,
     tiredBulb,
   ]);
+  const horizon = useMemo(
+    (): Horizon | undefined =>
+      seascape && time !== 'day'
+        ? {
+            color: skyColor(horizonGlow),
+            sky: skyColor(sky),
+            haze: Number.isFinite(horizonHaze) ? Math.min(1, Math.max(0, horizonHaze)) : 0,
+          }
+        : undefined,
+    [seascape, time, horizonGlow, horizonHaze, sky],
+  );
   const lightGlow = useMemo((): LightGlow | undefined => {
     if (
       glowSize === 1 &&
@@ -328,6 +358,7 @@ export function BearingModelView({
               pan={false}
               unlit={day}
               sea={day ? DAY_GROUND.sea : seaColor(sea)}
+              horizon={horizon}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               flashesPerMinute={flashesPerMinute}
