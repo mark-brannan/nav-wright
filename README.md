@@ -205,15 +205,19 @@ import { ProfileView, hullStyles } from 'nav-wright';
 <ProfileView hull={hull} placed={placed} facts={facts} style={hullStyles.moonlit} />;
 ```
 
-| Style     | Look                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `painted` | soft gradient fills on hull and sails, a dusk sky, the hull mirrored in sea |
-| `plate`   | clean flat fills, engraved hatching, crisp ink lines: the pilot-book look   |
-| `moonlit` | near-silhouette: dark forms, a cold rim of moonlight, the lights dominate   |
+| Style       | Look                                                                        |
+| ----------- | --------------------------------------------------------------------------- |
+| `painted`   | soft gradient fills on hull and sails, a dusk sky, the hull mirrored in sea |
+| `plate`     | clean flat fills, engraved hatching, crisp ink lines: the pilot-book look   |
+| `moonlit`   | near-silhouette: dark forms, a cold rim of moonlight, the lights dominate   |
+| `projected` | profile and plan traced from the hull's 3D mesh, in the mesh's own paints   |
 
 `ProfileView`, `PlanView` and `BearingView` take the optional `style`; given
-none, a view draws the base drawing exactly as before. A style is a paint
-layer over the base drawing, not a redrawing: it scopes `--hull-fill`,
+none, a view draws the base drawing exactly as before. `projected` draws the
+projection of the hull's mesh (`meshDrawings`, from the `loft-<id>.glb` its 3D
+view loads) in place of the drawing in profile and plan, fitted to the
+`HullSpec`'s stern-to-bow as the 3D view fits the mesh. Every other style is a
+paint layer over the base drawing, not a redrawing: it scopes `--hull-fill`,
 `--hull-stroke`, `--rig-stroke` and the sea properties to one `<svg>`, points
 them at its own gradients and patterns, and adds what the line drawings leave
 out (sails, set only while the vessel is underway; a reflection) in the
