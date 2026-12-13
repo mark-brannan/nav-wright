@@ -38,8 +38,7 @@ import { DEFAULT_TILT } from './tilt.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from './verticalSector.js';
 import { filamentDivisions, filamentIntensity } from './filament.js';
 import { defectHalo, defectIntensity, screenArc } from './defects.js';
-import type { Horizon } from './horizon.js';
-import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from './horizon.js';
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE, horizonFor } from './horizon.js';
 import { ThetaControl } from './ThetaControl.js';
 import { TiltControl } from './TiltControl.js';
 
@@ -244,14 +243,7 @@ export function BearingModelView({
     tiredBulb,
   ]);
   const horizon = useMemo(
-    (): Horizon | undefined =>
-      seascape && time !== 'day'
-        ? {
-            color: skyColor(horizonGlow),
-            sky: skyColor(sky),
-            haze: Number.isFinite(horizonHaze) ? Math.min(1, Math.max(0, horizonHaze)) : 0,
-          }
-        : undefined,
+    () => horizonFor({ seascape, time, horizonGlow, horizonHaze, sky }),
     [seascape, time, horizonGlow, horizonHaze, sky],
   );
   const lightGlow = useMemo((): LightGlow | undefined => {
