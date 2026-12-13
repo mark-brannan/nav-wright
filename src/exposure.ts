@@ -18,6 +18,24 @@ export function exposureGain(stops: number): number {
   return 2 ** Math.min(MAX_EXPOSURE, Math.max(-MAX_EXPOSURE, stops));
 }
 
+function clampOr(n: number, lo: number, hi: number, fallback: number): number {
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
+}
+
+/** The bloom's strength (0..MAX_BLOOM), radius and threshold (0..1), held to
+ *  their ranges; nonsense reads as the default. */
+export function bloomSettings(
+  strength: number,
+  radius: number,
+  threshold: number,
+): { strength: number; radius: number; threshold: number } {
+  return {
+    strength: clampOr(strength, 0, MAX_BLOOM, 0),
+    radius: clampOr(radius, 0, 1, DEFAULT_BLOOM_RADIUS),
+    threshold: clampOr(threshold, 0, 1, DEFAULT_BLOOM_THRESHOLD),
+  };
+}
+
 /** Whether the canvas needs the post-processing pass: only when the exposure
  *  or the bloom moves off its default, so the default picture is untouched. */
 export function postEffectsOn(exposure: number, bloom: number): boolean {

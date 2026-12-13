@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_EXPOSURE, exposureGain, postEffectsOn } from '../src/exposure.js';
+import {
+  DEFAULT_BLOOM_RADIUS,
+  DEFAULT_BLOOM_THRESHOLD,
+  MAX_BLOOM,
+  MAX_EXPOSURE,
+  bloomSettings,
+  exposureGain,
+  postEffectsOn,
+} from '../src/exposure.js';
 
 describe('exposureGain', () => {
   it.each([
@@ -15,6 +23,24 @@ describe('exposureGain', () => {
     expect(exposureGain(99)).toBe(2 ** MAX_EXPOSURE);
     expect(exposureGain(-99)).toBe(2 ** -MAX_EXPOSURE);
     expect(exposureGain(Number.NaN)).toBe(1);
+  });
+});
+
+describe('bloomSettings', () => {
+  it('passes values in range through', () => {
+    expect(bloomSettings(1.5, 0.7, 0.3)).toEqual({ strength: 1.5, radius: 0.7, threshold: 0.3 });
+  });
+
+  it('clamps to the documented ranges', () => {
+    expect(bloomSettings(50, -3, 9)).toEqual({ strength: MAX_BLOOM, radius: 0, threshold: 1 });
+  });
+
+  it('reads nonsense as the default', () => {
+    expect(bloomSettings(Number.NaN, Number.POSITIVE_INFINITY, Number.NaN)).toEqual({
+      strength: 0,
+      radius: DEFAULT_BLOOM_RADIUS,
+      threshold: DEFAULT_BLOOM_THRESHOLD,
+    });
   });
 });
 

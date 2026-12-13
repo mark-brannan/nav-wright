@@ -14,7 +14,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { exposureGain } from './exposure.js';
+import { bloomSettings, exposureGain } from './exposure.js';
 
 const VERTEX = /* glsl */ `
 precision highp float;
@@ -129,7 +129,9 @@ export function PostEffects({
   useFrame(({ gl, scene, camera }, delta) => {
     gl.getDrawingBufferSize(drawn);
     let buffers = held.current;
-    if (!buffers || buffers.w !== drawn.x || buffers.h !== drawn.y) {
+    // Against the clamped size, so a zero-sized canvas (a collapsed panel, a
+    // hidden tab) keeps its 1x1 buffers rather than remaking them every frame.
+    if (!buffers || buffers.w !== Math.max(1, drawn.x) || buffers.h !== Math.max(1, drawn.y)) {
       buffers?.frame.dispose();
       buffers?.linear.dispose();
       buffers = makeBuffers(drawn.x, drawn.y);
@@ -145,10 +147,11 @@ export function PostEffects({
     gl.setRenderTarget(buffers.linear);
     fx.decodeQuad.render(gl);
 
-    if (bloom > 0) {
-      fx.bloom.strength = bloom;
-      fx.bloom.radius = bloomRadius;
-      fx.bloom.threshold = bloomThreshold;
+    const glare = bloomSettings(bloom, bloomRadius, bloomThreshold);
+    if (glare.strength > 0) {
+      fx.bloom.strength = glare.strength;
+      fx.bloom.radius = glare.radius;
+      fx.bloom.threshold = glare.threshold;
       fx.bloom.render(gl, buffers.linear, buffers.linear, delta, false);
     }
 
