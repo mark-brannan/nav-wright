@@ -34,6 +34,7 @@ const MODEL_DEFAULTS = {
   sea: 0.1,
   glowSize: 1,
   glowFalloff: 0,
+  closingGlare: 0,
   transmissivity: K_PRESCRIBED,
   haze: 0,
   heel: 0,
@@ -73,6 +74,7 @@ export function lookProps(
     for (const k of [
       'glowSize',
       'glowFalloff',
+      'closingGlare',
       'transmissivity',
       'haze',
       'heel',

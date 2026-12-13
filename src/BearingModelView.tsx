@@ -29,6 +29,7 @@ import type { LightIntensity, SectorProfile } from './sectorProfile.js';
 import { K_PRESCRIBED, rangeVisibility, sectorIntensity } from './sectorProfile.js';
 import type { LightGlow } from './halo.js';
 import { haloProfile } from './halo.js';
+import { closingGlare as glareFor, glareHalo } from './glare.js';
 import { glowProfile } from './svg.js';
 import { FLASH_ON_S, singleLanternIntensity } from './lantern.js';
 import type { ModelLabels } from './modelLabels.js';
@@ -71,6 +72,7 @@ export function BearingModelView({
   glowSize = 1,
   glowFalloff = 0,
   rangeGlow = false,
+  closingGlare = 0,
   haze = 0,
   singleLantern = false,
   flashesPerMinute,
@@ -144,6 +146,13 @@ export function BearingModelView({
    *  the viewing `range`, as BearingView's rangeGlow does. Default off:
    *  every halo alike. */
   rangeGlow?: boolean;
+  /** Glare that grows as she closes (see glare.ts), 0..1: each halo sized
+   *  by 1/d² of `range` and fading from its centre, wide and washed towards
+   *  white close up, a point far off, in place of the glow `rangeGlow` sizes
+   *  by the light's reach.
+   *  0 (the default) is today's halo; 1 is the 1/d² law alone. Needs
+   *  `range`. 3D only. */
+  closingGlare?: number;
   /** Haze in the air, 0 (clear, the original) .. 1: widens each halo, up to
    *  three times, and softens it towards a full falloff. 3D only. */
   haze?: number;
@@ -248,24 +257,40 @@ export function BearingModelView({
       glowSize === 1 &&
       glowFalloff === 0 &&
       !rangeGlow &&
+      !(closingGlare > 0) &&
       haze === 0 &&
       !(saltedLens > 0) &&
       !(tiredBulb > 0)
     )
       return undefined;
-    return (light) =>
-      defectHalo(
-        light,
-        haloProfile({
-          glowSize,
-          glowFalloff,
-          haze,
-          glow: rangeGlow ? glowProfile(lightRangesNm?.[light.lightId], range) : undefined,
-        }),
-        saltedLens,
-        tiredBulb,
+    return (light) => {
+      const glare = glareFor(
+        rangeGlow ? glowProfile(lightRangesNm?.[light.lightId], range) : undefined,
+        range,
+        closingGlare,
       );
-  }, [glowSize, glowFalloff, rangeGlow, haze, lightRangesNm, range, saltedLens, tiredBulb]);
+      return glareHalo(
+        light,
+        defectHalo(
+          light,
+          haloProfile({ glowSize, glowFalloff, haze, glow: glare.glow }),
+          saltedLens,
+          tiredBulb,
+        ),
+        glare,
+      );
+    };
+  }, [
+    glowSize,
+    glowFalloff,
+    rangeGlow,
+    closingGlare,
+    haze,
+    lightRangesNm,
+    range,
+    saltedLens,
+    tiredBulb,
+  ]);
 
   const flat = (
     <BearingView

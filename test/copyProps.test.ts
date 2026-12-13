@@ -176,6 +176,13 @@ describe('lookProps', () => {
     expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('bloom');
   });
 
+  it('the 3D view carries closing glare off its default, and the flat view none', () => {
+    expect(lookProps(URL_DEFAULTS)?.props).not.toHaveProperty('closingGlare');
+    const look = at({ closingGlare: 0.6 });
+    expect(lookProps(look)?.props).toMatchObject({ closingGlare: 0.6 });
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('closingGlare');
+  });
+
   it('the profile view has no component', () => {
     expect(lookComponent('profile')).toBeNull();
     expect(lookProps(at({ view: 'profile' }))).toBeNull();

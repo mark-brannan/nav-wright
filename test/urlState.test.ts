@@ -25,6 +25,7 @@ const changed: UrlState = {
   sea: 0.35,
   glowSize: 1.5,
   glowFalloff: 0.4,
+  closingGlare: 0.75,
   transmissivity: 0.5,
   haze: 0.3,
   heel: -15,
@@ -88,6 +89,11 @@ describe('playground url state', () => {
       bloomThreshold: 0,
     });
     expect(decodeUrlState('?ev=-9&bloom=9', options)).toMatchObject({ exposure: -4, bloom: 3 });
+  });
+
+  it('clamps closing glare to its slider', () => {
+    expect(decodeUrlState('?glare=3', options).closingGlare).toBe(1);
+    expect(decodeUrlState('?glare=-1', options).closingGlare).toBe(0);
   });
 
   it('clamps the filament bleed to the slider', () => {

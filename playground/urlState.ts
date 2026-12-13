@@ -28,6 +28,8 @@ export interface UrlState {
   sea: number;
   glowSize: number;
   glowFalloff: number;
+  /** Glare that grows as she closes, 0..1, on the 3D view. */
+  closingGlare: number;
   transmissivity: number;
   haze: number;
   heel: number;
@@ -63,6 +65,7 @@ export const URL_DEFAULTS: UrlState = {
   sea: 0.1,
   glowSize: 1,
   glowFalloff: 0,
+  closingGlare: 0,
   transmissivity: K_PRESCRIBED,
   haze: 0,
   heel: 0,
@@ -99,6 +102,7 @@ const NUMBERS = {
   sea: 'sea',
   glowSize: 'halo',
   glowFalloff: 'falloff',
+  closingGlare: 'glare',
   transmissivity: 'k',
   haze: 'haze',
   flashOnSeconds: 'flashon',
@@ -135,6 +139,7 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   sea: (n) => clamp(n, 0, 1),
   glowSize: (n) => clamp(n, 0, 4),
   glowFalloff: (n) => clamp(n, 0, 1),
+  closingGlare: (n) => clamp(n, 0, 1),
   transmissivity: (n) => clamp(n, 0.05, 1),
   haze: (n) => clamp(n, 0, 1),
   flashOnSeconds: (n) => clamp(n, 0.05, 2),

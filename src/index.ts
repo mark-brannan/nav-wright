@@ -48,6 +48,16 @@ export type { EdgeProfile, LightIntensity, SectorProfile } from './sectorProfile
 export { FLAT_HALO, HALO_OPACITY, HALO_RADIUS, haloProfile, haloShells } from './halo.js';
 export type { HaloProfile, LightGlow } from './halo.js';
 export {
+  closingGlare,
+  GLARE_REF_NM,
+  GLARE_WASH,
+  glareHalo,
+  glareSize,
+  MAX_GLARE,
+  MIN_GLARE_NM,
+} from './glare.js';
+export type { Glare } from './glare.js';
+export {
   lightElevation,
   VERTICAL_SECTORS,
   VERTICAL_TAIL_DEG,
