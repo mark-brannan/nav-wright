@@ -13,6 +13,7 @@ import { lightElevation, verticalIntensity, verticalSectorFor } from '../src/ver
 import { filamentDivisions, filamentShare, MAX_FILAMENT_BLEED } from '../src/filament.js';
 import { isSidelight, MAX_SCREEN_SKEW, SALT_DIM, TIRED_DIM } from '../src/defects.js';
 import { MAX_BLOOM, MAX_EXPOSURE } from '../src/exposure.js';
+import { MAX_REFLECTION_BLEND, MAX_STREAK } from '../src/reflection.js';
 import { evaluateSignals } from 'colregs-engine';
 import type { DisplayEvaluation, FactRecord } from 'colregs-engine';
 import type { GeometryData, LightsData } from 'colregs-engine/schema';
@@ -348,6 +349,10 @@ function Playground() {
   const [range, setRange] = useState(initial.range);
   const [sky, setSky] = useState(initial.sky);
   const [sea, setSea] = useState(initial.sea);
+  const [reflection, setReflection] = useState(initial.reflection);
+  const [chop, setChop] = useState(initial.chop);
+  const [streak, setStreak] = useState(initial.streak);
+  const [reflectionBlend, setReflectionBlend] = useState(initial.reflectionBlend);
   const [glowSize, setGlowSize] = useState(initial.glowSize);
   const [glowFalloff, setGlowFalloff] = useState(initial.glowFalloff);
   const [closingGlare, setClosingGlare] = useState(initial.closingGlare);
@@ -387,6 +392,10 @@ function Playground() {
     range,
     sky,
     sea,
+    reflection,
+    chop,
+    streak,
+    reflectionBlend,
     glowSize,
     glowFalloff,
     closingGlare,
@@ -661,6 +670,10 @@ function Playground() {
                   range={range}
                   sky={sky}
                   sea={sea}
+                  reflection={reflection}
+                  chop={chop}
+                  streak={streak}
+                  reflectionBlend={reflectionBlend}
                   time={day ? 'day' : 'night'}
                   sectorProfile={sectorProfile}
                   rangeDropout={dropout}
@@ -1028,6 +1041,32 @@ function Playground() {
               onChange={(e) => setUnlitDay(e.target.checked)}
             />
           </Field>
+        </fieldset>
+
+        <fieldset>
+          <legend>Reflection on the water, 3D (#118)</legend>
+          <Field label="reflection">
+            <Range value={reflection} min={0} max={1} step={0.05} onChange={setReflection} />
+          </Field>
+          <Field label="chop">
+            <Range value={chop} min={0} max={1} step={0.05} onChange={setChop} />
+          </Field>
+          <Field label="streak length">
+            <Range value={streak} min={1} max={MAX_STREAK} step={0.25} onChange={setStreak} />
+          </Field>
+          <Field label={`blend across arc edges (${reflectionBlend}°)`}>
+            <Range
+              value={reflectionBlend}
+              min={0}
+              max={MAX_REFLECTION_BLEND}
+              step={0.5}
+              onChange={setReflectionBlend}
+            />
+          </Field>
+          <p className="muted">
+            Calm water is a mirror; chop breaks it into a column towards you. Each facet catches the
+            light at its own bearing from the lantern, so dead ahead red and green share the sheen.
+          </p>
         </fieldset>
 
         <fieldset>

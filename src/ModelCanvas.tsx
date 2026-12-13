@@ -53,6 +53,8 @@ import { SILHOUETTE_COLOR } from './silhouette.js';
 import { DEFAULT_TILT } from './tilt.js';
 import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD, postEffectsOn } from './exposure.js';
 import { PostEffects } from './PostEffects.js';
+import type { WaterReflection as Reflection } from './reflection.js';
+import { WaterReflection } from './WaterReflection.js';
 
 const NO_HULL: HullStations = { beam: 0, mastX: NaN, aftMastX: NaN, sternX: NaN, bowX: NaN };
 
@@ -80,6 +82,7 @@ function Hull({
   opacity,
   flat = false,
   sea,
+  reflection,
   lightIntensity,
   lightGlow,
   unlit = false,
@@ -103,6 +106,7 @@ function Hull({
   /** The sea's colour; undefined draws no sea. */
   sea?: string;
   /** See ModelCanvas. */
+  reflection?: Reflection;
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
   unlit?: boolean;
@@ -183,6 +187,19 @@ function Hull({
   return (
     <group scale={fit.scale} position={fit.position}>
       {sea && <Sea color={sea} lengthMeters={lengthMeters} />}
+      {sea && reflection && !unlit && (
+        <WaterReflection
+          reflection={reflection}
+          placed={placed}
+          positions={positions}
+          lengthMeters={lengthMeters}
+          heel={heel}
+          lightIntensity={lightIntensity}
+          lightGlow={lightGlow}
+          flashesPerMinute={flashesPerMinute}
+          flashOnSeconds={flashOnSeconds}
+        />
+      )}
       <group rotation={heelRotation(heel)}>
         <primitive object={depth} visible={faded && opacity > 0} />
         <primitive object={group} visible={opacity > 0} />
@@ -221,6 +238,7 @@ function BlockHull({
   opacity,
   soft,
   sea,
+  reflection,
   lightIntensity,
   lightGlow,
   unlit = false,
@@ -239,6 +257,7 @@ function BlockHull({
   opacity: number;
   soft: boolean;
   sea?: string;
+  reflection?: Reflection;
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
   unlit?: boolean;
@@ -326,6 +345,19 @@ function BlockHull({
         {anchored && opacity > 0 && <AnchorCable lengthMeters={lengthMeters} />}
       </group>
       {sea && <Sea color={sea} lengthMeters={lengthMeters} />}
+      {sea && reflection && !unlit && (
+        <WaterReflection
+          reflection={reflection}
+          placed={placed}
+          positions={positions}
+          lengthMeters={lengthMeters}
+          heel={heel}
+          lightIntensity={lightIntensity}
+          lightGlow={lightGlow}
+          flashesPerMinute={flashesPerMinute}
+          flashOnSeconds={flashOnSeconds}
+        />
+      )}
     </group>
   );
 }
@@ -616,6 +648,7 @@ export function ModelCanvas({
   night = false,
   pan = !night,
   sea,
+  reflection,
   silhouette,
   blockSpec,
   lightIntensity,
@@ -673,6 +706,9 @@ export function ModelCanvas({
   pan?: boolean;
   /** The sea's colour: a plane at the waterline, visible from below as well. Undefined draws none. */
   sea?: string;
+  /** The lights' reflection on the sea (see reflection.ts), by night only.
+   *  Undefined draws none. */
+  reflection?: Reflection;
   /** With `inViewAt`: how bright each light reads, 0..1, from a bearing,
    *  in place of the hard in-arc cut. A light at 0 is not drawn. */
   lightIntensity?: LightIntensity;
@@ -773,6 +809,7 @@ export function ModelCanvas({
               opacity={opacity}
               soft={silhouette === 'soft'}
               sea={sea}
+              reflection={reflection}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               unlit={unlit}
@@ -793,6 +830,7 @@ export function ModelCanvas({
               opacity={opacity}
               flat={level}
               sea={sea}
+              reflection={reflection}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               unlit={unlit}

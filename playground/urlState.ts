@@ -14,6 +14,12 @@ import {
   MAX_BLOOM,
   MAX_EXPOSURE,
 } from '../src/exposure.js';
+import {
+  DEFAULT_CHOP,
+  DEFAULT_STREAK,
+  MAX_REFLECTION_BLEND,
+  MAX_STREAK,
+} from '../src/reflection.js';
 
 export interface UrlState {
   view: string;
@@ -26,6 +32,11 @@ export interface UrlState {
   range: number;
   sky: number;
   sea: number;
+  /** The lights' reflection on the sea, 0..1, and its waves, on the 3D view. */
+  reflection: number;
+  chop: number;
+  streak: number;
+  reflectionBlend: number;
   glowSize: number;
   glowFalloff: number;
   /** Glare that grows as she closes, 0..1, on the 3D view. */
@@ -65,6 +76,10 @@ export const URL_DEFAULTS: UrlState = {
   range: 0.5,
   sky: 0,
   sea: 0.1,
+  reflection: 0,
+  chop: DEFAULT_CHOP,
+  streak: DEFAULT_STREAK,
+  reflectionBlend: 0,
   glowSize: 1,
   glowFalloff: 0,
   closingGlare: 0,
@@ -103,6 +118,10 @@ const NUMBERS = {
   range: 'range',
   sky: 'sky',
   sea: 'sea',
+  reflection: 'refl',
+  chop: 'chop',
+  streak: 'streak',
+  reflectionBlend: 'rblend',
   glowSize: 'halo',
   glowFalloff: 'falloff',
   closingGlare: 'glare',
@@ -144,6 +163,10 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   range: (n) => clamp(n, 0, 5),
   sky: (n) => clamp(n, 0, 1),
   sea: (n) => clamp(n, 0, 1),
+  reflection: (n) => clamp(n, 0, 1),
+  chop: (n) => clamp(n, 0, 1),
+  streak: (n) => clamp(n, 1, MAX_STREAK),
+  reflectionBlend: (n) => clamp(n, 0, MAX_REFLECTION_BLEND),
   glowSize: (n) => clamp(n, 0, 4),
   glowFalloff: (n) => clamp(n, 0, 1),
   closingGlare: (n) => clamp(n, 0, 1),

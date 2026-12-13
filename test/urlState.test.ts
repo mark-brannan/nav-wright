@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TILT } from '../src/tilt.js';
 import { airHaze, loomReach } from '../src/sectorProfile.js';
+import { MAX_REFLECTION_BLEND, MAX_STREAK } from '../src/reflection.js';
 import {
   MIN_K,
   URL_DEFAULTS,
@@ -25,6 +26,10 @@ const changed: UrlState = {
   range: 2.4,
   sky: 0.6,
   sea: 0.35,
+  reflection: 0.7,
+  chop: 0.85,
+  streak: 3.5,
+  reflectionBlend: 4,
   glowSize: 1.5,
   glowFalloff: 0.4,
   closingGlare: 0.75,
@@ -97,6 +102,19 @@ describe('playground url state', () => {
   it('clamps closing glare to its slider', () => {
     expect(decodeUrlState('?glare=3', options).closingGlare).toBe(1);
     expect(decodeUrlState('?glare=-1', options).closingGlare).toBe(0);
+  });
+
+  it('clamps the reflection and its waves to their sliders', () => {
+    expect(decodeUrlState('?refl=2&chop=-1&streak=40&rblend=99', options)).toMatchObject({
+      reflection: 1,
+      chop: 0,
+      streak: MAX_STREAK,
+      reflectionBlend: MAX_REFLECTION_BLEND,
+    });
+    expect(decodeUrlState('?streak=0&rblend=-3', options)).toMatchObject({
+      streak: 1,
+      reflectionBlend: 0,
+    });
   });
 
   it('clamps the filament bleed to the slider', () => {
