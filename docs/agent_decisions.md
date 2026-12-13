@@ -138,3 +138,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261213t003806z
 - Annex I's 'above the gunwale' (2(c), 2(d), 2(i)(ii)) is measured from the same deck line as 'above the hull'. Undo: give HullSpec a separate gunwale line ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
+
+### 20261213t005024z
+- Sternlight and sidelight anchors that sat below the deck are moved onto the deck edge (rounded up to 0.01 z), not above it. Undo: per-hull sternZ and sideLightZ values in src/hulls.tsx ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
