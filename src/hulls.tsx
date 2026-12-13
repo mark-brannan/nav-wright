@@ -19,6 +19,26 @@ export interface HullSpec {
   bowX: number;
   sternX: number;
   sternZ: number;
+  /**
+   * The uppermost continuous deck as the profile draws it, stern to bow, as
+   * [fx, z] points: the line a light's height "above the hull" (and, on a
+   * small vessel, "above the gunwale") is measured from, at the point
+   * vertically beneath the light (Annex I 1(a)). Level beyond its ends.
+   * Every light station sits on or above it.
+   */
+  deck: readonly (readonly [fx: number, z: number])[];
+}
+
+/** The deck's z vertically beneath fore-aft position `fx`. */
+export function deckZAt(spec: Pick<HullSpec, 'deck'>, fx: number): number {
+  const d = spec.deck;
+  if (fx <= d[0][0]) return d[0][1];
+  for (let i = 1; i < d.length; i++) {
+    const [x1, z1] = d[i - 1];
+    const [x2, z2] = d[i];
+    if (fx <= x2) return z1 + ((fx - x1) / (x2 - x1)) * (z2 - z1);
+  }
+  return d[d.length - 1][1];
 }
 
 // profile view mapping (viewBox 0 0 440 240, waterline y=185, bow right)
@@ -90,10 +110,15 @@ const sailSmall: Hull = {
     aftMastX: -0.4,
     aftMastTopZ: 0.7,
     sideLightX: 0.35,
-    sideLightZ: 0.16,
+    sideLightZ: 0.24,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.16,
+    sternZ: 0.2,
+    deck: [
+      [-0.88, 0.2],
+      [0.4, 0.24],
+      [0.95, 0.2],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -168,10 +193,14 @@ const openBoat: Hull = {
     aftMastX: -0.3,
     aftMastTopZ: 0.4,
     sideLightX: 0.3,
-    sideLightZ: 0.14,
+    sideLightZ: 0.2,
     bowX: 0.85,
     sternX: -0.8,
-    sternZ: 0.14,
+    sternZ: 0.18,
+    deck: [
+      [-0.8, 0.18],
+      [0.85, 0.2],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -266,6 +295,11 @@ const dragonBoat: Hull = {
     bowX: 0.88,
     sternX: -0.86,
     sternZ: 0.1,
+    deck: [
+      [-0.88, 0.1],
+      [0, 0.085],
+      [0.88, 0.1],
+    ],
   },
   plan: [
     [1, 0],
@@ -351,7 +385,14 @@ const longship: Hull = {
     sideLightZ: 0.17,
     bowX: 0.9,
     sternX: -0.88,
-    sternZ: 0.2,
+    sternZ: 0.26,
+    deck: [
+      [-0.88, 0.26],
+      [-0.6, 0.17],
+      [0, 0.15],
+      [0.6, 0.17],
+      [0.88, 0.26],
+    ],
   },
   plan: [
     [1, 0],
@@ -461,7 +502,14 @@ const trireme: Hull = {
     sideLightZ: 0.21,
     bowX: 0.9,
     sternX: -0.86,
-    sternZ: 0.22,
+    sternZ: 0.26,
+    deck: [
+      [-0.86, 0.26],
+      [-0.6, 0.21],
+      [0.5, 0.21],
+      [0.85, 0.24],
+      [0.93, 0.27],
+    ],
   },
   plan: [
     [1, 0],
@@ -578,6 +626,13 @@ const tessarakonteres: Hull = {
     bowX: 0.92,
     sternX: -0.88,
     sternZ: 0.38,
+    deck: [
+      [-0.86, 0.34],
+      [-0.6, 0.33],
+      [0.6, 0.33],
+      [0.88, 0.36],
+      [0.95, 0.38],
+    ],
   },
   plan: [
     [1, 0.05],
@@ -703,10 +758,14 @@ const powerSmall: Hull = {
     aftMastX: -0.45,
     aftMastTopZ: 0.5,
     sideLightX: 0.45,
-    sideLightZ: 0.2,
+    sideLightZ: 0.27,
     bowX: 0.9,
     sternX: -0.85,
-    sternZ: 0.18,
+    sternZ: 0.24,
+    deck: [
+      [-0.85, 0.24],
+      [0.92, 0.28],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -750,10 +809,14 @@ const powerLarge: Hull = {
     aftMastX: -0.5,
     aftMastTopZ: 0.95,
     sideLightX: 0.3,
-    sideLightZ: 0.32,
+    sideLightZ: 0.33,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.24,
+    sternZ: 0.31,
+    deck: [
+      [-0.9, 0.3],
+      [0.94, 0.34],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -802,7 +865,11 @@ const containerShip: Hull = {
     sideLightZ: 0.55,
     bowX: 0.95,
     sternX: -0.92,
-    sternZ: 0.3,
+    sternZ: 0.41,
+    deck: [
+      [-0.93, 0.4],
+      [0.97, 0.42],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -893,7 +960,11 @@ const trawler: Hull = {
     sideLightZ: 0.35,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.2,
+    sternZ: 0.26,
+    deck: [
+      [-0.86, 0.26],
+      [0.93, 0.36],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -956,7 +1027,11 @@ const tug: Hull = {
     sideLightZ: 0.38,
     bowX: 0.88,
     sternX: -0.85,
-    sternZ: 0.2,
+    sternZ: 0.27,
+    deck: [
+      [-0.86, 0.26],
+      [0.9, 0.4],
+    ],
   },
   plan: [
     [1, 0],
@@ -1024,10 +1099,14 @@ const barge: Hull = {
     aftMastX: -0.5,
     aftMastTopZ: 0.4,
     sideLightX: 0.75,
-    sideLightZ: 0.18,
+    sideLightZ: 0.2,
     bowX: 0.9,
     sternX: -0.88,
-    sternZ: 0.16,
+    sternZ: 0.2,
+    deck: [
+      [-0.92, 0.2],
+      [0.92, 0.2],
+    ],
   },
   plan: [
     [1, 0.12],
@@ -1087,7 +1166,11 @@ const pusher: Hull = {
     sideLightZ: 0.42,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.2,
+    sternZ: 0.27,
+    deck: [
+      [-0.88, 0.26],
+      [0.97, 0.3],
+    ],
   },
   plan: [
     [1, 0.2],
@@ -1179,10 +1262,16 @@ const partlySubmerged: Hull = {
     aftMastX: -0.6,
     aftMastTopZ: 0.14,
     sideLightX: 0.5,
-    sideLightZ: 0.06,
+    sideLightZ: 0.07,
     bowX: 0.9,
     sternX: -0.88,
     sternZ: 0.08,
+    deck: [
+      [-0.9, 0],
+      [-0.6, 0.07],
+      [0.7, 0.07],
+      [0.92, 0],
+    ],
   },
   plan: [
     [1, 0],
@@ -1282,7 +1371,11 @@ const pilotBoat: Hull = {
     sideLightZ: 0.3,
     bowX: 0.9,
     sternX: -0.84,
-    sternZ: 0.22,
+    sternZ: 0.27,
+    deck: [
+      [-0.86, 0.26],
+      [0.9, 0.32],
+    ],
   },
   plan: finePlan,
   Profile: () => (
@@ -1338,7 +1431,11 @@ const ferry: Hull = {
     sideLightZ: 0.6,
     bowX: 0.95,
     sternX: -0.92,
-    sternZ: 0.3,
+    sternZ: 0.35,
+    deck: [
+      [-0.94, 0.34],
+      [0.95, 0.36],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -1421,6 +1518,10 @@ const tanker: Hull = {
     bowX: 0.97,
     sternX: -0.92,
     sternZ: 0.3,
+    deck: [
+      [-0.94, 0.3],
+      [0.97, 0.3],
+    ],
   },
   plan: bluffPlan,
   Profile: () => (
@@ -1512,6 +1613,10 @@ const bulker: Hull = {
     bowX: 0.97,
     sternX: -0.92,
     sternZ: 0.3,
+    deck: [
+      [-0.94, 0.3],
+      [0.97, 0.3],
+    ],
   },
   plan: bluffPlan,
   Profile: () => (
@@ -1606,7 +1711,11 @@ const cruiseShip: Hull = {
     sideLightZ: 0.7,
     bowX: 0.96,
     sternX: -0.92,
-    sternZ: 0.36,
+    sternZ: 0.39,
+    deck: [
+      [-0.93, 0.38],
+      [0.96, 0.4],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -1699,7 +1808,11 @@ const warship: Hull = {
     sideLightZ: 0.62,
     bowX: 0.95,
     sternX: -0.9,
-    sternZ: 0.28,
+    sternZ: 0.31,
+    deck: [
+      [-0.93, 0.3],
+      [0.95, 0.4],
+    ],
   },
   plan: finePlan,
   Profile: () => (
@@ -1796,7 +1909,13 @@ const squareRigger: Hull = {
     sideLightZ: 0.28,
     bowX: 0.9,
     sternX: -0.86,
-    sternZ: 0.26,
+    sternZ: 0.3,
+    deck: [
+      [-0.88, 0.3],
+      [-0.4, 0.26],
+      [0.3, 0.26],
+      [0.9, 0.3],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -1891,7 +2010,11 @@ const seiner: Hull = {
     sideLightZ: 0.34,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.22,
+    sternZ: 0.25,
+    deck: [
+      [-0.88, 0.24],
+      [0.92, 0.36],
+    ],
   },
   plan: [
     [1, 0],
@@ -1983,7 +2106,11 @@ const dredger: Hull = {
     sideLightZ: 0.5,
     bowX: 0.95,
     sternX: -0.92,
-    sternZ: 0.24,
+    sternZ: 0.26,
+    deck: [
+      [-0.95, 0.26],
+      [0.95, 0.26],
+    ],
   },
   plan: pontoonPlan,
   Profile: () => (
@@ -2070,7 +2197,11 @@ const mineClearance: Hull = {
     sideLightZ: 0.5,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.26,
+    sternZ: 0.29,
+    deck: [
+      [-0.9, 0.28],
+      [0.92, 0.42],
+    ],
   },
   plan: [
     [1, 0],
@@ -2195,7 +2326,11 @@ const fishingGear: Hull = {
     sideLightZ: 0.36,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.2,
+    sternZ: 0.26,
+    deck: [
+      [-0.86, 0.26],
+      [0.93, 0.38],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -2300,7 +2435,11 @@ const aground: Hull = {
     sideLightZ: 0.6,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.32,
+    sternZ: 0.33,
+    deck: [
+      [-0.92, 0.32],
+      [0.95, 0.52],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -2374,7 +2513,12 @@ const diveSupport: Hull = {
     sideLightZ: 0.4,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.2,
+    sternZ: 0.23,
+    deck: [
+      [-0.9, 0.22],
+      [0.2, 0.24],
+      [0.94, 0.25],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -2481,10 +2625,15 @@ const wingInGround: Hull = {
     aftMastX: -0.8,
     aftMastTopZ: 0.7,
     sideLightX: 0.1,
-    sideLightZ: 0.16,
+    sideLightZ: 0.2,
     bowX: 0.94,
     sternX: -0.88,
-    sternZ: 0.16,
+    sternZ: 0.19,
+    deck: [
+      [-0.9, 0.18],
+      [0.4, 0.2],
+      [0.96, 0.16],
+    ],
   },
   plan: [
     [1, 0],
@@ -2579,7 +2728,12 @@ const restrictedAbility: Hull = {
     sideLightZ: 0.5,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.24,
+    sternZ: 0.27,
+    deck: [
+      [-0.92, 0.26],
+      [0.2, 0.28],
+      [0.94, 0.29],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
