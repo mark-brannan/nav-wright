@@ -127,7 +127,8 @@ export function visibilityNm(k: number): number {
 
 /** The haze, 0..1, that air of transmissivity `k` lays round each light:
  *  none at K_PRESCRIBED or clearer, the air the luminous ranges assume,
- *  rising with the log of the visibility lost to 1 in fog (FOG_NM). */
+ *  rising with the log of the visibility lost to 1 in fog (FOG_NM). The
+ *  curve between is a tuning choice for the halo, not a measured law. */
 export function airHaze(k: number = K_PRESCRIBED): number {
   const v = visibilityNm(k);
   const clear = visibilityNm(K_PRESCRIBED);
@@ -141,13 +142,14 @@ export function airHaze(k: number = K_PRESCRIBED): number {
 export const LOOM_REACH = 1;
 
 /** The reach in nautical miles of what a light of luminous range `reachNm`
- *  and colour `color` shows in air of transmissivity `k`. A white light
- *  lights the haze round it, and that glow is seen past the point itself:
- *  its reach grows with airHaze(k) and `loom` 0..1, up to 1 + LOOM_REACH
- *  times. A coloured light's filter passes too little of its lamp for the
- *  haze to show it: its reach is its own. Loom 0, the default, or air at
- *  K_PRESCRIBED or clearer: the reach itself. Feed the result to
- *  rangeVisibility for the glow; the point stays rangeVisibility(reachNm). */
+ *  and colour `color` shows in air of transmissivity `k`. In mist, white
+ *  looms beyond its range while colour does not (gap 6 of
+ *  docs/research/2026-10-17-nav-light-realism-gaps): a tuning model, not a
+ *  measured one, that stretches a white light's reach with airHaze(k) and
+ *  `loom` 0..1, up to 1 + LOOM_REACH times, and leaves any other colour's
+ *  reach its own. Loom 0, the default, or air at K_PRESCRIBED or clearer:
+ *  the reach itself. Feed the result to rangeVisibility for the glow; the
+ *  point stays rangeVisibility(reachNm). */
 export function loomReach(
   reachNm: number | undefined,
   color: string,
