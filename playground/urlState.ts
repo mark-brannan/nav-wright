@@ -131,8 +131,9 @@ const FLAGS = {
 
 /** The heel slider's reach either way, degrees. */
 export const MAX_HEEL = 45;
-/** The visibility K slider's floor: fog, about 0.57 nm (visibilityNm). */
-export const MIN_K = 0.005;
+/** The visibility K slider's floor: fog, about 0.52 nm (visibilityNm), past
+ *  FOG_NM so the slider reaches full air haze and full loom. */
+export const MIN_K = 0.003;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const wrap360 = (n: number) => (((Math.round(n * 2) / 2) % 360) + 360) % 360;

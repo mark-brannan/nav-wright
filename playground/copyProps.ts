@@ -78,7 +78,6 @@ export function lookProps(
       'glowFalloff',
       'closingGlare',
       'transmissivity',
-      'whiteLoom',
       'haze',
       'heel',
       'filamentBleed',
@@ -94,7 +93,11 @@ export function lookProps(
     }
     if (state.rangeGlow) props.rangeGlow = true;
     if (state.verticalSector) props.verticalSector = true;
-    if (rangeDropout && state.view === '3d') props.rangeDropout = true;
+    if (rangeDropout && state.view === '3d') {
+      props.rangeDropout = true;
+      // the loom is part of range dropout: without it the prop does nothing
+      if (state.whiteLoom !== MODEL_DEFAULTS.whiteLoom) props.whiteLoom = state.whiteLoom;
+    }
     // the silhouette is drawn at tilt 0, so it carries none; 'all' is the playground's side-by-side of the three, not one look
     if (state.view === 'silhouette' && state.variant !== 'all') props.silhouette = state.variant;
     if (state.singleLantern) props.singleLantern = true;

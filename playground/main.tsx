@@ -1077,7 +1077,7 @@ function Playground() {
               value={transmissivity}
               min={MIN_K}
               max={1}
-              step={0.005}
+              step={0.001}
               onChange={setTransmissivity}
             />
           </Field>

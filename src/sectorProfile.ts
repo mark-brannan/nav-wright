@@ -125,16 +125,18 @@ export function visibilityNm(k: number): number {
   return Math.log(CONTRAST_THRESHOLD) / Math.log(k);
 }
 
+/** The visibility of the air the luminous ranges assume, in nautical miles. */
+const PRESCRIBED_NM = visibilityNm(K_PRESCRIBED);
+
 /** The haze, 0..1, that air of transmissivity `k` lays round each light:
  *  none at K_PRESCRIBED or clearer, the air the luminous ranges assume,
  *  rising with the log of the visibility lost to 1 in fog (FOG_NM). The
  *  curve between is a tuning choice for the halo, not a measured law. */
 export function airHaze(k: number = K_PRESCRIBED): number {
   const v = visibilityNm(k);
-  const clear = visibilityNm(K_PRESCRIBED);
-  if (v >= clear) return 0;
+  if (v >= PRESCRIBED_NM) return 0;
   if (v <= FOG_NM) return 1;
-  return Math.log(clear / v) / Math.log(clear / FOG_NM);
+  return Math.log(PRESCRIBED_NM / v) / Math.log(PRESCRIBED_NM / FOG_NM);
 }
 
 /** How much further than its point a white light looms at full `loom` in
