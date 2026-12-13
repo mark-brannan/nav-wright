@@ -147,3 +147,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261213t021643z
 - exposure is in stops; bloom threshold defaults to 0 so red sidelights bloom; post pass works on the finished 8-bit frame to keep the first notch true to today's picture; the compare view's today panel carries no exposure or bloom ([#207](https://github.com/mark-brannan/nav-wright/pull/207))
+
+### 20261213t033605z
+- B6 reflection knob defaults: chop 0.4, streak 2, blend 0; wave model and art-directed brightness as listed under Pencil in the PR body ([#210](https://github.com/mark-brannan/nav-wright/pull/210))
