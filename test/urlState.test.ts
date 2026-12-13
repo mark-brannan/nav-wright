@@ -27,6 +27,7 @@ const changed: UrlState = {
   glowFalloff: 0.4,
   closingGlare: 0.75,
   transmissivity: 0.5,
+  whiteLoom: 0.6,
   haze: 0.3,
   heel: -15,
   filamentBleed: 4.5,
@@ -117,12 +118,13 @@ describe('playground url state', () => {
     );
     expect(s).toEqual({ ...URL_DEFAULTS, tilt: 90, range: 0, hullHint: 1 });
     expect(decodeUrlState('?theta=-90', options).theta).toBe(270);
-    expect(decodeUrlState('?halo=9&falloff=-1&k=0&haze=2', options)).toEqual({
+    expect(decodeUrlState('?halo=9&falloff=-1&k=0&haze=2&loom=3', options)).toEqual({
       ...URL_DEFAULTS,
       glowSize: 4,
       glowFalloff: 0,
-      transmissivity: 0.05,
+      transmissivity: 0.005,
       haze: 1,
+      whiteLoom: 1,
     });
   });
 });

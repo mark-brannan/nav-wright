@@ -132,6 +132,29 @@ describe('BearingModelView', () => {
     expect(at(0.05)).toContain('bearing-empty-overlay');
   });
 
+  it('in thick air, with white loom, a white light outlasts a coloured one of the same range', () => {
+    const at = (color: string, whiteLoom?: number) =>
+      renderToStaticMarkup(
+        <BearingModelView
+          modelUrl="/nowhere.glb"
+          hull={hull}
+          placed={[{ ...masthead, color }]}
+          facts={{}}
+          theta={0}
+          onTheta={noop}
+          hullHint={0}
+          range={1}
+          rangeDropout
+          lightRangesNm={{ 'light:masthead': 2 }}
+          transmissivity={0.05}
+          whiteLoom={whiteLoom}
+        />,
+      );
+    expect(at('white')).toContain('bearing-empty-overlay');
+    expect(at('white', 1)).not.toContain('bearing-empty-overlay');
+    expect(at('green', 1)).toContain('bearing-empty-overlay');
+  });
+
   it('draws the same markup with every glow and haze prop at its default', () => {
     const given = renderToStaticMarkup(
       <BearingModelView
@@ -147,6 +170,7 @@ describe('BearingModelView', () => {
         rangeGlow={false}
         haze={0}
         transmissivity={0.8}
+        whiteLoom={0}
       />,
     );
     expect(given).toBe(render(45));

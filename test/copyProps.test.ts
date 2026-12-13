@@ -183,6 +183,13 @@ describe('lookProps', () => {
     expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('closingGlare');
   });
 
+  it('the 3D view carries white loom off its default, and the flat view none', () => {
+    expect(lookProps(URL_DEFAULTS)?.props).not.toHaveProperty('whiteLoom');
+    const look = at({ whiteLoom: 0.5, transmissivity: 0.1 });
+    expect(lookProps(look)?.props).toMatchObject({ whiteLoom: 0.5, transmissivity: 0.1 });
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('whiteLoom');
+  });
+
   it('the profile view has no component', () => {
     expect(lookComponent('profile')).toBeNull();
     expect(lookProps(at({ view: 'profile' }))).toBeNull();

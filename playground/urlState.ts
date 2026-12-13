@@ -31,6 +31,8 @@ export interface UrlState {
   /** Glare that grows as she closes, 0..1, on the 3D view. */
   closingGlare: number;
   transmissivity: number;
+  /** How far a white light looms past its point in thick air, 0..1, on the 3D view. */
+  whiteLoom: number;
   haze: number;
   heel: number;
   filamentBleed: number;
@@ -67,6 +69,7 @@ export const URL_DEFAULTS: UrlState = {
   glowFalloff: 0,
   closingGlare: 0,
   transmissivity: K_PRESCRIBED,
+  whiteLoom: 0,
   haze: 0,
   heel: 0,
   filamentBleed: 0,
@@ -104,6 +107,7 @@ const NUMBERS = {
   glowFalloff: 'falloff',
   closingGlare: 'glare',
   transmissivity: 'k',
+  whiteLoom: 'loom',
   haze: 'haze',
   flashOnSeconds: 'flashon',
   heel: 'heel',
@@ -127,6 +131,8 @@ const FLAGS = {
 
 /** The heel slider's reach either way, degrees. */
 export const MAX_HEEL = 45;
+/** The visibility K slider's floor: fog, about 0.57 nm (visibilityNm). */
+export const MIN_K = 0.005;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const wrap360 = (n: number) => (((Math.round(n * 2) / 2) % 360) + 360) % 360;
@@ -140,7 +146,8 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   glowSize: (n) => clamp(n, 0, 4),
   glowFalloff: (n) => clamp(n, 0, 1),
   closingGlare: (n) => clamp(n, 0, 1),
-  transmissivity: (n) => clamp(n, 0.05, 1),
+  transmissivity: (n) => clamp(n, MIN_K, 1),
+  whiteLoom: (n) => clamp(n, 0, 1),
   haze: (n) => clamp(n, 0, 1),
   flashOnSeconds: (n) => clamp(n, 0.05, 2),
   heel: (n) => clamp(n, -MAX_HEEL, MAX_HEEL),

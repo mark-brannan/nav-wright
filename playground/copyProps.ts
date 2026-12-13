@@ -36,6 +36,7 @@ const MODEL_DEFAULTS = {
   glowFalloff: 0,
   closingGlare: 0,
   transmissivity: K_PRESCRIBED,
+  whiteLoom: 0,
   haze: 0,
   heel: 0,
   filamentBleed: 0,
@@ -53,7 +54,8 @@ const BEARING_DEFAULTS = { sky: 0 } as const;
  * @param flashesPerMinute the flash rate the playground passes when its flash
  *   toggle is on (declaredFlashRate); both components take it.
  * @param rangeDropout the playground's range dropout toggle, which is not in
- *   the URL; only the 3D view passes it, and without it K changes nothing.
+ *   the URL; only the 3D view passes it, and without it K changes only the
+ *   haze and the white loom nothing.
  */
 export function lookProps(
   state: UrlState,
@@ -76,6 +78,7 @@ export function lookProps(
       'glowFalloff',
       'closingGlare',
       'transmissivity',
+      'whiteLoom',
       'haze',
       'heel',
       'filamentBleed',
