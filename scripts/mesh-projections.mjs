@@ -7,6 +7,10 @@
 // painted its material's colour, times its texture at the triangle's
 // centre when it has one (the kit meshes' colour atlas).
 //
+// It also writes src/meshDrawings.ts: for every hull in allHulls, both
+// projections of the mesh the 3D view picks for that hull (meshFor below),
+// which the `projected` hull style draws in place of the line drawing.
+//
 //   npm run build && node scripts/mesh-projections.mjs
 //
 // Deterministic for the same meshes.
@@ -21,10 +25,12 @@ import { format, resolveConfig } from 'prettier';
 import { loopsPath, projectTriangles } from '../dist/meshProjection.js';
 import { placeScene } from '../dist/sceneProfile.js';
 import { SEA_COLOR, SILHOUETTE_COLOR } from '../dist/silhouette.js';
+import { allHulls } from '../dist/hulls.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODELS = join(ROOT, 'models');
 const SHEET = join(ROOT, 'docs', 'mesh-projections.md');
+const DRAWINGS = join(ROOT, 'src', 'meshDrawings.ts');
 const WATERLINE = '#3d7fb0';
 // SVG pixels per half-length when the drawing is shown at its own size.
 const SHOWN = 200;
@@ -94,7 +100,12 @@ function decodePng(buf) {
     const i = y * stride + x * channels;
     if (colour === 3) {
       const k = px[i];
-      return [plte[k * 3], plte[k * 3 + 1], plte[k * 3 + 2], trns && k < trns.length ? trns[k] : 255];
+      return [
+        plte[k * 3],
+        plte[k * 3 + 1],
+        plte[k * 3 + 2],
+        trns && k < trns.length ? trns[k] : 255,
+      ];
     }
     if (colour === 0 || colour === 4) return [px[i], px[i], px[i], colour === 4 ? px[i + 1] : 255];
     return [px[i], px[i + 1], px[i + 2], colour === 6 ? px[i + 3] : 255];
@@ -112,10 +123,14 @@ async function load(file) {
   const buf = readFileSync(file);
   const { json, bin } = readGlb(buf);
   const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-  const gltf = await new Promise((resolve, reject) => new GLTFLoader().parse(ab, '', resolve, reject));
+  const gltf = await new Promise((resolve, reject) =>
+    new GLTFLoader().parse(ab, '', resolve, reject),
+  );
   const images = (json.images ?? []).map((im) => {
     const view = json.bufferViews[im.bufferView];
-    return sampler(decodePng(bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength)));
+    return sampler(
+      decodePng(bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength)),
+    );
   });
   /** For a three material, its glTF base-colour texture sampler and uv transform, if any. */
   const textureOf = (material) => {
@@ -166,7 +181,10 @@ function paintedTriangles(scene, textureOf) {
       if (tex && uv) {
         const u = ids.reduce((s, id) => s + uv.getX(id), 0) / 3;
         const w = ids.reduce((s, id) => s + uv.getY(id), 0) / 3;
-        const [r, g, b] = tex.sample(u * tex.scale[0] + tex.offset[0], w * tex.scale[1] + tex.offset[1]);
+        const [r, g, b] = tex.sample(
+          u * tex.scale[0] + tex.offset[0],
+          w * tex.scale[1] + tex.offset[1],
+        );
         c.multiply(new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace));
       }
       paint.push(paintOf(`#${c.getHexString(THREE.SRGBColorSpace)}`));
@@ -218,6 +236,13 @@ const VIEWS = [
   ['profile', { kind: 'profile', bearing: 90 }, 'profile from starboard'],
   ['plan', { kind: 'plan' }, 'plan from above'],
 ];
+/** The mesh a hull's 3D view loads today: its own loft (playground/main.tsx's defaultModel). */
+const meshFor = (hullId) => `loft-${hullId}.glb`;
+const hullIds = [...new Set(Object.values(allHulls).map((h) => h.spec.id))].sort();
+const wanted = new Set(hullIds.map(meshFor));
+/** glb -> { profile, plan }, each { outline, layers }: what meshDrawings.ts holds. */
+const drawn = new Map();
+
 const rows = [];
 let bytes = 0;
 for (const glb of glbs) {
@@ -227,7 +252,16 @@ for (const glb of glbs) {
   const { scene, textureOf } = await load(join(MODELS, glb));
   const { xyz, paint, colours } = paintedTriangles(scene, textureOf);
   for (const [suffix, view, words] of VIEWS) {
-    const text = svg(projectTriangles(xyz, paint, view), colours, {
+    const projection = projectTriangles(xyz, paint, view);
+    if (wanted.has(glb)) {
+      const views = drawn.get(glb) ?? {};
+      views[suffix] = {
+        outline: loopsPath(projection.outline),
+        layers: projection.layers.map((l) => ({ fill: colours[l.paint], d: loopsPath(l.loops) })),
+      };
+      drawn.set(glb, views);
+    }
+    const text = svg(projection, colours, {
       title: `${record.name}, ${words}`,
       view,
     });
@@ -251,4 +285,26 @@ plan from above (bow up, starboard right), as \`models/<stem>-profile.svg\` and
 ${rows.join('\n')}
 `;
 writeFileSync(SHEET, await format(sheet, { ...(await resolveConfig(ROOT)), filepath: SHEET }));
+
+const entries = hullIds.map((id) => {
+  const views = drawn.get(meshFor(id));
+  if (!views) throw new Error(`hull ${id}: no models/${meshFor(id)}; run npm run models`);
+  return `${JSON.stringify(id)}: ${JSON.stringify({ mesh: meshFor(id), ...views })},`;
+});
+const module = `// Generated by scripts/mesh-projections.mjs; do not edit.
+//
+// Every hull's mesh projected to its profile from starboard and its plan
+// from above, in half-length units with the hull fitted to [-1, 1] and y
+// down (loopsPath), for the \`projected\` hull style. Fill each path even-odd.
+
+import type { MeshDrawing } from './hullStyles.js';
+
+export const meshDrawings: Readonly<Record<string, MeshDrawing>> = {
+${entries.join('\n')}
+};
+`;
+writeFileSync(
+  DRAWINGS,
+  await format(module, { ...(await resolveConfig(ROOT)), filepath: DRAWINGS }),
+);
 console.log(`${glbs.length * 2} drawings, ${Math.round(bytes / 1024)} KiB`);

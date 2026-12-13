@@ -32,9 +32,19 @@ export { meshRecordSchema, meshSidecarSchema } from './meshRecord.js';
 export type { MeshRecord, MeshSidecar } from './meshRecord.js';
 
 // Hull styles: every style paints every hull; a view given none draws the
-// base drawing
-export { DAY_GROUND, hullStyleIds, hullStyles } from './hullStyles.js';
-export type { Fill, Hatch, HullStyle, HullStyleDay, HullStyleId, Paint } from './hullStyles.js';
+// base drawing. The `projected` style draws each hull's mesh projection.
+export { DAY_GROUND, hullStyleIds, hullStyles, meshDrawing } from './hullStyles.js';
+export type {
+  Fill,
+  Hatch,
+  HullStyle,
+  HullStyleDay,
+  HullStyleId,
+  MeshDrawing,
+  MeshDrawingView,
+  Paint,
+} from './hullStyles.js';
+export { meshDrawings } from './meshDrawings.js';
 
 // Light placement and arc geometry
 export { bearingInArc, lightsInView, placeLights } from './placement.js';
