@@ -144,3 +144,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261213t005042z
 - heightM is always set once a length and geometry are known; a hand-built HullSpec with a light below its own deck gets a negative height. Undo: restore the m >= 0 guard in applyAnnexI's final pass ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
+
+### 20261213t021643z
+- exposure is in stops; bloom threshold defaults to 0 so red sidelights bloom; post pass works on the finished 8-bit frame to keep the first notch true to today's picture; the compare view's today panel carries no exposure or bloom ([#207](https://github.com/mark-brannan/nav-wright/pull/207))
