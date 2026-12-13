@@ -3,7 +3,7 @@
 // out of the URL, so a bare link is unchanged. Keys it does not own are left
 // as they are.
 
-import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/BearingModelView.js';
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/horizon.js';
 import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT, MAX_TILT, MIN_TILT } from '../src/tilt.js';

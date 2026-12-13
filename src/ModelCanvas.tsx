@@ -32,6 +32,7 @@ import { flashLit, prefersReducedMotion } from './lantern.js';
 import type { PlacedLight } from './placement.js';
 import type { LightIntensity } from './sectorProfile.js';
 import type { HaloProfile, LightGlow } from './halo.js';
+import type { Horizon } from './horizon.js';
 import { FLAT_HALO, haloShells } from './halo.js';
 import {
   VIEW_FRAME,
@@ -340,20 +341,8 @@ const SOFT_REACH = 0.08;
 /** The sea's far edge, in her lengths: with a horizon the sea ends here,
  * inside the camera's far plane, and the haze stands round it. */
 const HORIZON_REACH = 30;
-/** The tallest haze band, in her lengths, at haze 1. */
+/** The tallest haze band, in her lengths, at haze 1 (see Horizon). */
 const HAZE_HEIGHT = 5;
-
-/** An opt-in horizon (see BearingModelView's `seascape`): the sea fades from
- * its own colour to `color` at its far edge, and a band of haze stands on the
- * horizon, `color` at the waterline fading to `sky` above. */
-export interface Horizon {
-  /** The horizon's colour. */
-  color: string;
-  /** The sky behind the haze: the band fades into it. */
-  sky: string;
-  /** The band's height, 0 (none) .. 1 (HAZE_HEIGHT lengths). */
-  haze: number;
-}
 
 /** The sea: one wide plane at the waterline, drawn from above only, so a
  * camera below it sees no water: the surface is clipped, not looked through.

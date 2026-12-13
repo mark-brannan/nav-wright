@@ -5,7 +5,7 @@
 // no React) so a test can pin it. The hull, placed lights, model URL and
 // handlers are the consumer's own and are not here.
 
-import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/BearingModelView.js';
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/horizon.js';
 import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT } from '../src/tilt.js';

@@ -38,7 +38,8 @@ import { DEFAULT_TILT } from './tilt.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from './verticalSector.js';
 import { filamentDivisions, filamentIntensity } from './filament.js';
 import { defectHalo, defectIntensity, screenArc } from './defects.js';
-import type { Horizon } from './ModelCanvas.js';
+import type { Horizon } from './horizon.js';
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from './horizon.js';
 import { ThetaControl } from './ThetaControl.js';
 import { TiltControl } from './TiltControl.js';
 
@@ -47,10 +48,6 @@ export function bearingHullOpacity(hullHint: number, rangeNm?: number): number {
   const s = Number.isFinite(hullHint) ? Math.min(1, Math.max(0, hullHint)) : 0;
   return s * hullHintOpacity(rangeNm);
 }
-
-/** The horizon brightness and haze height a seascape starts with. */
-export const DEFAULT_HORIZON_GLOW = 0.5;
-export const DEFAULT_HORIZON_HAZE = 0.4;
 
 export function BearingModelView({
   modelUrl,
