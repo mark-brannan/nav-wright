@@ -15,8 +15,13 @@ import { viewerAt, wrapTilt } from './tilt.js';
 /** Degrees of orbit per pixel of drag, as OrbitControls turns: a drag the
  * canvas's height goes once round. */
 const degPerPixel = (el: HTMLElement) => 360 / Math.max(1, el.clientHeight);
-/** One wheel step's change of distance, as OrbitControls zooms. */
+/** Change of distance per 100 pixels of wheel, as OrbitControls zooms. */
 const ZOOM_STEP = 0.95;
+
+/** A wheel event's scroll in pixels, normalised as OrbitControls does: line
+ * and page modes scaled up, and a trackpad pinch (ctrlKey) by ten. */
+const wheelPixels = (e: WheelEvent) =>
+  e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1) * (e.ctrlKey ? 10 : 1);
 
 const clampDistance = (d: number) =>
   Math.min(VIEW_FRAME.maxDistance, Math.max(VIEW_FRAME.minDistance, d));
@@ -95,7 +100,11 @@ export function PoleOrbitRig({
 
     const down = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      el.setPointerCapture?.(e.pointerId);
+      try {
+        el.setPointerCapture?.(e.pointerId);
+      } catch {
+        // A pointer already gone: track it anyway; up or lost capture drops it.
+      }
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     };
     const move = (e: PointerEvent) => {
@@ -125,13 +134,19 @@ export function PoleOrbitRig({
     };
     const up = (e: PointerEvent) => {
       pointers.delete(e.pointerId);
-      el.releasePointerCapture?.(e.pointerId);
+      if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    };
+    // A pointer lost without an up or a cancel would leave a stale entry,
+    // and the next one-finger drag would take the pinch branch.
+    const lost = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
     };
     const wheel = (e: WheelEvent) => {
       if (e.deltaY === 0) return;
       e.preventDefault();
+      const step = ZOOM_STEP ** Math.abs(wheelPixels(e) * 0.01);
       const d = orbit.current.distance;
-      orbit.current.distance = clampDistance(e.deltaY < 0 ? d * ZOOM_STEP : d / ZOOM_STEP);
+      orbit.current.distance = clampDistance(e.deltaY < 0 ? d * step : d / step);
       seat.current();
     };
     const touchAction = el.style.touchAction;
@@ -140,6 +155,7 @@ export function PoleOrbitRig({
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', lost);
     el.addEventListener('wheel', wheel, { passive: false });
     return () => {
       el.style.touchAction = touchAction;
@@ -147,6 +163,7 @@ export function PoleOrbitRig({
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
+      el.removeEventListener('lostpointercapture', lost);
       el.removeEventListener('wheel', wheel);
     };
   }, [el]);

@@ -21,7 +21,9 @@ export function TiltControl({
   /** Run past the poles, -WRAP_TILT..WRAP_TILT. Default off. */
   wrap?: boolean;
 }): ReactElement {
-  const shown = Math.round(wrap ? wrapTilt(tilt) : tilt);
+  // Without `wrap` the camera stops at the poles, so a shared tilt past one
+  // reads as the pole it is seated at.
+  const shown = Math.round(wrap ? wrapTilt(tilt) : Math.min(MAX_TILT, Math.max(MIN_TILT, tilt)));
   return (
     <div className="theta-control">
       <label htmlFor="tilt">{labels.modelTiltLabel}</label>

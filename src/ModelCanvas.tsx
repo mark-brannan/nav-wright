@@ -655,6 +655,9 @@ const DEG = Math.PI / 180;
 // Straight down to straight up: tilt runs -90..90 (see tilt.ts).
 const MIN_POLAR = 0;
 const MAX_POLAR = 180 * DEG;
+/** The furthest tilt OrbitRig seats at: short of the pole by far less than
+ * the degree its reports round to. */
+const POLE_SEAT = MAX_TILT - 1e-4;
 
 /** Drives the camera from `theta` (relative bearing of the viewer, the
  * same angle the bearing view's slider carries) and `tilt` (elevation
@@ -692,8 +695,10 @@ function OrbitRig({
     const seated = Math.min(MAX_TILT, Math.max(MIN_TILT, tilt));
     reported.current = { theta, tilt: seated, seat: true };
     // At theta 90 the bow falls to the right of the frame, as it does in
-    // the 2D profile.
-    camera.position.set(...orbitPosition(theta, tilt));
+    // the 2D profile. A hair short of a pole, where the azimuth is still
+    // defined: on it OrbitControls reads theta as 90, and a tilt seated at
+    // 90 would drag theta round with it.
+    camera.position.set(...orbitPosition(theta, Math.min(POLE_SEAT, Math.max(-POLE_SEAT, seated))));
     controls.current?.update();
   }, [theta, tilt, camera]);
 
@@ -712,10 +717,6 @@ function OrbitRig({
         if (!c) return;
         const next = orbitAngles(c.getAzimuthalAngle(), c.getPolarAngle());
         const prev = reported.current;
-        // Over a pole the azimuth is undefined and OrbitControls reads it as
-        // 0 (theta 90): keep the heading, or a tilt seated at 90 drags theta
-        // round to 90 with it.
-        if (prev && Math.abs(next.tilt) >= MAX_TILT) next.theta = prev.theta;
         const sameTheta = prev !== null && nearDegree(prev.theta, next.theta);
         const sameTilt = prev !== null && nearDegree(prev.tilt, next.tilt);
         if (sameTheta && sameTilt) return;

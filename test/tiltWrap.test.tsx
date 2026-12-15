@@ -11,6 +11,7 @@ import { defaultModelLabels } from '../src/modelLabels.js';
 import { selectHull } from '../src/hulls.js';
 import { VIEW_FRAME, orbitCamera, orbitPosition } from '../src/modelTransform.js';
 import type { PlacedLight } from '../src/placement.js';
+import { TiltControl } from '../src/TiltControl.js';
 import { DEFAULT_TILT, thetaFor, viewerAt, wrapTilt } from '../src/tilt.js';
 
 describe('wrapTilt', () => {
@@ -32,6 +33,17 @@ describe('wrapTilt', () => {
   it('reads nonsense as the default', () => {
     expect(wrapTilt(NaN)).toBe(DEFAULT_TILT);
     expect(wrapTilt(Infinity)).toBe(DEFAULT_TILT);
+  });
+});
+
+describe('TiltControl without wrap', () => {
+  it('reads a shared tilt past a pole as the pole it is seated at', () => {
+    const html = renderToStaticMarkup(
+      <TiltControl tilt={170} onTilt={() => {}} labels={defaultModelLabels} />,
+    );
+    expect(html).toContain('value="90"');
+    expect(html).toContain(`aria-valuetext="${defaultModelLabels.modelTiltValue(90)}"`);
+    expect(html).toContain('>90°<');
   });
 });
 
