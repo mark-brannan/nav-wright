@@ -159,3 +159,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261215t032722z
 - Did not take the card's 'two masthead lights always' default: engine gives no 24(a)(i) masthead with tow length unknown; renderer draws the display it is given Undo: add renderer default ([#213](https://github.com/mark-brannan/nav-wright/pull/213))
+
+### 20261215t044709z
+- The hand-typed deck arrays and per-rule rise(fx) stay, held to each drawing by test/hullDeck.test.tsx; maxims-check's DRY and SOLID breaks declared in the body's Pencil. Undo: derive deck from the drawn path ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
