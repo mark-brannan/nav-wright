@@ -28,7 +28,7 @@ export function TiltControl({
       <input
         id="tilt"
         type="range"
-        min={wrap ? -WRAP_TILT : MIN_TILT}
+        min={wrap ? 1 - WRAP_TILT : MIN_TILT}
         max={wrap ? WRAP_TILT : MAX_TILT}
         step={1}
         value={shown}
