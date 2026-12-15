@@ -9,11 +9,8 @@
 import { useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { VIEW_FRAME, orbitCamera } from './modelTransform.js';
+import { nearDegree, wrapDegrees } from './rotate.js';
 import { viewerAt, wrapTilt } from './tilt.js';
-
-/** Within whole-degree rounding of each other, across the wrap. */
-const near = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180) <= 0.5 + 1e-9;
-const wrap360 = (t: number) => ((t % 360) + 360) % 360;
 
 /** Degrees of orbit per pixel of drag, as OrbitControls turns: a drag the
  * canvas's height goes once round. */
@@ -70,7 +67,7 @@ export function PoleOrbitRig({
   useEffect(() => {
     const want = level ? 0 : wrapTilt(tilt);
     const r = reported.current;
-    if (r && !r.seat && near(r.theta, theta) && near(r.tilt, want)) return;
+    if (r && !r.seat && nearDegree(r.theta, theta) && nearDegree(r.tilt, want)) return;
     reported.current = { theta, tilt: want, seat: true };
     orbit.current = { ...orbit.current, theta, tilt: want };
     seat.current();
@@ -85,10 +82,10 @@ export function PoleOrbitRig({
     const report = () => {
       const th = Math.round(orbit.current.theta);
       const tl = Math.round(orbit.current.tilt);
-      const next = { theta: wrap360(th), tilt: wrapTilt(tl) };
+      const next = { theta: wrapDegrees(th), tilt: wrapTilt(tl) };
       const r = reported.current;
-      const sameTheta = r !== null && near(r.theta, next.theta);
-      const sameTilt = r !== null && near(r.tilt, next.tilt);
+      const sameTheta = r !== null && nearDegree(r.theta, next.theta);
+      const sameTilt = r !== null && nearDegree(r.tilt, next.tilt);
       if (sameTheta && sameTilt) return;
       reported.current = next;
       on.current.onSeen?.(viewerAt(next.theta, next.tilt).bearing);
@@ -120,7 +117,7 @@ export function PoleOrbitRig({
       // Upside down, the screen's right is the world's left: turn her the
       // way the hand moves.
       const turn = viewerAt(o.theta, o.tilt).inverted ? -1 : 1;
-      o.theta = wrap360(o.theta + turn * (e.clientX - last.x) * k);
+      o.theta = wrapDegrees(o.theta + turn * (e.clientX - last.x) * k);
       // Down the screen raises the camera, as OrbitControls does, and on over the pole.
       if (!levelRef.current) o.tilt = wrapTilt(o.tilt + (e.clientY - last.y) * k);
       seat.current();

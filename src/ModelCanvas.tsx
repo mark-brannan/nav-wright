@@ -52,6 +52,7 @@ import type { SilhouetteVariant } from './silhouette.js';
 import { SILHOUETTE_COLOR } from './silhouette.js';
 import { DEFAULT_TILT, MAX_TILT, MIN_TILT } from './tilt.js';
 import { PoleOrbitRig } from './PoleOrbitRig.js';
+import { nearDegree } from './rotate.js';
 import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD, postEffectsOn } from './exposure.js';
 import { PostEffects } from './PostEffects.js';
 import type { WaterReflection as Reflection } from './reflection.js';
@@ -651,8 +652,6 @@ const DAY_BACKGROUND = '#0a1622';
 
 const DEG = Math.PI / 180;
 
-/** Within the orbit's whole-degree rounding of each other, across north. */
-const near = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180) <= 0.5 + 1e-9;
 // Straight down to straight up: tilt runs -90..90 (see tilt.ts).
 const MIN_POLAR = 0;
 const MAX_POLAR = 180 * DEG;
@@ -687,7 +686,7 @@ function OrbitRig({
 
   useEffect(() => {
     const r = reported.current;
-    if (r && !r.seat && near(r.theta, theta) && near(r.tilt, tilt)) return;
+    if (r && !r.seat && nearDegree(r.theta, theta) && nearDegree(r.tilt, tilt)) return;
     // Seated where the camera can go, so a wrapped tilt from the bearing
     // view does not echo back clamped and pull that view in with it.
     const seated = Math.min(MAX_TILT, Math.max(MIN_TILT, tilt));
@@ -717,8 +716,8 @@ function OrbitRig({
         // 0 (theta 90): keep the heading, or a tilt seated at 90 drags theta
         // round to 90 with it.
         if (prev && Math.abs(next.tilt) >= MAX_TILT) next.theta = prev.theta;
-        const sameTheta = prev !== null && near(prev.theta, next.theta);
-        const sameTilt = prev !== null && near(prev.tilt, next.tilt);
+        const sameTheta = prev !== null && nearDegree(prev.theta, next.theta);
+        const sameTilt = prev !== null && nearDegree(prev.tilt, next.tilt);
         if (sameTheta && sameTilt) return;
         reported.current = next;
         if (!sameTheta) onTheta?.(next.theta);

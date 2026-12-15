@@ -848,7 +848,7 @@ function Playground() {
             <Select value={model} options={modelNames} onChange={setModel} />
           </Field>
           <Field label="camera elevation">
-            <Range value={tilt} min={-WRAP_TILT} max={WRAP_TILT} onChange={setTilt} />
+            <Range value={tilt} min={1 - WRAP_TILT} max={WRAP_TILT} onChange={setTilt} />
           </Field>
           <Field label="hullHint">
             <Range value={hullHint} min={0} max={1} step={0.05} onChange={setHullHint} />
