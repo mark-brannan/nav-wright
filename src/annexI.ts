@@ -227,8 +227,8 @@ export function applyAnnexI(
   // 2(i)'s lowest-light minimum is excepted where a towing light is required
   const stern = out.find((l) => l.lightId === 'light:sternlight' && !l.combined);
   if (s !== undefined && stern) {
-    for (const l of out.filter((t) => t.lightId === 'light:towing')) {
-      l.z = toZ(toM(stern.z) + s);
+    for (const [i, l] of out.filter((t) => t.lightId === 'light:towing').entries()) {
+      l.z = toZ(toM(stern.z) + (i + 1) * s);
       addBasis(l, spacingRule!.cite);
       addBasis(stern, spacingRule!.cite);
     }
