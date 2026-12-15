@@ -3,6 +3,7 @@
 // out of the URL, so a bare link is unchanged. Keys it does not own are left
 // as they are.
 
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/horizon.js';
 import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT, MAX_TILT, MIN_TILT } from '../src/tilt.js';
@@ -32,6 +33,10 @@ export interface UrlState {
   range: number;
   sky: number;
   sea: number;
+  /** The 3D view's opt-in sea and horizon (BearingModelView's seascape). */
+  seascape: boolean;
+  horizonGlow: number;
+  horizonHaze: number;
   /** The lights' reflection on the sea, 0..1, and its waves, on the 3D view. */
   reflection: number;
   chop: number;
@@ -79,6 +84,9 @@ export const URL_DEFAULTS: UrlState = {
   range: 0.5,
   sky: 0,
   sea: 0.1,
+  seascape: false,
+  horizonGlow: DEFAULT_HORIZON_GLOW,
+  horizonHaze: DEFAULT_HORIZON_HAZE,
   reflection: 0,
   chop: DEFAULT_CHOP,
   streak: DEFAULT_STREAK,
@@ -123,6 +131,8 @@ const NUMBERS = {
   range: 'range',
   sky: 'sky',
   sea: 'sea',
+  horizonGlow: 'hglow',
+  horizonHaze: 'hhaze',
   reflection: 'refl',
   chop: 'chop',
   streak: 'streak',
@@ -153,6 +163,7 @@ const FLAGS = {
   rangeGlow: 'glow',
   flashRateOn: 'flash',
   verticalSector: 'vsector',
+  seascape: 'seascape',
 } as const;
 
 /** The heel slider's reach either way, degrees. */
@@ -170,6 +181,8 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   range: (n) => clamp(n, 0, 5),
   sky: (n) => clamp(n, 0, 1),
   sea: (n) => clamp(n, 0, 1),
+  horizonGlow: (n) => clamp(n, 0, 1),
+  horizonHaze: (n) => clamp(n, 0, 1),
   reflection: (n) => clamp(n, 0, 1),
   chop: (n) => clamp(n, 0, 1),
   streak: (n) => clamp(n, 1, MAX_STREAK),

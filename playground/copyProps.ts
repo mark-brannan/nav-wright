@@ -5,6 +5,7 @@
 // no React) so a test can pin it. The hull, placed lights, model URL and
 // handlers are the consumer's own and are not here.
 
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/horizon.js';
 import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT } from '../src/tilt.js';
@@ -33,6 +34,8 @@ const MODEL_DEFAULTS = {
   tilt: DEFAULT_TILT,
   sky: 0,
   sea: 0.1,
+  horizonGlow: DEFAULT_HORIZON_GLOW,
+  horizonHaze: DEFAULT_HORIZON_HAZE,
   reflection: 0,
   chop: DEFAULT_CHOP,
   streak: DEFAULT_STREAK,
@@ -80,6 +83,11 @@ export function lookProps(
     if (state.tilt !== MODEL_DEFAULTS.tilt) props.tilt = state.tilt;
     if (state.sky !== MODEL_DEFAULTS.sky) props.sky = state.sky;
     if (state.sea !== MODEL_DEFAULTS.sea) props.sea = state.sea;
+    if (state.seascape) {
+      props.seascape = true;
+      if (state.horizonGlow !== MODEL_DEFAULTS.horizonGlow) props.horizonGlow = state.horizonGlow;
+      if (state.horizonHaze !== MODEL_DEFAULTS.horizonHaze) props.horizonHaze = state.horizonHaze;
+    }
     if (state.view === '3d') {
       if (state.reflection !== MODEL_DEFAULTS.reflection) {
         // the waves shape the reflection and nothing else; the silhouette, at tilt 0, sees none

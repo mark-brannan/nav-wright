@@ -349,6 +349,9 @@ function Playground() {
   const [range, setRange] = useState(initial.range);
   const [sky, setSky] = useState(initial.sky);
   const [sea, setSea] = useState(initial.sea);
+  const [seascape, setSeascape] = useState(initial.seascape);
+  const [horizonGlow, setHorizonGlow] = useState(initial.horizonGlow);
+  const [horizonHaze, setHorizonHaze] = useState(initial.horizonHaze);
   const [reflection, setReflection] = useState(initial.reflection);
   const [chop, setChop] = useState(initial.chop);
   const [streak, setStreak] = useState(initial.streak);
@@ -394,6 +397,9 @@ function Playground() {
     range,
     sky,
     sea,
+    seascape,
+    horizonGlow,
+    horizonHaze,
     reflection,
     chop,
     streak,
@@ -648,6 +654,9 @@ function Playground() {
                     range={range}
                     sky={sky}
                     sea={sea}
+                    seascape={seascape}
+                    horizonGlow={horizonGlow}
+                    horizonHaze={horizonHaze}
                     time={day ? 'day' : 'night'}
                     labels={labels}
                     controls={false}
@@ -674,6 +683,9 @@ function Playground() {
                   range={range}
                   sky={sky}
                   sea={sea}
+                  seascape={seascape}
+                  horizonGlow={horizonGlow}
+                  horizonHaze={horizonHaze}
                   reflection={reflection}
                   chop={chop}
                   streak={streak}
@@ -731,6 +743,9 @@ function Playground() {
                       range={range}
                       sky={sky}
                       sea={sea}
+                      seascape={seascape}
+                      horizonGlow={horizonGlow}
+                      horizonHaze={horizonHaze}
                       time={day ? 'day' : 'night'}
                       silhouette={v}
                       lightRangesNm={lightRangesNm}
@@ -1036,6 +1051,19 @@ function Playground() {
           </Field>
           <Field label="sea">
             <Range value={sea} min={0} max={1} step={0.05} onChange={setSea} />
+          </Field>
+          <Field label="seascape (3D)">
+            <input
+              type="checkbox"
+              checked={seascape}
+              onChange={(e) => setSeascape(e.target.checked)}
+            />
+          </Field>
+          <Field label="horizon glow">
+            <Range value={horizonGlow} min={0} max={1} step={0.05} onChange={setHorizonGlow} />
+          </Field>
+          <Field label="horizon haze">
+            <Range value={horizonHaze} min={0} max={1} step={0.05} onChange={setHorizonHaze} />
           </Field>
           <Field label="day">
             <input type="checkbox" checked={day} onChange={(e) => setDay(e.target.checked)} />
