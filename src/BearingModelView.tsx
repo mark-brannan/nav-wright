@@ -46,6 +46,7 @@ import { DEFAULT_TILT } from './tilt.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from './verticalSector.js';
 import { filamentDivisions, filamentIntensity } from './filament.js';
 import { defectHalo, defectIntensity, screenArc } from './defects.js';
+import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE, horizonFor } from './horizon.js';
 import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD } from './exposure.js';
 import { DEFAULT_CHOP, DEFAULT_STREAK, waterReflection } from './reflection.js';
 import { ThetaControl } from './ThetaControl.js';
@@ -71,6 +72,9 @@ export function BearingModelView({
   range,
   sky = 0,
   sea = 0.1,
+  seascape = false,
+  horizonGlow = DEFAULT_HORIZON_GLOW,
+  horizonHaze = DEFAULT_HORIZON_HAZE,
   reflection = 0,
   chop = DEFAULT_CHOP,
   streak = DEFAULT_STREAK,
@@ -129,6 +133,17 @@ export function BearingModelView({
   sky?: number;
   /** The sea, always drawn above the waterline: 0 (black) .. 1 (deep navy). See seaColor. Night only. */
   sea?: number;
+  /** Opt-in horizon: the sea runs out to a horizon, lighter with distance,
+   *  under a band of haze that fades into the sky. Default off: the sea
+   *  plane alone. Night only (day draws its own sea); `sea` sets the sea's
+   *  colour near her. 3D only. */
+  seascape?: boolean;
+  /** The seascape's horizon brightness, 0 (black) .. 1 (a lighter night
+   *  blue, as `sky`). Default 0.5. 3D only. */
+  horizonGlow?: number;
+  /** The height of the haze standing on the horizon, 0 (none) .. 1 (five of
+   *  her lengths). Default 0.4. 3D only. */
+  horizonHaze?: number;
   /** The lights' reflection on the sea, 0 (none, the default) .. 1: each
    *  light glitters in a column from under her towards the viewer, by the
    *  bearing each wave facet catches (see reflection.ts). Night only. 3D only. */
@@ -307,6 +322,10 @@ export function BearingModelView({
     saltedLens,
     tiredBulb,
   ]);
+  const horizon = useMemo(
+    () => horizonFor({ seascape, time, horizonGlow, horizonHaze, sky }),
+    [seascape, time, horizonGlow, horizonHaze, sky],
+  );
   const sheen = useMemo(
     () => waterReflection(reflection, chop, streak, reflectionBlend),
     [reflection, chop, streak, reflectionBlend],
@@ -442,6 +461,7 @@ export function BearingModelView({
               pan={false}
               unlit={day}
               sea={day ? DAY_GROUND.sea : seaColor(sea)}
+              horizon={horizon}
               reflection={sheen}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}

@@ -13,6 +13,19 @@ describe('lookProps', () => {
     });
   });
 
+  it('carries the seascape only when on, and its look only off its defaults', () => {
+    expect(lookProps(at({ horizonGlow: 0.9 }))?.props).not.toHaveProperty('seascape');
+    expect(lookProps(at({ seascape: true }))?.props).toMatchObject({ seascape: true });
+    expect(lookProps(at({ seascape: true }))?.props).not.toHaveProperty('horizonGlow');
+    expect(
+      lookProps(at({ seascape: true, horizonGlow: 0.9, horizonHaze: 0.1 }))?.props,
+    ).toMatchObject({
+      seascape: true,
+      horizonGlow: 0.9,
+      horizonHaze: 0.1,
+    });
+  });
+
   it('omits tilt, sky and sea at the component defaults and keeps them otherwise', () => {
     const same = lookProps(at({ tilt: DEFAULT_TILT, sky: 0, sea: 0.1 }));
     expect(same?.props).not.toHaveProperty('tilt');

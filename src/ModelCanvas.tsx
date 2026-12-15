@@ -32,6 +32,7 @@ import { flashLit, prefersReducedMotion } from './lantern.js';
 import type { PlacedLight } from './placement.js';
 import type { LightIntensity } from './sectorProfile.js';
 import type { HaloProfile, LightGlow } from './halo.js';
+import type { Horizon } from './horizon.js';
 import { FLAT_HALO, haloShells } from './halo.js';
 import {
   VIEW_FRAME,
@@ -90,6 +91,7 @@ function Hull({
   opacity,
   flat = false,
   sea,
+  horizon,
   reflection,
   lightIntensity,
   lightGlow,
@@ -114,6 +116,7 @@ function Hull({
   flat?: boolean;
   /** The sea's colour; undefined draws no sea. */
   sea?: string;
+  horizon?: Horizon;
   /** See ModelCanvas. */
   reflection?: Reflection;
   lightIntensity?: LightIntensity;
@@ -205,7 +208,7 @@ function Hull({
 
   return (
     <group scale={fit.scale} position={fit.position}>
-      {sea && <Sea color={sea} lengthMeters={lengthMeters} />}
+      {sea && <Sea color={sea} lengthMeters={lengthMeters} horizon={horizon} />}
       {sea && reflection && !unlit && (
         <WaterReflection
           reflection={reflection}
@@ -251,7 +254,7 @@ function Hull({
           ))}
         {anchored && opacity > 0 && <AnchorCable lengthMeters={lengthMeters} />}
       </group>
-      {sea && <Sea color={sea} lengthMeters={lengthMeters} />}
+      {sea && <Sea color={sea} lengthMeters={lengthMeters} horizon={horizon} />}
     </group>
   );
 }
@@ -271,6 +274,7 @@ function BlockHull({
   opacity,
   soft,
   sea,
+  horizon,
   reflection,
   lightIntensity,
   lightGlow,
@@ -290,6 +294,7 @@ function BlockHull({
   opacity: number;
   soft: boolean;
   sea?: string;
+  horizon?: Horizon;
   reflection?: Reflection;
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
@@ -377,7 +382,7 @@ function BlockHull({
         ))}
         {anchored && opacity > 0 && <AnchorCable lengthMeters={lengthMeters} />}
       </group>
-      {sea && <Sea color={sea} lengthMeters={lengthMeters} />}
+      {sea && <Sea color={sea} lengthMeters={lengthMeters} horizon={horizon} />}
       {sea && reflection && !unlit && (
         <WaterReflection
           reflection={reflection}
@@ -400,11 +405,85 @@ function BlockHull({
 const SOFT_LAYERS = 8;
 const SOFT_REACH = 0.08;
 
+/** The sea's far edge, in her lengths: with a horizon the sea ends here,
+ * inside the camera's far plane, and the haze stands round it. */
+const HORIZON_REACH = 30;
+/** The tallest haze band, in her lengths, at haze 1 (see Horizon). */
+const HAZE_HEIGHT = 5;
+
 /** The sea: one wide plane at the waterline, drawn from above only, so a
  * camera below it sees no water: the surface is clipped, not looked through.
  * Translucent, so the hull and her lights still read from above; it writes no
- * depth, so it never hides what the faded hull's prepass has drawn. */
-function Sea({ color, lengthMeters }: { color: string; lengthMeters: number }): ReactElement {
+ * depth, so it never hides what the faded hull's prepass has drawn. With a
+ * `horizon` the plane is a disc that ends HORIZON_REACH lengths out, its
+ * colour running to the horizon's, under a band of haze. */
+function Sea({
+  color,
+  lengthMeters,
+  horizon,
+}: {
+  color: string;
+  lengthMeters: number;
+  horizon?: Horizon;
+}): ReactElement {
+  const reach = lengthMeters * HORIZON_REACH;
+  const disc = useMemo(() => {
+    if (!horizon) return undefined;
+    const g = new THREE.RingGeometry(0, reach, 64, 12);
+    const near = new THREE.Color(color);
+    const far = new THREE.Color(horizon.color);
+    const pos = g.getAttribute('position');
+    const colors = new Float32Array(pos.count * 3);
+    const c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const t = Math.hypot(pos.getX(i), pos.getY(i)) / reach;
+      c.copy(near).lerp(far, t * t);
+      c.toArray(colors, i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return g;
+  }, [horizon, color, reach]);
+  const band = useMemo(() => {
+    if (!horizon || !(horizon.haze > 0)) return undefined;
+    const height = Math.min(1, horizon.haze) * HAZE_HEIGHT * lengthMeters;
+    const g = new THREE.CylinderGeometry(reach, reach, height, 48, 1, true);
+    g.translate(0, height / 2, 0);
+    const low = new THREE.Color(horizon.color);
+    const high = new THREE.Color(horizon.sky);
+    const pos = g.getAttribute('position');
+    const colors = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) (pos.getY(i) > 0 ? high : low).toArray(colors, i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return g;
+  }, [horizon, reach, lengthMeters]);
+  useEffect(() => () => disc?.dispose(), [disc]);
+  useEffect(() => () => band?.dispose(), [band]);
+  if (disc)
+    return (
+      <>
+        <mesh geometry={disc} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+          <meshBasicMaterial
+            vertexColors
+            side={THREE.FrontSide}
+            transparent
+            opacity={0.9}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+        {band && (
+          <mesh geometry={band} renderOrder={1}>
+            <meshBasicMaterial
+              vertexColors
+              side={THREE.BackSide}
+              depthWrite={false}
+              toneMapped={false}
+              fog={false}
+            />
+          </mesh>
+        )}
+      </>
+    );
   const size = lengthMeters * 200;
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
@@ -737,6 +816,7 @@ export function ModelCanvas({
   night = false,
   pan = !night,
   sea,
+  horizon,
   reflection,
   silhouette,
   blockSpec,
@@ -797,6 +877,8 @@ export function ModelCanvas({
   pan?: boolean;
   /** The sea's colour: a plane at the waterline, visible from below as well. Undefined draws none. */
   sea?: string;
+  /** An opt-in horizon for the sea: see Horizon. Undefined draws the plain plane. */
+  horizon?: Horizon;
   /** The lights' reflection on the sea (see reflection.ts), by night only.
    *  Undefined draws none. */
   reflection?: Reflection;
@@ -910,6 +992,7 @@ export function ModelCanvas({
               opacity={opacity}
               soft={silhouette === 'soft'}
               sea={sea}
+              horizon={horizon}
               reflection={reflection}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
@@ -931,6 +1014,7 @@ export function ModelCanvas({
               opacity={opacity}
               flat={level}
               sea={sea}
+              horizon={horizon}
               reflection={reflection}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
