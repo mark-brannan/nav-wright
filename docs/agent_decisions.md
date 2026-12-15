@@ -153,3 +153,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261213t053109z
 - projected style: one mesh per hull, loft-<id>.glb, the 3D view's pick projected style: lights stay at HullSpec stations, projection fitted to spec stern-to-bow projections ship as a generated module src/meshDrawings.ts in the main bundle (16 KB gz) mesh paints at 0.4 over hull fill by night, 1 by day; no sails; bearing hint stays on the line drawing Undo: edit meshFor in scripts/mesh-projections.mjs; npm run projections ([#212](https://github.com/mark-brannan/nav-wright/pull/212))
+
+### 20261215t032716z
+- Read card 1797302201bc70385b's 'masthead' fault as the towing-light count searoom#336 names; masthead 2/3 already right on main, locked with tests Undo: revert or re-scope ([#213](https://github.com/mark-brannan/nav-wright/pull/213))
