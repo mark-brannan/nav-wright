@@ -156,3 +156,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261215t032716z
 - Read card 1797302201bc70385b's 'masthead' fault as the towing-light count searoom#336 names; masthead 2/3 already right on main, locked with tests Undo: revert or re-scope ([#213](https://github.com/mark-brannan/nav-wright/pull/213))
+
+### 20261215t032722z
+- Did not take the card's 'two masthead lights always' default: engine gives no 24(a)(i) masthead with tow length unknown; renderer draws the display it is given Undo: add renderer default ([#213](https://github.com/mark-brannan/nav-wright/pull/213))
