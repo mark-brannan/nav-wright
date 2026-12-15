@@ -26,9 +26,17 @@ import { ModelErrorBoundary } from './ModelErrorBoundary.js';
 import type { PlacedLight } from './placement.js';
 import { bearingInArc, lightsInView } from './placement.js';
 import type { LightIntensity, SectorProfile } from './sectorProfile.js';
-import { K_PRESCRIBED, rangeVisibility, sectorIntensity } from './sectorProfile.js';
+import {
+  airHaze,
+  K_PRESCRIBED,
+  loomCore,
+  loomReach,
+  rangeVisibility,
+  sectorIntensity,
+} from './sectorProfile.js';
 import type { LightGlow } from './halo.js';
 import { haloProfile } from './halo.js';
+import { closingGlare as glareFor, glareHalo } from './glare.js';
 import { glowProfile } from './svg.js';
 import { FLASH_ON_S, singleLanternIntensity } from './lantern.js';
 import type { ModelLabels } from './modelLabels.js';
@@ -39,6 +47,8 @@ import { lightElevation, verticalIntensity, verticalSectorFor } from './vertical
 import { filamentDivisions, filamentIntensity } from './filament.js';
 import { defectHalo, defectIntensity, screenArc } from './defects.js';
 import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE, horizonFor } from './horizon.js';
+import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD } from './exposure.js';
+import { DEFAULT_CHOP, DEFAULT_STREAK, waterReflection } from './reflection.js';
 import { ThetaControl } from './ThetaControl.js';
 import { TiltControl } from './TiltControl.js';
 
@@ -65,15 +75,23 @@ export function BearingModelView({
   seascape = false,
   horizonGlow = DEFAULT_HORIZON_GLOW,
   horizonHaze = DEFAULT_HORIZON_HAZE,
+  reflection = 0,
+  chop = DEFAULT_CHOP,
+  streak = DEFAULT_STREAK,
+  reflectionBlend = 0,
+  lightsOnHull = 0,
+  moon = 1,
   time = 'night',
   silhouette,
   sectorProfile,
   rangeDropout = false,
   lightRangesNm,
   transmissivity = K_PRESCRIBED,
+  whiteLoom = 0,
   glowSize = 1,
   glowFalloff = 0,
   rangeGlow = false,
+  closingGlare = 0,
   haze = 0,
   singleLantern = false,
   flashesPerMinute,
@@ -84,6 +102,10 @@ export function BearingModelView({
   screenSkew = 0,
   saltedLens = 0,
   tiredBulb = 0,
+  exposure = 0,
+  bloom = 0,
+  bloomRadius = DEFAULT_BLOOM_RADIUS,
+  bloomThreshold = DEFAULT_BLOOM_THRESHOLD,
   labels = defaultModelLabels,
   controls = true,
 }: {
@@ -122,6 +144,29 @@ export function BearingModelView({
   /** The height of the haze standing on the horizon, 0 (none) .. 1 (five of
    *  her lengths). Default 0.4. 3D only. */
   horizonHaze?: number;
+  /** The lights' reflection on the sea, 0 (none, the default) .. 1: each
+   *  light glitters in a column from under her towards the viewer, by the
+   *  bearing each wave facet catches (see reflection.ts). Night only. 3D only. */
+  reflection?: number;
+  /** The waves under the reflection, 0 (a flat calm: a mirror point) .. 1
+   *  (a fresh breeze: a long, broken column). Default DEFAULT_CHOP. */
+  chop?: number;
+  /** How far the reflection's column stretches towards the viewer, 1 ..
+   *  MAX_STREAK. Default DEFAULT_STREAK. */
+  streak?: number;
+  /** Degrees, 0 .. MAX_REFLECTION_BLEND, by which spray and chop scatter the
+   *  bearing a facet catches, so the colours either side of an arc edge mix
+   *  wider in the sheen: red and green dead ahead. Default 0: only the
+   *  geometry's own mix, at her end of the column. */
+  reflectionBlend?: number;
+  /** Her own lanterns lighting her deck, rail and topsides, each in its
+   *  colour and only across its own arc, whether or not the viewer sees the
+   *  lantern itself: 0 (none, the default) .. 1. See ownLights.ts. Night
+   *  only, on the shaded model; the hull hint still fades her. 3D only. */
+  lightsOnHull?: number;
+  /** The moonlight on her, 0 (a moonless night: only her own lights light
+   *  her) .. 1 (full moon, the default). Night only. 3D only. */
+  moon?: number;
   /** `day` draws her by daylight: the day sky and sea (DAY_GROUND), the hull
    *  solid whatever `hullHint` and `range`, and the lights in arc unlit.
    *  `sky` and `sea` are night controls. Default: night. */
@@ -140,10 +185,17 @@ export function BearingModelView({
   /** Rule 22 range in nautical miles by lightId, from lights.json
    *  visibility. Used by rangeDropout and rangeGlow. */
   lightRangesNm?: Record<string, number>;
-  /** Annex I §8's atmospheric transmissivity K, 0..1, per nautical mile:
-   *  lower is thicker air, and rangeDropout loses a light sooner. Default
-   *  K_PRESCRIBED, the value the luminous ranges are prescribed at. 3D only. */
+  /** Annex I §8's atmospheric transmissivity K, 0..1, per nautical mile: the
+   *  one visibility value. Lower is thicker air: rangeDropout loses a light
+   *  sooner, and each halo hazes as `haze` does (airHaze), on top of it.
+   *  Default K_PRESCRIBED, the value the luminous ranges are prescribed at,
+   *  and no haze of its own. 3D only. */
   transmissivity?: number;
+  /** In air thicker than K_PRESCRIBED, how far a white light looms past its
+   *  point, 0..1 (see loomReach): its glow on the haze outlasts the bead,
+   *  while a coloured light is gone with its point. Needs `rangeDropout`.
+   *  Default 0: white and colour drop out alike. 3D only. */
+  whiteLoom?: number;
   /** The halo round each light, as a multiple of its original size
    *  (2.6 bead radii). Default 1. 3D only. */
   glowSize?: number;
@@ -154,8 +206,16 @@ export function BearingModelView({
    *  the viewing `range`, as BearingView's rangeGlow does. Default off:
    *  every halo alike. */
   rangeGlow?: boolean;
-  /** Haze in the air, 0 (clear, the original) .. 1: widens each halo, up to
-   *  three times, and softens it towards a full falloff. 3D only. */
+  /** Glare that grows as she closes (see glare.ts), 0..1: each halo sized
+   *  by 1/d² of `range` and fading from its centre, wide and washed towards
+   *  white close up, a point far off, in place of the glow `rangeGlow` sizes
+   *  by the light's reach.
+   *  0 (the default) is today's halo; 1 is the 1/d² law alone. Needs
+   *  `range`. 3D only. */
+  closingGlare?: number;
+  /** Haze, 0 (clear, the original) .. 1: widens each halo, up to three
+   *  times, and softens it towards a full falloff. Thick air (`transmissivity`)
+   *  adds its own. 3D only. */
   haze?: number;
   /** Draw a combined fixture (tricolor) as one lantern, in the colour facing
    *  the viewer, as BearingView does. Default off: one dot per sector. */
@@ -189,6 +249,17 @@ export function BearingModelView({
   /** A tired bulb in every white light, 0..1: dimmer and yellower.
    *  Default 0. 3D only. */
   tiredBulb?: number;
+  /** The camera's exposure in stops, -MAX_EXPOSURE..MAX_EXPOSURE: +1 doubles
+   *  the light in every pixel, sky, hull and lights alike. Default 0. 3D only. */
+  exposure?: number;
+  /** Bloom, the glare a lens spreads round a bright light: 0 (none) ..
+   *  MAX_BLOOM. Default 0. 3D only. */
+  bloom?: number;
+  /** How far the bloom spreads, 0..1. Default DEFAULT_BLOOM_RADIUS. 3D only. */
+  bloomRadius?: number;
+  /** The luminance, 0..1, below which nothing blooms. Default
+   *  DEFAULT_BLOOM_THRESHOLD: everything, in proportion to its brightness. 3D only. */
+  bloomThreshold?: number;
   labels?: ModelLabels;
   /** Draw the dial and elevation slider under the picture. False when the page places its own. */
   controls?: boolean;
@@ -199,6 +270,10 @@ export function BearingModelView({
   const vertical = verticalSector ? verticalSectorFor(facts) : undefined;
   const bleed = filamentBleed > 0 ? filamentBleed : 0;
   const divisions = useMemo(() => (bleed ? filamentDivisions(placed) : undefined), [bleed, placed]);
+  // One visibility value: K's haze on top of the haze knob, none at K_PRESCRIBED.
+  const air = airHaze(transmissivity);
+  const hazed = air > 0 ? 1 - (1 - Math.min(1, Math.max(0, haze || 0))) * (1 - air) : haze;
+  const looming = rangeDropout && whiteLoom > 0 && air > 0;
   const lightIntensity = useMemo((): LightIntensity | undefined => {
     const defects = screenSkew !== 0 || saltedLens > 0 || tiredBulb > 0;
     if (
@@ -218,7 +293,11 @@ export function BearingModelView({
             ? sectorIntensity(at, arc, sectorProfile, light.arc ?? undefined)
             : Number(bearingInArc(at, arc)))) *
         (rangeDropout
-          ? rangeVisibility(lightRangesNm?.[light.lightId], range, transmissivity)
+          ? rangeVisibility(
+              loomReach(lightRangesNm?.[light.lightId], light.color, transmissivity, whiteLoom),
+              range,
+              transmissivity,
+            )
           : 1) *
         (vertical ? verticalIntensity(lightElevation(at, viewTilt, heel), vertical) : 1) *
         defectIntensity(light, saltedLens, tiredBulb)
@@ -231,6 +310,7 @@ export function BearingModelView({
     lightRangesNm,
     range,
     transmissivity,
+    whiteLoom,
     singleLantern,
     placed,
     vertical,
@@ -246,29 +326,63 @@ export function BearingModelView({
     () => horizonFor({ seascape, time, horizonGlow, horizonHaze, sky }),
     [seascape, time, horizonGlow, horizonHaze, sky],
   );
+  const sheen = useMemo(
+    () => waterReflection(reflection, chop, streak, reflectionBlend),
+    [reflection, chop, streak, reflectionBlend],
+  );
   const lightGlow = useMemo((): LightGlow | undefined => {
     if (
       glowSize === 1 &&
       glowFalloff === 0 &&
       !rangeGlow &&
-      haze === 0 &&
+      !(closingGlare > 0) &&
+      hazed === 0 &&
       !(saltedLens > 0) &&
-      !(tiredBulb > 0)
+      !(tiredBulb > 0) &&
+      !looming
     )
       return undefined;
-    return (light) =>
-      defectHalo(
-        light,
-        haloProfile({
-          glowSize,
-          glowFalloff,
-          haze,
-          glow: rangeGlow ? glowProfile(lightRangesNm?.[light.lightId], range) : undefined,
-        }),
-        saltedLens,
-        tiredBulb,
+    return (light) => {
+      const glare = glareFor(
+        rangeGlow ? glowProfile(lightRangesNm?.[light.lightId], range) : undefined,
+        range,
+        closingGlare,
       );
-  }, [glowSize, glowFalloff, rangeGlow, haze, lightRangesNm, range, saltedLens, tiredBulb]);
+      const halo = glareHalo(
+        light,
+        defectHalo(
+          light,
+          haloProfile({ glowSize, glowFalloff, haze: hazed, glow: glare.glow }),
+          saltedLens,
+          tiredBulb,
+        ),
+        glare,
+      );
+      if (!looming) return halo;
+      // The intensity carries the loom; the bead keeps the point's share of it.
+      const core = loomCore(
+        lightRangesNm?.[light.lightId],
+        light.color,
+        range,
+        transmissivity,
+        whiteLoom,
+      );
+      return core < 1 ? { ...halo, core } : halo;
+    };
+  }, [
+    glowSize,
+    glowFalloff,
+    rangeGlow,
+    closingGlare,
+    hazed,
+    looming,
+    transmissivity,
+    whiteLoom,
+    lightRangesNm,
+    range,
+    saltedLens,
+    tiredBulb,
+  ]);
 
   const flat = (
     <BearingView
@@ -348,11 +462,18 @@ export function BearingModelView({
               unlit={day}
               sea={day ? DAY_GROUND.sea : seaColor(sea)}
               horizon={horizon}
+              reflection={sheen}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               flashesPerMinute={flashesPerMinute}
               flashOnSeconds={flashOnSeconds}
               heel={heel}
+              lightsOnHull={lightsOnHull}
+              moon={moon}
+              exposure={exposure}
+              bloom={bloom}
+              bloomRadius={bloomRadius}
+              bloomThreshold={bloomThreshold}
               silhouette={silhouette}
               blockSpec={hull.spec}
               label={labels.bearingAlt(Math.round(theta))}

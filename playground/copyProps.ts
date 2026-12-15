@@ -9,6 +9,8 @@ import { DEFAULT_HORIZON_GLOW, DEFAULT_HORIZON_HAZE } from '../src/horizon.js';
 import { K_PRESCRIBED } from '../src/sectorProfile.js';
 import { FLASH_ON_S } from '../src/lantern.js';
 import { DEFAULT_TILT } from '../src/tilt.js';
+import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD } from '../src/exposure.js';
+import { DEFAULT_CHOP, DEFAULT_STREAK } from '../src/reflection.js';
 import type { UrlState } from './urlState.js';
 
 export type LookComponent = 'BearingModelView' | 'BearingView';
@@ -34,15 +36,27 @@ const MODEL_DEFAULTS = {
   sea: 0.1,
   horizonGlow: DEFAULT_HORIZON_GLOW,
   horizonHaze: DEFAULT_HORIZON_HAZE,
+  reflection: 0,
+  chop: DEFAULT_CHOP,
+  streak: DEFAULT_STREAK,
+  reflectionBlend: 0,
+  lightsOnHull: 0,
+  moon: 1,
   glowSize: 1,
   glowFalloff: 0,
+  closingGlare: 0,
   transmissivity: K_PRESCRIBED,
+  whiteLoom: 0,
   haze: 0,
   heel: 0,
   filamentBleed: 0,
   screenSkew: 0,
   saltedLens: 0,
   tiredBulb: 0,
+  exposure: 0,
+  bloom: 0,
+  bloomRadius: DEFAULT_BLOOM_RADIUS,
+  bloomThreshold: DEFAULT_BLOOM_THRESHOLD,
 } as const;
 const BEARING_DEFAULTS = { sky: 0 } as const;
 
@@ -50,7 +64,8 @@ const BEARING_DEFAULTS = { sky: 0 } as const;
  * @param flashesPerMinute the flash rate the playground passes when its flash
  *   toggle is on (declaredFlashRate); both components take it.
  * @param rangeDropout the playground's range dropout toggle, which is not in
- *   the URL; only the 3D view passes it, and without it K changes nothing.
+ *   the URL; only the 3D view passes it, and without it K changes only the
+ *   haze, and the white loom nothing.
  */
 export function lookProps(
   state: UrlState,
@@ -73,9 +88,22 @@ export function lookProps(
       if (state.horizonGlow !== MODEL_DEFAULTS.horizonGlow) props.horizonGlow = state.horizonGlow;
       if (state.horizonHaze !== MODEL_DEFAULTS.horizonHaze) props.horizonHaze = state.horizonHaze;
     }
+    if (state.view === '3d') {
+      if (state.reflection !== MODEL_DEFAULTS.reflection) {
+        // the waves shape the reflection and nothing else; the silhouette, at tilt 0, sees none
+        for (const k of ['reflection', 'chop', 'streak', 'reflectionBlend'] as const) {
+          if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
+        }
+      }
+      // the flat silhouette takes no light, from her lanterns or the moon
+      for (const k of ['lightsOnHull', 'moon'] as const) {
+        if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
+      }
+    }
     for (const k of [
       'glowSize',
       'glowFalloff',
+      'closingGlare',
       'transmissivity',
       'haze',
       'heel',
@@ -83,12 +111,20 @@ export function lookProps(
       'screenSkew',
       'saltedLens',
       'tiredBulb',
+      'exposure',
+      'bloom',
+      'bloomRadius',
+      'bloomThreshold',
     ] as const) {
       if (state[k] !== MODEL_DEFAULTS[k]) props[k] = state[k];
     }
     if (state.rangeGlow) props.rangeGlow = true;
     if (state.verticalSector) props.verticalSector = true;
-    if (rangeDropout && state.view === '3d') props.rangeDropout = true;
+    if (rangeDropout && state.view === '3d') {
+      props.rangeDropout = true;
+      // the loom is part of range dropout: without it the prop does nothing
+      if (state.whiteLoom !== MODEL_DEFAULTS.whiteLoom) props.whiteLoom = state.whiteLoom;
+    }
     // the silhouette is drawn at tilt 0, so it carries none; 'all' is the playground's side-by-side of the three, not one look
     if (state.view === 'silhouette' && state.variant !== 'all') props.silhouette = state.variant;
     if (state.singleLantern) props.singleLantern = true;

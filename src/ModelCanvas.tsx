@@ -52,6 +52,18 @@ import type { BlockSpec } from './specBlock.js';
 import type { SilhouetteVariant } from './silhouette.js';
 import { SILHOUETTE_COLOR } from './silhouette.js';
 import { DEFAULT_TILT } from './tilt.js';
+import { DEFAULT_BLOOM_RADIUS, DEFAULT_BLOOM_THRESHOLD, postEffectsOn } from './exposure.js';
+import { PostEffects } from './PostEffects.js';
+import type { WaterReflection as Reflection } from './reflection.js';
+import { WaterReflection } from './WaterReflection.js';
+import {
+  castFrom,
+  HULL_LIGHT_CUTOFF,
+  hullLightIntensity,
+  lightCast,
+  MOON_KEY,
+  moonShare,
+} from './ownLights.js';
 
 const NO_HULL: HullStations = { beam: 0, mastX: NaN, aftMastX: NaN, sternX: NaN, bowX: NaN };
 
@@ -80,12 +92,14 @@ function Hull({
   flat = false,
   sea,
   horizon,
+  reflection,
   lightIntensity,
   lightGlow,
   unlit = false,
   flashesPerMinute,
   flashOnSeconds,
   heel = 0,
+  lightsOnHull = 0,
   topZ,
   onReady,
 }: {
@@ -104,12 +118,15 @@ function Hull({
   sea?: string;
   horizon?: Horizon;
   /** See ModelCanvas. */
+  reflection?: Reflection;
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
   unlit?: boolean;
   flashesPerMinute?: number;
   flashOnSeconds?: number;
   heel?: number;
+  /** See ModelCanvas. */
+  lightsOnHull?: number;
   /** Called once the model has loaded and the lights are on it. */
   topZ?: number;
   onReady: () => void;
@@ -181,9 +198,30 @@ function Hull({
       .filter((s) => s.intensity > 0);
   }, [placed, positions, inViewAt, lightIntensity]);
 
+  // Her lanterns light her shaded mesh only: by day they are unlit, and the
+  // flat silhouette takes no light. On the shaded mesh they stay mounted, day
+  // or night, at any `lightsOnHull`, dark by intensity: a change in the
+  // scene's light count recompiles every lit material, and the slider would
+  // hitch each time it crossed 0.
+  const worldLength = fit.scale * lengthMeters;
+  const cast = unlit || flat || opacity <= 0 ? 0 : hullLightIntensity(lightsOnHull, worldLength);
+
   return (
     <group scale={fit.scale} position={fit.position}>
       {sea && <Sea color={sea} lengthMeters={lengthMeters} horizon={horizon} />}
+      {sea && reflection && !unlit && (
+        <WaterReflection
+          reflection={reflection}
+          placed={placed}
+          positions={positions}
+          lengthMeters={lengthMeters}
+          heel={heel}
+          lightIntensity={lightIntensity}
+          lightGlow={lightGlow}
+          flashesPerMinute={flashesPerMinute}
+          flashOnSeconds={flashOnSeconds}
+        />
+      )}
       <group rotation={heelRotation(heel)}>
         <primitive object={depth} visible={faded && opacity > 0} />
         <primitive object={group} visible={opacity > 0} />
@@ -200,6 +238,20 @@ function Hull({
             flashOnSeconds={flashOnSeconds}
           />
         ))}
+        {/* Every lantern, seen or not: one out of the viewer's arc still lights her. */}
+        {!flat &&
+          placed.map((light, i) => (
+            <HullLight
+              key={light.key}
+              light={light}
+              position={positions?.[i] ?? lightPosition(light, lengthMeters)}
+              radius={lightRadius(lengthMeters)}
+              intensity={cast}
+              distance={HULL_LIGHT_CUTOFF * worldLength}
+              flashesPerMinute={flashesPerMinute}
+              flashOnSeconds={flashOnSeconds}
+            />
+          ))}
         {anchored && opacity > 0 && <AnchorCable lengthMeters={lengthMeters} />}
       </group>
       {sea && <Sea color={sea} lengthMeters={lengthMeters} horizon={horizon} />}
@@ -223,6 +275,7 @@ function BlockHull({
   soft,
   sea,
   horizon,
+  reflection,
   lightIntensity,
   lightGlow,
   unlit = false,
@@ -242,6 +295,7 @@ function BlockHull({
   soft: boolean;
   sea?: string;
   horizon?: Horizon;
+  reflection?: Reflection;
   lightIntensity?: LightIntensity;
   lightGlow?: LightGlow;
   unlit?: boolean;
@@ -329,6 +383,19 @@ function BlockHull({
         {anchored && opacity > 0 && <AnchorCable lengthMeters={lengthMeters} />}
       </group>
       {sea && <Sea color={sea} lengthMeters={lengthMeters} horizon={horizon} />}
+      {sea && reflection && !unlit && (
+        <WaterReflection
+          reflection={reflection}
+          placed={placed}
+          positions={positions}
+          lengthMeters={lengthMeters}
+          heel={heel}
+          lightIntensity={lightIntensity}
+          lightGlow={lightGlow}
+          flashesPerMinute={flashesPerMinute}
+          flashOnSeconds={flashOnSeconds}
+        />
+      )}
     </group>
   );
 }
@@ -489,7 +556,7 @@ function SceneLight({
   position?: [number, number, number];
   /** 0..1, dims the bead and the halo together. */
   intensity?: number;
-  /** The halo's size and falloff (see halo.ts). Default: the flat original. */
+  /** The halo's size and falloff, and the bead's share (see halo.ts). Default: the flat original. */
   glow?: HaloProfile;
   /** By day: the lens alone, unlit, with no halo and no flash. */
   unlit?: boolean;
@@ -534,7 +601,7 @@ function SceneLight({
         <meshBasicMaterial
           color={fill}
           transparent
-          opacity={intensity}
+          opacity={intensity * (glow.core ?? 1)}
           depthTest={false}
           depthWrite={false}
           toneMapped={false}
@@ -558,6 +625,62 @@ function SceneLight({
         ))}
       </group>
     </group>
+  );
+}
+
+/** One lantern's light on her own hull (see ownLights.ts): a hemisphere spot
+ * down the middle of a screened arc, a point light for an all-round one, in
+ * the lantern's colour, flashing with its halo. Dark during a flash's off-time by
+ * intensity, not visibility, so the scene's light count never changes; Hull
+ * mounts it on the shaded mesh whatever the light, for the same reason. */
+function HullLight({
+  light,
+  position,
+  radius,
+  intensity,
+  distance,
+  flashesPerMinute,
+  flashOnSeconds,
+}: {
+  light: PlacedLight;
+  /** Its seat, in her metres. */
+  position: [number, number, number];
+  /** Its bead's radius, in her metres (see castFrom). */
+  radius: number;
+  /** Candela, from hullLightIntensity. */
+  intensity: number;
+  /** World units past which it lights nothing. */
+  distance: number;
+  flashesPerMinute?: number;
+  flashOnSeconds?: number;
+}): ReactElement {
+  const cast = useMemo(() => lightCast(light.arc), [light.arc]);
+  // The target rides as a child, so the cone turns with her heel.
+  const lamp = useMemo(() => {
+    if (cast.kind === 'point') return new THREE.PointLight();
+    const s = new THREE.SpotLight();
+    s.add(s.target);
+    s.target.position.set(...cast.direction);
+    s.angle = cast.angle;
+    s.penumbra = cast.penumbra;
+    return s;
+  }, [cast]);
+  useEffect(() => () => lamp.dispose(), [lamp]);
+  useFrame(({ clock }) => {
+    const on =
+      light.character !== 'flashing' ||
+      flashLit(clock.elapsedTime, flashesPerMinute, flashOnSeconds, prefersReducedMotion());
+    lamp.intensity = on ? intensity : 0;
+  });
+  return (
+    <primitive
+      object={lamp}
+      position={castFrom(position, cast, radius)}
+      color={lightFill(light.color)}
+      intensity={intensity}
+      distance={distance}
+      decay={2}
+    />
   );
 }
 
@@ -694,6 +817,7 @@ export function ModelCanvas({
   pan = !night,
   sea,
   horizon,
+  reflection,
   silhouette,
   blockSpec,
   lightIntensity,
@@ -702,6 +826,12 @@ export function ModelCanvas({
   flashesPerMinute,
   flashOnSeconds,
   heel = 0,
+  lightsOnHull = 0,
+  moon = 1,
+  exposure = 0,
+  bloom = 0,
+  bloomRadius = DEFAULT_BLOOM_RADIUS,
+  bloomThreshold = DEFAULT_BLOOM_THRESHOLD,
   label,
   fallback = <div className="scene-3d" />,
   loading,
@@ -749,6 +879,9 @@ export function ModelCanvas({
   sea?: string;
   /** An opt-in horizon for the sea: see Horizon. Undefined draws the plain plane. */
   horizon?: Horizon;
+  /** The lights' reflection on the sea (see reflection.ts), by night only.
+   *  Undefined draws none. */
+  reflection?: Reflection;
   /** With `inViewAt`: how bright each light reads, 0..1, from a bearing,
    *  in place of the hard in-arc cut. A light at 0 is not drawn. */
   lightIntensity?: LightIntensity;
@@ -765,6 +898,25 @@ export function ModelCanvas({
    *  about her fore-and-aft axis at the waterline. The sea stays level, and
    *  the camera's tilt stays from the sea. Default 0, upright. */
   heel?: number;
+  /** Her own lanterns lighting her deck, rail and topsides, each in its
+   *  colour across its own arc (see ownLights.ts), 0 (none, the default) ..
+   *  1: at 1, HULL_LIGHT_REACH of her length from a lantern is lit as
+   *  brightly as the full moon lights her. The shaded model only, never by
+   *  day (`unlit`). */
+  lightsOnHull?: number;
+  /** With `night`: the moonlight on her, 0 (a moonless night, only her own
+   *  lights light her) .. 1 (the default, full moon). */
+  moon?: number;
+  /** The camera's exposure in stops: +1 doubles every pixel's light, sky
+   *  and lights alike, -1 halves it. Default 0. */
+  exposure?: number;
+  /** Bloom: the glare round a bright light, 0 (none) .. MAX_BLOOM. Default 0. */
+  bloom?: number;
+  /** How far the bloom spreads, 0..1. Default DEFAULT_BLOOM_RADIUS. */
+  bloomRadius?: number;
+  /** The luminance, 0..1, below which nothing blooms. Default
+   *  DEFAULT_BLOOM_THRESHOLD. */
+  bloomThreshold?: number;
   /** Draw her flat, in one unlit colour, from the waterline's level (tilt
    * 0): her own mesh, or a block built from her spec (`blockSpec`). See
    * SilhouetteVariant. Undefined draws the shaded, orbitable model. */
@@ -798,6 +950,7 @@ export function ModelCanvas({
   const block = (silhouette === 'block' || silhouette === 'soft') && blockSpec !== undefined;
   const opacity = Math.min(1, Math.max(0, hullOpacity));
   const seenAt = inViewAt === undefined ? undefined : seenFrom;
+  const moonlight = night ? moonShare(moon) : 1;
   return (
     <ModelErrorBoundary fallback={fallback} onError={onError}>
       <Canvas
@@ -809,13 +962,13 @@ export function ModelCanvas({
         aria-label={label}
       >
         <color attach="background" args={[background]} />
-        <ambientLight intensity={night ? 0.12 : 0.7} />
+        <ambientLight intensity={night ? 0.12 * moonlight : 0.7} />
         <directionalLight
           position={[4, 6, 5]}
-          intensity={night ? 0.35 : 1.1}
+          intensity={night ? MOON_KEY * moonlight : 1.1}
           color={night ? '#8aa2c8' : '#ffffff'}
         />
-        <directionalLight position={[-4, 3, -3]} intensity={night ? 0.06 : 0.3} />
+        <directionalLight position={[-4, 3, -3]} intensity={night ? 0.06 * moonlight : 0.3} />
         <OrbitRig
           theta={theta}
           onTheta={(t) => {
@@ -840,6 +993,7 @@ export function ModelCanvas({
               soft={silhouette === 'soft'}
               sea={sea}
               horizon={horizon}
+              reflection={reflection}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               unlit={unlit}
@@ -861,17 +1015,27 @@ export function ModelCanvas({
               flat={level}
               sea={sea}
               horizon={horizon}
+              reflection={reflection}
               lightIntensity={lightIntensity}
               lightGlow={lightGlow}
               unlit={unlit}
               flashesPerMinute={flashesPerMinute}
               flashOnSeconds={flashOnSeconds}
               heel={heel}
+              lightsOnHull={lightsOnHull}
               topZ={topZ}
               onReady={ready}
             />
           )}
         </Suspense>
+        {postEffectsOn(exposure, bloom) && (
+          <PostEffects
+            exposure={exposure}
+            bloom={bloom}
+            bloomRadius={bloomRadius}
+            bloomThreshold={bloomThreshold}
+          />
+        )}
       </Canvas>
       {pending && loading && (
         <div className="scene-3d-loading" style={{ position: 'absolute', inset: 0 }}>

@@ -7,10 +7,13 @@ import { StrictMode, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { formatLook, lookProps } from './copyProps.js';
-import { decodeUrlState, encodeUrlState, MAX_HEEL, type UrlState } from './urlState.js';
+import { decodeUrlState, encodeUrlState, MAX_HEEL, MIN_K, type UrlState } from './urlState.js';
+import { K_PRESCRIBED, visibilityNm } from '../src/sectorProfile.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from '../src/verticalSector.js';
 import { filamentDivisions, filamentShare, MAX_FILAMENT_BLEED } from '../src/filament.js';
 import { isSidelight, MAX_SCREEN_SKEW, SALT_DIM, TIRED_DIM } from '../src/defects.js';
+import { MAX_BLOOM, MAX_EXPOSURE } from '../src/exposure.js';
+import { MAX_REFLECTION_BLEND, MAX_STREAK } from '../src/reflection.js';
 import { evaluateSignals } from 'colregs-engine';
 import type { DisplayEvaluation, FactRecord } from 'colregs-engine';
 import type { GeometryData, LightsData } from 'colregs-engine/schema';
@@ -181,6 +184,12 @@ function verticalReadout(
   return `${entry.cite.replace('AnxI.', 'Annex I §')}: ${bands}. Seen ${e.toFixed(1)}° off her lights' plane: ${reads}. Figures hand-typed until colregs#228 reaches nav-wright.`;
 }
 
+/** K as a visibility in nautical miles, for the slider's label. */
+function visibilityLabel(k: number): string {
+  const v = visibilityNm(k);
+  return Number.isFinite(v) ? `${v < 10 ? v.toFixed(1) : Math.round(v)} nm` : 'clear';
+}
+
 /** What the filament bleed does here and now: each combined lantern's
  *  colours and the share of the filament each shows from `theta`. */
 function bleedReadout(placed: PlacedLight[], theta: number, bleed: number): string {
@@ -343,9 +352,17 @@ function Playground() {
   const [seascape, setSeascape] = useState(initial.seascape);
   const [horizonGlow, setHorizonGlow] = useState(initial.horizonGlow);
   const [horizonHaze, setHorizonHaze] = useState(initial.horizonHaze);
+  const [reflection, setReflection] = useState(initial.reflection);
+  const [chop, setChop] = useState(initial.chop);
+  const [streak, setStreak] = useState(initial.streak);
+  const [reflectionBlend, setReflectionBlend] = useState(initial.reflectionBlend);
+  const [lightsOnHull, setLightsOnHull] = useState(initial.lightsOnHull);
+  const [moon, setMoon] = useState(initial.moon);
   const [glowSize, setGlowSize] = useState(initial.glowSize);
   const [glowFalloff, setGlowFalloff] = useState(initial.glowFalloff);
+  const [closingGlare, setClosingGlare] = useState(initial.closingGlare);
   const [transmissivity, setTransmissivity] = useState(initial.transmissivity);
+  const [whiteLoom, setWhiteLoom] = useState(initial.whiteLoom);
   const [haze, setHaze] = useState(initial.haze);
   const [heel, setHeel] = useState(initial.heel);
   const [verticalSector, setVerticalSector] = useState(initial.verticalSector);
@@ -353,6 +370,10 @@ function Playground() {
   const [screenSkew, setScreenSkew] = useState(initial.screenSkew);
   const [saltedLens, setSaltedLens] = useState(initial.saltedLens);
   const [tiredBulb, setTiredBulb] = useState(initial.tiredBulb);
+  const [exposure, setExposure] = useState(initial.exposure);
+  const [bloom, setBloom] = useState(initial.bloom);
+  const [bloomRadius, setBloomRadius] = useState(initial.bloomRadius);
+  const [bloomThreshold, setBloomThreshold] = useState(initial.bloomThreshold);
   const lightRangesNm = useMemo(
     () => lightRangesFor(lightsData, Number(facts['fact:length_m'] ?? 12)),
     [facts],
@@ -379,15 +400,27 @@ function Playground() {
     seascape,
     horizonGlow,
     horizonHaze,
+    reflection,
+    chop,
+    streak,
+    reflectionBlend,
+    lightsOnHull,
+    moon,
     glowSize,
     glowFalloff,
+    closingGlare,
     transmissivity,
+    whiteLoom,
     haze,
     heel,
     filamentBleed,
     screenSkew,
     saltedLens,
     tiredBulb,
+    exposure,
+    bloom,
+    bloomRadius,
+    bloomThreshold,
     day,
     unlitDay,
     singleLantern,
@@ -653,14 +686,22 @@ function Playground() {
                   seascape={seascape}
                   horizonGlow={horizonGlow}
                   horizonHaze={horizonHaze}
+                  reflection={reflection}
+                  chop={chop}
+                  streak={streak}
+                  reflectionBlend={reflectionBlend}
+                  lightsOnHull={lightsOnHull}
+                  moon={moon}
                   time={day ? 'day' : 'night'}
                   sectorProfile={sectorProfile}
                   rangeDropout={dropout}
                   lightRangesNm={lightRangesNm}
                   transmissivity={transmissivity}
+                  whiteLoom={whiteLoom}
                   glowSize={glowSize}
                   glowFalloff={glowFalloff}
                   rangeGlow={rangeGlow}
+                  closingGlare={closingGlare}
                   haze={haze}
                   singleLantern={singleLantern}
                   flashesPerMinute={flashRate}
@@ -671,6 +712,10 @@ function Playground() {
                   screenSkew={screenSkew}
                   saltedLens={saltedLens}
                   tiredBulb={tiredBulb}
+                  exposure={exposure}
+                  bloom={bloom}
+                  bloomRadius={bloomRadius}
+                  bloomThreshold={bloomThreshold}
                   labels={labels}
                   controls={false}
                 />
@@ -704,9 +749,11 @@ function Playground() {
                       time={day ? 'day' : 'night'}
                       silhouette={v}
                       lightRangesNm={lightRangesNm}
+                      transmissivity={transmissivity}
                       glowSize={glowSize}
                       glowFalloff={glowFalloff}
                       rangeGlow={rangeGlow}
+                      closingGlare={closingGlare}
                       haze={haze}
                       singleLantern={singleLantern}
                       flashesPerMinute={flashRate}
@@ -717,6 +764,10 @@ function Playground() {
                       screenSkew={screenSkew}
                       saltedLens={saltedLens}
                       tiredBulb={tiredBulb}
+                      exposure={exposure}
+                      bloom={bloom}
+                      bloomRadius={bloomRadius}
+                      bloomThreshold={bloomThreshold}
                       labels={labels}
                       controls={false}
                     />
@@ -1027,6 +1078,47 @@ function Playground() {
         </fieldset>
 
         <fieldset>
+          <legend>Her own lights and the moon, 3D (#118)</legend>
+          <Field label="lights on her hull">
+            <Range value={lightsOnHull} min={0} max={1} step={0.05} onChange={setLightsOnHull} />
+          </Field>
+          <Field label="moon (0 is none)">
+            <Range value={moon} min={0} max={1} step={0.05} onChange={setMoon} />
+          </Field>
+          <p className="muted">
+            Each lantern lights her deck and topsides in its own colour, across its own arc, seen or
+            not. Take the moon down to see her by her own lights alone; raise the hull hint to see
+            more of her.
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Reflection on the water, 3D (#118)</legend>
+          <Field label="reflection">
+            <Range value={reflection} min={0} max={1} step={0.05} onChange={setReflection} />
+          </Field>
+          <Field label="chop">
+            <Range value={chop} min={0} max={1} step={0.05} onChange={setChop} />
+          </Field>
+          <Field label="streak length">
+            <Range value={streak} min={1} max={MAX_STREAK} step={0.25} onChange={setStreak} />
+          </Field>
+          <Field label={`blend across arc edges (${reflectionBlend}°)`}>
+            <Range
+              value={reflectionBlend}
+              min={0}
+              max={MAX_REFLECTION_BLEND}
+              step={0.5}
+              onChange={setReflectionBlend}
+            />
+          </Field>
+          <p className="muted">
+            Calm water is a mirror; chop breaks it into a column towards you. Each facet catches the
+            light at its own bearing from the lantern, so dead ahead red and green share the sheen.
+          </p>
+        </fieldset>
+
+        <fieldset>
           <legend>Lights drawn</legend>
           {allLights.length === 0 && <p className="muted">no lights</p>}
           {allLights.map((l) => (
@@ -1062,21 +1154,58 @@ function Playground() {
           <Field label="glow falloff">
             <Range value={glowFalloff} min={0} max={1} step={0.05} onChange={setGlowFalloff} />
           </Field>
+          <Field label="closing glare">
+            <Range value={closingGlare} min={0} max={1} step={0.05} onChange={setClosingGlare} />
+          </Field>
           <Field label="haze">
             <Range value={haze} min={0} max={1} step={0.05} onChange={setHaze} />
           </Field>
-          <Field label="visibility K">
+          <Field label={`visibility K (${visibilityLabel(transmissivity)})`}>
             <Range
               value={transmissivity}
-              min={0.05}
+              min={MIN_K}
               max={1}
-              step={0.05}
+              step={0.001}
               onChange={setTransmissivity}
             />
           </Field>
+          <Field label="white loom">
+            <Range value={whiteLoom} min={0} max={1} step={0.05} onChange={setWhiteLoom} />
+          </Field>
           <p className="muted">
-            K drives range dropout; range glow (under View) drives both views.
+            K drives range dropout and, below {K_PRESCRIBED}, haze on top of the haze slider; white
+            loom lets a white light&apos;s glow outlast its point in that air, colour not. Range
+            glow (under View) drives both views. Closing glare sizes each halo by the range (1/d²)
+            in place of range glow.
           </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Exposure and bloom, 3D (#118)</legend>
+          <Field label="exposure (stops)">
+            <Range
+              value={exposure}
+              min={-MAX_EXPOSURE}
+              max={MAX_EXPOSURE}
+              step={0.25}
+              onChange={setExposure}
+            />
+          </Field>
+          <Field label="bloom">
+            <Range value={bloom} min={0} max={MAX_BLOOM} step={0.05} onChange={setBloom} />
+          </Field>
+          <Field label="bloom radius">
+            <Range value={bloomRadius} min={0} max={1} step={0.05} onChange={setBloomRadius} />
+          </Field>
+          <Field label="bloom threshold">
+            <Range
+              value={bloomThreshold}
+              min={0}
+              max={1}
+              step={0.05}
+              onChange={setBloomThreshold}
+            />
+          </Field>
         </fieldset>
 
         <fieldset>
