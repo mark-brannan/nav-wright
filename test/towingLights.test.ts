@@ -83,6 +83,11 @@ describe('towing lights: every one a display counts', () => {
       expect([tow[0].fx, tow[0].py]).toEqual([tow[1].fx, tow[1].py]);
       expect(tow[1].z).toBeGreaterThan(tow[0].z);
       expect(new Set(tow.map((l) => l.key)).size).toBe(2);
+      if (geo) {
+        // no sternlight here: Annex I 2(i) still spaces the line, 2 m at 30 m
+        expect((tow[1].z - tow[0].z) * metresPerZ(30)).toBeCloseTo(2, 6);
+        for (const l of tow) expect(l.basis).toContain('AnxI.2(i)(i)');
+      }
     }
   });
 
