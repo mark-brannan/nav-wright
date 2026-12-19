@@ -381,8 +381,7 @@ function Playground() {
   const [singleLantern, setSingleLantern] = useState(initial.singleLantern);
   const [rangeGlow, setRangeGlow] = useState(initial.rangeGlow);
   const [flashRateOn, setFlashRateOn] = useState(initial.flashRateOn);
-  // URL only (?flashon=0.2): a visible slider would change every render's page chrome
-  const flashOnSeconds = initial.flashOnSeconds;
+  const [flashOnSeconds, setFlashOnSeconds] = useState(initial.flashOnSeconds);
   const [labelsOn, setLabelsOn] = useState(true);
   // every control above is in the URL (see urlState.ts), ?day included
   const [day, setDay] = useState(initial.day);
@@ -1033,6 +1032,15 @@ function Playground() {
               type="checkbox"
               checked={flashRateOn}
               onChange={(e) => setFlashRateOn(e.target.checked)}
+            />
+          </Field>
+          <Field label="flash on s">
+            <Range
+              value={flashOnSeconds}
+              min={0.05}
+              max={2}
+              step={0.05}
+              onChange={setFlashOnSeconds}
             />
           </Field>
           <Field label="labels">
