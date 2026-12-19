@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.1.13](https://github.com/mark-brannan/nav-wright/compare/v0.1.12...v0.1.13) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* name the 3D surface a model view, not Benchy ([#196](https://github.com/mark-brannan/nav-wright/issues/196))
+
+### Added
+
+* **3d:** an opt-in sea and horizon for BearingModelView ([#115](https://github.com/mark-brannan/nav-wright/issues/115)) ([#206](https://github.com/mark-brannan/nav-wright/issues/206)) ([dcd6cd5](https://github.com/mark-brannan/nav-wright/commit/dcd6cd56306d57a3d161489da850554a3de3638d))
+* **3d:** exposure and bloom on the 3D bearing view ([#118](https://github.com/mark-brannan/nav-wright/issues/118) B2) ([#207](https://github.com/mark-brannan/nav-wright/issues/207)) ([6df3b8f](https://github.com/mark-brannan/nav-wright/commit/6df3b8f7e9954fa558615a2042c76ba376e33bbe))
+* **3d:** glare that grows as she closes, by 1/d² ([#118](https://github.com/mark-brannan/nav-wright/issues/118) B4) ([#208](https://github.com/mark-brannan/nav-wright/issues/208)) ([d9c43db](https://github.com/mark-brannan/nav-wright/commit/d9c43db0bf662c994f2906890c3a68d82efec683))
+* **3d:** her own lights on her hull, and the moon on and off ([#118](https://github.com/mark-brannan/nav-wright/issues/118) B7) ([#211](https://github.com/mark-brannan/nav-wright/issues/211)) ([74c942e](https://github.com/mark-brannan/nav-wright/commit/74c942ecd13c806b00f8e15d36187deaf13b3ef1))
+* **3d:** one visibility value drives dropout and haze, white looms ([#118](https://github.com/mark-brannan/nav-wright/issues/118) B3) ([#209](https://github.com/mark-brannan/nav-wright/issues/209)) ([ee95b70](https://github.com/mark-brannan/nav-wright/commit/ee95b7027532df8ea2a8baefd0ec0be61da18e26))
+* **3d:** water reflection with chop, streak and the red/green blend ([#118](https://github.com/mark-brannan/nav-wright/issues/118) B6) ([#210](https://github.com/mark-brannan/nav-wright/issues/210)) ([c27b690](https://github.com/mark-brannan/nav-wright/commit/c27b690441cd77d77a46693f8e4c19fcc9f6f248))
+* **bearing:** day palette, a 2D sea colour, unlawful-display presets ([#198](https://github.com/mark-brannan/nav-wright/issues/198)) ([e16b8ed](https://github.com/mark-brannan/nav-wright/commit/e16b8ed4e7893a5ecc85b603f9fa681c2426312f))
+* **hulls:** dragon boat, longship, trireme and tessarakonteres for oars by length ([#180](https://github.com/mark-brannan/nav-wright/issues/180)) ([7ba97f5](https://github.com/mark-brannan/nav-wright/commit/7ba97f583d520c2455cbf8d5f1eb8ae260c8b64b))
+* **model-view:** flashing lights hold steady under prefers-reduced-motion ([#197](https://github.com/mark-brannan/nav-wright/issues/197)) ([44782ce](https://github.com/mark-brannan/nav-wright/commit/44782ced3b494f01893635cb66aa10e517ba4dd7)), refs [#47](https://github.com/mark-brannan/nav-wright/issues/47)
+* **models:** project each shipped mesh to profile and plan SVGs ([#181](https://github.com/mark-brannan/nav-wright/issues/181)) ([e7d7875](https://github.com/mark-brannan/nav-wright/commit/e7d7875f0eb5abf256695f7a02c09e28f645713d))
+* **profile:** daytime lights behind a switch, hidden or unlit ([#204](https://github.com/mark-brannan/nav-wright/issues/204)) ([5196d51](https://github.com/mark-brannan/nav-wright/commit/5196d513c939c7d63eea4639e13573c387352b33))
+* **styles:** the projected mesh hull style ([#45](https://github.com/mark-brannan/nav-wright/issues/45)) ([#212](https://github.com/mark-brannan/nav-wright/issues/212)) ([9bb0a3b](https://github.com/mark-brannan/nav-wright/commit/9bb0a3bde8448446b750c140b37eb05e97d8d198))
+* **view-frame:** honest scale, the 3D frame sized by length band (searoom[#174](https://github.com/mark-brannan/nav-wright/issues/174)) ([#183](https://github.com/mark-brannan/nav-wright/issues/183)) ([8fb7533](https://github.com/mark-brannan/nav-wright/commit/8fb7533623bbfad184f6aaa369d04bd150ce2d77))
+
+
+### Fixed
+
+* **placement:** draw every towing light a display counts ([#213](https://github.com/mark-brannan/nav-wright/issues/213)) ([02d89cb](https://github.com/mark-brannan/nav-wright/commit/02d89cbfc188576945b7284649e953447cd07863))
+
+
+### Changed
+
+* name the 3D surface a model view, not Benchy ([#196](https://github.com/mark-brannan/nav-wright/issues/196)) ([43a57d6](https://github.com/mark-brannan/nav-wright/commit/43a57d6000486f3ab7df71e856a222932f35c960))
+
 ## [0.1.12](https://github.com/mark-brannan/nav-wright/compare/v0.1.11...v0.1.12) (2026-12-10)
 
 
