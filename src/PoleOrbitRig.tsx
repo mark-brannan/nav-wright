@@ -103,7 +103,9 @@ export function PoleOrbitRig({
       try {
         el.setPointerCapture?.(e.pointerId);
       } catch {
-        // A pointer already gone: track it anyway; up or lost capture drops it.
+        // A pointer already gone: uncaptured, its up may never reach us, and
+        // a stale entry would turn every later drag into a pinch.
+        return;
       }
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     };

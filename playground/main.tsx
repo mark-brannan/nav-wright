@@ -41,6 +41,7 @@ import {
   SILHOUETTE_VARIANTS,
   WRAP_TILT,
   defaultModelLabels,
+  thetaFor,
   viewerAt,
 } from '../src/model.js';
 import type { SilhouetteVariant } from '../src/model.js';
@@ -346,6 +347,11 @@ function Playground() {
   const [tilt, setTilt] = useState(initial.tilt);
   // Where the 3D viewer stands: past a pole, the far side of the orbit.
   const seen = view === '3d' ? viewerAt(shownTheta, tilt) : { bearing: shownTheta, elevation: 0 };
+  // The same on the course, without the yaw: what the 2D views beside the 3D
+  // one draw, and the heading a drag on one of them sets.
+  const overPole = view === '3d' && viewerAt(theta, tilt).inverted;
+  const standing = overPole ? viewerAt(theta, tilt).bearing : theta;
+  const setStanding = overPole ? (b: number) => setTheta(thetaFor(b, tilt)) : setTheta;
   const [hullHint, setHullHint] = useState(initial.hullHint);
   // Range to her in nm; fades the hull hint (full strength at 0.5 nm and nearer)
   const [range, setRange] = useState(initial.range);
@@ -837,16 +843,16 @@ function Playground() {
               <PlanView
                 hull={hull}
                 placed={placed}
-                theta={theta}
-                onTheta={setTheta}
+                theta={standing}
+                onTheta={setStanding}
                 labels={labels}
                 time={day ? 'day' : 'night'}
                 shapes={placedShapes}
               />
               <p className="arc-readout" aria-live="polite">
                 <span className="muted">{labels.bearingThetaLabel}</span>
-                <strong>{Math.round(wrapDegrees(theta)) % 360}°</strong>
-                <span>{labels.aspect[bearingLabel(Math.round(wrapDegrees(theta)) % 360)]}</span>
+                <strong>{Math.round(wrapDegrees(standing)) % 360}°</strong>
+                <span>{labels.aspect[bearingLabel(Math.round(wrapDegrees(standing)) % 360)]}</span>
               </p>
             </div>
           </figure>
@@ -1293,8 +1299,8 @@ function Playground() {
           <BearingView
             hull={hull}
             placed={placed}
-            theta={theta}
-            onTheta={setTheta}
+            theta={standing}
+            onTheta={setStanding}
             hullHint={hullHint}
             range={range}
             sky={sky}

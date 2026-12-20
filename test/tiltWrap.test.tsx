@@ -47,6 +47,17 @@ describe('TiltControl without wrap', () => {
   });
 });
 
+describe('TiltControl with wrap', () => {
+  it('reads a tilt that rounds to -180 as 180, within the slider', () => {
+    const html = renderToStaticMarkup(
+      <TiltControl tilt={-179.7} onTilt={() => {}} labels={defaultModelLabels} wrap />,
+    );
+    expect(html).toContain('value="180"');
+    expect(html).toContain(`aria-valuetext="${defaultModelLabels.modelTiltValue(180)}"`);
+    expect(html).toContain('>180°<');
+  });
+});
+
 describe('viewerAt', () => {
   it.each([
     [0, 10, 0, 10, false],

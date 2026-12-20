@@ -768,10 +768,10 @@ function OrbitRig({
 
   useEffect(() => {
     const r = reported.current;
-    if (r && !r.seat && nearDegree(r.theta, theta) && nearDegree(r.tilt, tilt)) return;
     // Seated where the camera can go, so a wrapped tilt from the bearing
     // view does not echo back clamped and pull that view in with it.
     const seated = Math.min(MAX_TILT, Math.max(MIN_TILT, tilt));
+    if (r && !r.seat && nearDegree(r.theta, theta) && nearDegree(r.tilt, seated)) return;
     reported.current = { theta, tilt: seated, seat: true };
     // At theta 90 the bow falls to the right of the frame, as it does in
     // the 2D profile. A hair short of a pole, where the azimuth is still

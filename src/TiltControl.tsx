@@ -23,7 +23,10 @@ export function TiltControl({
 }): ReactElement {
   // Without `wrap` the camera stops at the poles, so a shared tilt past one
   // reads as the pole it is seated at.
-  const shown = Math.round(wrap ? wrapTilt(tilt) : Math.min(MAX_TILT, Math.max(MIN_TILT, tilt)));
+  // Rounded before it wraps: -179.7 is 180, not the -180 past the slider's end.
+  const shown = wrap
+    ? wrapTilt(Math.round(tilt))
+    : Math.round(Math.min(MAX_TILT, Math.max(MIN_TILT, tilt)));
   return (
     <div className="theta-control">
       <label htmlFor="tilt">{labels.modelTiltLabel}</label>
