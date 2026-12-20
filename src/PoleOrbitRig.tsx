@@ -92,8 +92,9 @@ export function PoleOrbitRig({
       const sameTheta = r !== null && nearDegree(r.theta, next.theta);
       const sameTilt = r !== null && nearDegree(r.tilt, next.tilt);
       if (sameTheta && sameTilt) return;
-      reported.current = next;
-      on.current.onSeen?.(viewerAt(next.theta, next.tilt).bearing);
+      const held = sameTheta && r ? r.theta : next.theta;
+      reported.current = { theta: held, tilt: next.tilt };
+      on.current.onSeen?.(viewerAt(held, next.tilt).bearing);
       if (!sameTheta) on.current.onTheta?.(next.theta);
       if (!sameTilt) on.current.onTilt?.(next.tilt);
     };
@@ -112,6 +113,11 @@ export function PoleOrbitRig({
     const move = (e: PointerEvent) => {
       const last = pointers.get(e.pointerId);
       if (!last) return;
+      // A mouse press whose up never reached us (a menu opened over it) is not a drag.
+      if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) {
+        pointers.delete(e.pointerId);
+        return;
+      }
       if (pointers.size >= 2) {
         const before = spread();
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
