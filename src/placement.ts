@@ -173,16 +173,21 @@ function placeByAnchors(
       }
 
       case 'light:towing': {
-        placed.push({
-          ...base,
-          key,
-          lightId: 'light:towing',
-          color: 'yellow',
-          arc: arcOf(lightsData, 'light:towing'),
-          fx: hull.sternX,
-          py: 0,
-          z: hull.sternZ + STACK_DZ,
-        });
+        // one or two in a vertical line above the sternlight (24(a)(iv);
+        // US Inland 24(c) gives two where the sternlight is replaced)
+        const count = spec.count ?? 1;
+        for (let i = 0; i < count; i++) {
+          placed.push({
+            ...base,
+            key: count > 1 ? `${key}:${i}` : key,
+            lightId: 'light:towing',
+            color: 'yellow',
+            arc: arcOf(lightsData, 'light:towing'),
+            fx: hull.sternX,
+            py: 0,
+            z: hull.sternZ + (i + 1) * STACK_DZ,
+          });
+        }
         break;
       }
 
