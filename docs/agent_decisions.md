@@ -168,3 +168,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t025617z
 - Arcs view day-shape legend goes to the bottom left, not below the angle readout Day ink #0b1526 with no style, white on painted, moonlit and projected, #1d2a38 on plate The day-shape legend's own text stays black on styled grounds Undo: revert the PR ([#220](https://github.com/mark-brannan/nav-wright/pull/220))
+
+### 20261225t032131z
+- dropped 'beamy' rather than replacing it with 'narrow' README states that towGroupFromRecords does not combine a 24(f) group's lights; code left as is corrected the same 'own lawful display' wording in towScene's source and test headers Undo: revert the PR ([#221](https://github.com/mark-brannan/nav-wright/pull/221))
