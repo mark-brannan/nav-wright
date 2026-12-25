@@ -7,7 +7,14 @@ import { StrictMode, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { formatLook, lookProps } from './copyProps.js';
-import { decodeUrlState, encodeUrlState, MAX_HEEL, MIN_K, type UrlState } from './urlState.js';
+import {
+  decodeUrlState,
+  encodeUrlState,
+  FLASH_ON_BOUNDS,
+  MAX_HEEL,
+  MIN_K,
+  type UrlState,
+} from './urlState.js';
 import { K_PRESCRIBED, visibilityNm } from '../src/sectorProfile.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from '../src/verticalSector.js';
 import { filamentDivisions, filamentShare, MAX_FILAMENT_BLEED } from '../src/filament.js';
@@ -381,8 +388,7 @@ function Playground() {
   const [singleLantern, setSingleLantern] = useState(initial.singleLantern);
   const [rangeGlow, setRangeGlow] = useState(initial.rangeGlow);
   const [flashRateOn, setFlashRateOn] = useState(initial.flashRateOn);
-  // URL only (?flashon=0.2): a visible slider would change every render's page chrome
-  const flashOnSeconds = initial.flashOnSeconds;
+  const [flashOnSeconds, setFlashOnSeconds] = useState(initial.flashOnSeconds);
   const [labelsOn, setLabelsOn] = useState(true);
   // every control above is in the URL (see urlState.ts), ?day included
   const [day, setDay] = useState(initial.day);
@@ -1033,6 +1039,14 @@ function Playground() {
               type="checkbox"
               checked={flashRateOn}
               onChange={(e) => setFlashRateOn(e.target.checked)}
+            />
+          </Field>
+          <Field label="flash on s">
+            <Range
+              value={flashOnSeconds}
+              {...FLASH_ON_BOUNDS}
+              step={0.05}
+              onChange={setFlashOnSeconds}
             />
           </Field>
           <Field label="labels">
