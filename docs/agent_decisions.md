@@ -165,3 +165,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t013336z
 - Named the shared slider limits FLASH_ON_BOUNDS in playground/urlState.ts Undo: revert the export, inline 0.05 and 2 again ([#203](https://github.com/mark-brannan/nav-wright/pull/203))
+
+### 20261225t025617z
+- Arcs view day-shape legend goes to the bottom left, not below the angle readout Day ink #0b1526 with no style, white on painted, moonlit and projected, #1d2a38 on plate The day-shape legend's own text stays black on styled grounds Undo: revert the PR ([#220](https://github.com/mark-brannan/nav-wright/pull/220))
