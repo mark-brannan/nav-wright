@@ -171,6 +171,8 @@ export const MAX_HEEL = 45;
 /** The visibility K slider's floor: fog, about 0.52 nm (visibilityNm), past
  *  FOG_NM so the slider reaches full air haze and full loom. */
 export const MIN_K = 0.003;
+/** The flash on-time slider's reach, seconds. */
+export const FLASH_ON_BOUNDS = { min: 0.05, max: 2 };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const wrap360 = (n: number) => (((Math.round(n * 2) / 2) % 360) + 360) % 360;
@@ -195,7 +197,7 @@ const NUMBER_BOUNDS: Record<keyof typeof NUMBERS, (n: number) => number> = {
   transmissivity: (n) => clamp(n, MIN_K, 1),
   whiteLoom: (n) => clamp(n, 0, 1),
   haze: (n) => clamp(n, 0, 1),
-  flashOnSeconds: (n) => clamp(n, 0.05, 2),
+  flashOnSeconds: (n) => clamp(n, FLASH_ON_BOUNDS.min, FLASH_ON_BOUNDS.max),
   heel: (n) => clamp(n, -MAX_HEEL, MAX_HEEL),
   filamentBleed: (n) => clamp(n, 0, MAX_FILAMENT_BLEED),
   screenSkew: (n) => clamp(n, -MAX_SCREEN_SKEW, MAX_SCREEN_SKEW),
