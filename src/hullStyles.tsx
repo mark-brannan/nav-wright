@@ -568,6 +568,7 @@ export function useHullStylePaint(
   } else if (view === 'plan') {
     vars['--hull-stroke'] = style.plan.stroke;
     if (style.plan.ink) vars['--accent-soft'] = style.plan.ink;
+    else if (time === 'day') vars['--accent-soft'] = dayToken('accent-soft-day', DAY_GROUND.ink);
   } else if (dayBearing) {
     vars['--bearing-horizon'] = style.waterline;
   } else {
