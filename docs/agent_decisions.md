@@ -162,3 +162,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261215t044709z
 - The hand-typed deck arrays and per-rule rise(fx) stay, held to each drawing by test/hullDeck.test.tsx; maxims-check's DRY and SOLID breaks declared in the body's Pencil. Undo: derive deck from the drawn path ([#205](https://github.com/mark-brannan/nav-wright/pull/205))
+
+### 20261225t013336z
+- Named the shared slider limits FLASH_ON_BOUNDS in playground/urlState.ts Undo: revert the export, inline 0.05 and 2 again ([#203](https://github.com/mark-brannan/nav-wright/pull/203))
