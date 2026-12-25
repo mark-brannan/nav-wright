@@ -13,6 +13,19 @@ describe('lookProps', () => {
     });
   });
 
+  it('carries the seascape only when on, and its look only off its defaults', () => {
+    expect(lookProps(at({ horizonGlow: 0.9 }))?.props).not.toHaveProperty('seascape');
+    expect(lookProps(at({ seascape: true }))?.props).toMatchObject({ seascape: true });
+    expect(lookProps(at({ seascape: true }))?.props).not.toHaveProperty('horizonGlow');
+    expect(
+      lookProps(at({ seascape: true, horizonGlow: 0.9, horizonHaze: 0.1 }))?.props,
+    ).toMatchObject({
+      seascape: true,
+      horizonGlow: 0.9,
+      horizonHaze: 0.1,
+    });
+  });
+
   it('omits tilt, sky and sea at the component defaults and keeps them otherwise', () => {
     const same = lookProps(at({ tilt: DEFAULT_TILT, sky: 0, sea: 0.1 }));
     expect(same?.props).not.toHaveProperty('tilt');
@@ -27,6 +40,24 @@ describe('lookProps', () => {
       sky: 0.4,
       sea: 0.8,
     });
+  });
+
+  it('carries the reflection and its waves on the 3D view only, and the waves only with it', () => {
+    const waves = { chop: 0.9, streak: 4, reflectionBlend: 3 };
+    expect(lookProps(at(waves))?.props).not.toHaveProperty('chop');
+    const look = at({ reflection: 0.6, ...waves });
+    expect(lookProps(look)?.props).toMatchObject({ reflection: 0.6, ...waves });
+    expect(lookProps(at({ reflection: 0.6 }))?.props).not.toHaveProperty('streak');
+    expect(lookProps({ ...look, view: 'silhouette' })?.props).not.toHaveProperty('reflection');
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('reflection');
+  });
+
+  it('carries her own lights on her hull and the moon on the 3D view only, at their defaults not at all', () => {
+    expect(lookProps(at({ lightsOnHull: 0, moon: 1 }))?.props).not.toHaveProperty('moon');
+    const look = at({ lightsOnHull: 0.8, moon: 0 });
+    expect(lookProps(look)?.props).toMatchObject({ lightsOnHull: 0.8, moon: 0 });
+    expect(lookProps({ ...look, view: 'silhouette' })?.props).not.toHaveProperty('lightsOnHull');
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('moon');
   });
 
   it('carries day as the time prop on both bearing views, and night not at all', () => {
@@ -160,6 +191,41 @@ describe('lookProps', () => {
     expect(lookProps(at({ filamentBleed: 3 }))?.props).toMatchObject({ filamentBleed: 3 });
     expect(lookProps(at({ view: 'bearing', filamentBleed: 3 }))?.props).not.toHaveProperty(
       'filamentBleed',
+    );
+  });
+
+  it('the 3D view carries exposure and bloom off their defaults, and the flat view none', () => {
+    expect(lookProps(URL_DEFAULTS)?.props).not.toHaveProperty('exposure');
+    expect(lookProps(URL_DEFAULTS)?.props).not.toHaveProperty('bloomRadius');
+    const look = at({ exposure: 1.5, bloom: 0.8, bloomRadius: 0.7, bloomThreshold: 0.2 });
+    expect(lookProps(look)?.props).toMatchObject({
+      exposure: 1.5,
+      bloom: 0.8,
+      bloomRadius: 0.7,
+      bloomThreshold: 0.2,
+    });
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('bloom');
+  });
+
+  it('the 3D view carries closing glare off its default, and the flat view none', () => {
+    expect(lookProps(URL_DEFAULTS)?.props).not.toHaveProperty('closingGlare');
+    const look = at({ closingGlare: 0.6 });
+    expect(lookProps(look)?.props).toMatchObject({ closingGlare: 0.6 });
+    expect(lookProps({ ...look, view: 'bearing' })?.props).not.toHaveProperty('closingGlare');
+  });
+
+  it('the 3D view carries white loom off its default with range dropout, else none', () => {
+    expect(lookProps(URL_DEFAULTS, undefined, true)?.props).not.toHaveProperty('whiteLoom');
+    const look = at({ whiteLoom: 0.5, transmissivity: 0.1 });
+    expect(lookProps(look, undefined, true)?.props).toMatchObject({
+      rangeDropout: true,
+      whiteLoom: 0.5,
+      transmissivity: 0.1,
+    });
+    // without range dropout the loom does nothing, so the look carries none
+    expect(lookProps(look)?.props).not.toHaveProperty('whiteLoom');
+    expect(lookProps({ ...look, view: 'bearing' }, undefined, true)?.props).not.toHaveProperty(
+      'whiteLoom',
     );
   });
 

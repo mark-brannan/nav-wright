@@ -13,7 +13,13 @@ import { defaultSceneLabels } from './labels.js';
 import { bearingLabel } from './bearing.js';
 import { Glow, lightFill, polar, ringKey, sectorPath } from './svg.js';
 import type { HullStyle } from './hullStyles.js';
-import { useHullStylePaint } from './hullStyles.js';
+import {
+  MeshShape,
+  meshTransform,
+  styleForTime,
+  styleMesh,
+  useHullStylePaint,
+} from './hullStyles.js';
 import type { PlacedShape } from './shapes.js';
 import { PlanShapes } from './shapeMarks.js';
 import { thetaForKey } from './ThetaControl.js';
@@ -108,6 +114,7 @@ export function PlanView({
 }): ReactElement {
   const day = time === 'day';
   const paint = useHullStylePaint(style, 'plan', time);
+  const mesh = styleMesh(hull, style && styleForTime(style, time));
   const [active, setActive] = useState<string | null>(null);
   const t = Math.round(wrapDegrees(theta)) % 360;
   const abaftBeam = labels.planAbaftBeam ?? defaultSceneLabels.planAbaftBeam!;
@@ -362,7 +369,15 @@ export function PlanView({
           );
         })}
 
-      <path d={hullPath} fill="var(--hull-fill)" stroke="var(--hull-stroke)" strokeWidth={1.5} />
+      {mesh ? (
+        <MeshShape
+          view={mesh.drawing.plan}
+          transform={meshTransform(hull.spec, 'plan', [C, C], HULL_SCALE)}
+          paints={mesh.paints}
+        />
+      ) : (
+        <path d={hullPath} fill="var(--hull-fill)" stroke="var(--hull-stroke)" strokeWidth={1.5} />
+      )}
       {/* lights at their true positions on the hull */}
       {arcLights.map((l) => (
         <Glow

@@ -22,6 +22,17 @@ export type { SilhouetteVariant } from './silhouette.js';
 // clamp against
 export { DEFAULT_TILT, MAX_TILT, MIN_TILT } from './tilt.js';
 
+// Exposure and bloom: the ranges and defaults a consumer's sliders clamp against
+export {
+  DEFAULT_BLOOM_RADIUS,
+  DEFAULT_BLOOM_THRESHOLD,
+  MAX_BLOOM,
+  MAX_EXPOSURE,
+} from './exposure.js';
+
+// The water reflection: the ranges and defaults a consumer's sliders clamp against
+export { DEFAULT_CHOP, DEFAULT_STREAK, MAX_REFLECTION_BLEND, MAX_STREAK } from './reflection.js';
+
 // The controls, for a consumer laying out its own chrome
 export { TiltControl } from './TiltControl.js';
 
