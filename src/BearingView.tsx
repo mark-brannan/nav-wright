@@ -29,6 +29,45 @@ const HORIZON = 150;
 const SCALE = 150;
 const ZSCALE = 95;
 
+/** Where a hull stands in a bearing picture: the pixel her origin and
+ *  waterline fall on, and px per fx/py unit and per z unit. */
+export interface BearingFrame {
+  x: number;
+  horizon: number;
+  scale: number;
+  zScale: number;
+}
+
+const FRAME: BearingFrame = { x: CX, horizon: HORIZON, scale: SCALE, zScale: ZSCALE };
+
+/** A point on a hull as seen from relative bearing theta. From ahead her
+ *  starboard side is on the viewer's left. */
+export function bearingPoint(
+  p: { fx: number; py: number; z: number },
+  theta: number,
+  frame: BearingFrame = FRAME,
+): [number, number] {
+  const rad = (theta * Math.PI) / 180;
+  return [
+    frame.x + (p.fx * Math.sin(rad) - p.py * Math.cos(rad)) * frame.scale,
+    frame.horizon - p.z * frame.zScale,
+  ];
+}
+
+/** The lights in view from theta: by the hard cut, or with a sectorProfile
+ *  each with the intensity it reads at there. */
+export function lightsSeen(
+  placed: PlacedLight[],
+  theta: number,
+  sectorProfile?: SectorProfile,
+): (PlacedLight & { intensity?: number })[] {
+  return sectorProfile
+    ? placed
+        .map((l) => ({ ...l, intensity: sectorIntensity(theta, l.arc, sectorProfile) }))
+        .filter((l) => l.intensity > 0)
+    : lightsInView(placed, theta);
+}
+
 type BearingSceneProps = {
   hull: Hull;
   placed: PlacedLight[];
@@ -109,21 +148,11 @@ export function BearingScene({
   const drag = useDragRotate<SVGSVGElement>(theta, onTheta);
   const day = time === 'day';
   const paint = useHullStylePaint(style, 'bearing', time);
-  const rad = (theta * Math.PI) / 180;
-  const sin = Math.sin(rad);
-  const cos = Math.cos(rad);
-
-  const visible: (PlacedLight & { intensity?: number })[] = sectorProfile
-    ? placed
-        .map((l) => ({ ...l, intensity: sectorIntensity(theta, l.arc, sectorProfile) }))
-        .filter((l) => l.intensity > 0)
-    : lightsInView(placed, theta);
-  const projected = (singleLantern ? mergeLanterns(visible, theta) : visible).map((l) => ({
-    light: l,
-    x: CX + (l.fx * sin - l.py * cos) * SCALE,
-    y: HORIZON - l.z * ZSCALE,
-    intensity: l.intensity ?? 1,
-  }));
+  const visible = lightsSeen(placed, theta, sectorProfile);
+  const projected = (singleLantern ? mergeLanterns(visible, theta) : visible).map((l) => {
+    const [x, y] = bearingPoint(l, theta);
+    return { light: l, x, y, intensity: l.intensity ?? 1 };
+  });
 
   return (
     <svg
@@ -226,30 +255,32 @@ export function hullHintOpacity(rangeNm?: number): number {
 }
 
 /** The hull's silhouette as seen from relative bearing theta, in the view's
- *  coordinates, standing on the waterline (y = HORIZON). The plan outline
+ *  coordinates, standing on the waterline (the frame's horizon). The plan outline
  *  projects to a horizontal extent: her length abeam, her beam end-on. The
  *  bow end rakes in proportion to how far abeam she is, so the shape reads
  *  as bow or stern before any light is read. */
-export function hullSilhouette(hull: Hull, theta: number): [number, number][] {
-  const rad = (theta * Math.PI) / 180;
-  const sin = Math.sin(rad);
-  const cos = Math.cos(rad);
-  const xs = hull.plan.map(([fx, py]) => CX + (fx * sin - py * cos) * SCALE);
+export function hullSilhouette(
+  hull: Hull,
+  theta: number,
+  frame: BearingFrame = FRAME,
+): [number, number][] {
+  const sin = Math.sin((theta * Math.PI) / 180);
+  const xs = hull.plan.map(([fx, py]) => bearingPoint({ fx, py, z: 0 }, theta, frame)[0]);
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
-  const height = hull.spec.sideLightZ * ZSCALE * 0.8;
+  const height = hull.spec.sideLightZ * frame.zScale * 0.8;
   const extent = maxX - minX;
   const tuck = Math.min(extent * 0.1, height * 0.4);
   const rake = Math.min(extent * 0.25, height * 1.2) * Math.abs(sin);
   const bowRight = sin >= 0;
   const left = tuck + (bowRight ? 0 : rake);
   const right = tuck + (bowRight ? rake : 0);
-  const top = HORIZON - height;
+  const top = frame.horizon - height;
   return [
-    [minX, HORIZON],
+    [minX, frame.horizon],
     [minX + left, top],
     [maxX - right, top],
-    [maxX, HORIZON],
+    [maxX, frame.horizon],
   ];
 }
 
@@ -260,14 +291,21 @@ export const SEA_FOOT = 0.3;
 /** The sea and its horizon. `fill` paints the sea in one paint (the day
  *  palette); otherwise it shades from the horizon down, from `sea` (see
  *  seaColor) or, without one, the seascape's custom properties. */
-function Seascape({
+export function Seascape({
   sea,
   fill,
   horizon = 'var(--bearing-horizon, #1b2a42)',
+  width = 440,
+  height = 240,
+  y = HORIZON,
 }: {
   sea?: number;
   fill?: string;
   horizon?: string;
+  /** the picture's size, and the y its horizon stands at */
+  width?: number;
+  height?: number;
+  y?: number;
 }): ReactElement {
   const id = `${useId()}-sea`;
   const shaded = sea === undefined || !Number.isFinite(sea);
@@ -290,17 +328,17 @@ function Seascape({
       <rect
         className="bearing-sea"
         x="0"
-        y={HORIZON}
-        width="440"
-        height={240 - HORIZON}
+        y={y}
+        width={width}
+        height={height - y}
         fill={fill ?? `url(#${id})`}
       />
       <line
         className="bearing-horizon"
         x1="0"
-        y1={HORIZON}
-        x2="440"
-        y2={HORIZON}
+        y1={y}
+        x2={width}
+        y2={y}
         stroke={horizon}
         strokeWidth={1}
       />
@@ -308,22 +346,24 @@ function Seascape({
   );
 }
 
-function HullHint({
+export function HullHint({
   hull,
   theta,
   range,
   strength,
   styled,
+  frame,
 }: {
   hull: Hull;
   theta: number;
   range?: number;
   strength: number;
   styled: boolean;
+  frame?: BearingFrame;
 }): ReactElement | null {
   const opacity = Math.min(1, strength) * hullHintOpacity(range);
   if (opacity <= 0) return null;
-  const d = hullSilhouette(hull, theta)
+  const d = hullSilhouette(hull, theta, frame)
     .map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
     .join(' ');
   return (

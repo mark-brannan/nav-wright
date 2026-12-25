@@ -12,11 +12,20 @@ import applicabilityJson from 'colregs/data/applicability.json' with { type: 'js
 import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
 import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import shapesJson from 'colregs/data/shapes.json' with { type: 'json' };
+import { lightFill } from '../src/svg.js';
+import { bearingPoint, hullSilhouette } from '../src/BearingView.js';
 import { allHulls } from '../src/hulls.js';
 import type { ShapesData } from '../src/shapes.js';
 import { layoutTow, towThreshold } from '../src/towGeometry.js';
 import type { TowGroup, TowRecord } from '../src/towScene.js';
-import { TowPlanView, TowProfileView, towGroupFromRecords, towLayout } from '../src/towScene.js';
+import {
+  TowBearingView,
+  TowPlanView,
+  TowProfileView,
+  towBearingFrames,
+  towGroupFromRecords,
+  towLayout,
+} from '../src/towScene.js';
 import * as entry from '../src/index.js';
 
 const data = {
@@ -158,6 +167,105 @@ describe('tug and barge astern', () => {
   });
 });
 
+describe('the bearing view over a tug and a 250 m tow', () => {
+  const group = towGroupFromRecords(tug(250), [barge(250)], data);
+  const view = (theta: number, g = group, time: 'day' | 'night' = 'night') =>
+    renderToStaticMarkup(
+      <TowBearingView
+        group={g}
+        theta={theta}
+        onTheta={() => {}}
+        threshold={threshold}
+        time={time}
+        controls={false}
+      />,
+    );
+  /** the lights drawn for one hull, by colour: a Glow is three circles in its colour */
+  const drawn = (theta: number, id: string) => {
+    const g = view(theta)
+      .split('data-hull="')
+      .find((s) => s.startsWith(`${id}"`))!;
+    return Object.fromEntries(
+      ['white', 'red', 'green', 'yellow']
+        .map((c) => [c, (g.split(`fill="${lightFill(c)}"`).length - 1) / 3] as const)
+        .filter(([, n]) => n > 0),
+    );
+  };
+
+  // 24(a): masthead 225°, sidelights 112.5°, sternlight and towing light 135°.
+  // 24(e): the barge has sidelights and a sternlight and no masthead light.
+  it.each([
+    [0, { white: 3, red: 1, green: 1 }, { red: 1, green: 1 }],
+    [45, { white: 3, green: 1 }, { green: 1 }],
+    [90, { white: 3, green: 1 }, { green: 1 }],
+    [180, { white: 1, yellow: 1 }, { white: 1 }],
+    [270, { white: 3, red: 1 }, { red: 1 }],
+  ])('from %d° each vessel shows the lights her own arcs give', (theta, tugShows, bargeShows) => {
+    expect(drawn(theta, 'tug')).toEqual(tugShows);
+    expect(drawn(theta, 'barge')).toEqual(bargeShows);
+  });
+
+  it('puts the barge aft of the tug on each beam, and in line with her end-on', () => {
+    const [stbdTug, stbdBarge] = towBearingFrames(group, 90).frames;
+    expect(stbdBarge!.x).toBeLessThan(stbdTug!.x);
+    const [portTug, portBarge] = towBearingFrames(group, 270).frames;
+    expect(portBarge!.x).toBeGreaterThan(portTug!.x);
+    for (const end of [0, 180]) {
+      const [t, b] = towBearingFrames(group, end).frames;
+      expect(b!.x).toBeCloseTo(t!.x);
+    }
+  });
+
+  it('draws the nearer hull last: the tug from ahead, the barge from astern', () => {
+    expect(towBearingFrames(group, 0).order).toEqual([1, 0]);
+    expect(towBearingFrames(group, 180).order).toEqual([0, 1]);
+  });
+
+  it('foreshortens the tow by the sine of the bearing, at one scale in metres', () => {
+    const { tow } = towLayout(group);
+    for (const theta of [30, 45, 90, 135, 300]) {
+      const { x, pxPerM } = towBearingFrames(group, theta, threshold);
+      const span = (x(tow!.fromM) - x(tow!.toM)) / pxPerM;
+      expect(span).toBeCloseTo(250 * Math.sin((theta * Math.PI) / 180));
+    }
+  });
+
+  it('keeps every hull and light inside the picture all the way round', () => {
+    for (let theta = 0; theta < 360; theta += 15) {
+      const { frames } = towBearingFrames(group, theta, threshold);
+      [group.lead, group.members[0]!.vessel].forEach((v, i) => {
+        const at = [
+          ...hullSilhouette(v.hull, theta, frames[i]),
+          ...v.placed.map((l) => bearingPoint(l, theta, frames[i])),
+        ];
+        for (const [x, y] of at) {
+          expect(x).toBeGreaterThan(0);
+          expect(x).toBeLessThan(800);
+          expect(y).toBeGreaterThan(0);
+        }
+      });
+    }
+  });
+
+  it('tells the tow length against the threshold from every bearing', () => {
+    for (const theta of [0, 45, 90, 180]) {
+      const html = view(theta);
+      expect(html).toContain('data-tow-length="250"');
+      expect(html).toContain('data-tow-over-threshold="true"');
+      expect(html).not.toContain('NaN');
+    }
+  });
+
+  it('at night draws no hull or tow line unless asked; by day both, and the diamonds', () => {
+    expect(view(90)).not.toContain('bearing-hull-hint');
+    expect(view(90)).not.toContain('data-tow-line');
+    const day = view(90, towGroupFromRecords(tug(250, true), [barge(250, true)], data), 'day');
+    expect(day.match(/bearing-hull-hint/g)).toHaveLength(2);
+    expect(day).toContain('data-tow-line="0"');
+    expect(day.match(/data-shape="shape:diamond"/g)).toHaveLength(2);
+  });
+});
+
 describe('pushed groups', () => {
   // 24(b) regards the unit as one power-driven vessel, so her record carries
   // the unit's length and 23(a) is evaluated for it; the pusher's own length
@@ -246,6 +354,7 @@ describe('layoutTow', () => {
 describe('public entry', () => {
   it('exports the tow scene and its geometry', () => {
     for (const k of [
+      'TowBearingView',
       'TowPlanView',
       'TowProfileView',
       'towGroupFromRecords',

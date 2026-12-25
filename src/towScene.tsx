@@ -2,22 +2,36 @@
 // centreline, the tow line or the push contact between them, and each hull
 // carrying the lights placeLights put on her. The plan draws every
 // hull's arcs and labels the tow length against Rule 24(a)(i)'s threshold;
-// the profile stands the hulls end to end on a common waterline. Like
+// the profile stands the hulls end to end on a common waterline; the bearing
+// view is what a viewer off the tow sees of every vessel's lights. Like
 // SceneView it is composition only; the displays come from the engine.
 
 import type { ReactElement } from 'react';
 import type { Display, FactRecord } from 'colregs-engine';
 import type { GeometryData, LightsData } from 'colregs-engine/schema';
+import { metresPerZ } from './annexI.js';
+import type { BearingFrame } from './BearingView.js';
+import {
+  bearingPoint,
+  HullHint,
+  hullSilhouette,
+  lightsSeen,
+  Seascape,
+  skyColor,
+} from './BearingView.js';
 import { PX, PZ, selectHull } from './hulls.js';
 import type { SceneLabels } from './labels.js';
 import { defaultSceneLabels } from './labels.js';
 import { placeLights } from './placement.js';
 import type { SceneVessel } from './SceneView.js';
 import { ringsOf } from './SceneView.js';
+import { useDragRotate } from './rotate.js';
+import type { SectorProfile } from './sectorProfile.js';
 import { placeShapes } from './shapes.js';
 import type { PlacedShape, ShapesData } from './shapes.js';
-import { ProfileShapes } from './shapeMarks.js';
-import { Glow, lightFill, sectorPath } from './svg.js';
+import { ProfileShapes, ShapeMark } from './shapeMarks.js';
+import { Glow, lightFill, sectorPath, UnlitLantern } from './svg.js';
+import { ThetaControl } from './ThetaControl.js';
 import { useHullStylePaint } from './hullStyles.js';
 import { layoutTow } from './towGeometry.js';
 import type { TowLayout, TowThreshold, TowTie } from './towGeometry.js';
@@ -26,7 +40,7 @@ import type { TowLayout, TowThreshold, TowTie } from './towGeometry.js';
 export interface TowVessel extends SceneVessel {
   /** length overall, m; default 30 */
   lengthM?: number;
-  /** day shapes from placeShapes, drawn by the profile in `time: 'day'` */
+  /** day shapes from placeShapes, drawn by the profile and the bearing view in `time: 'day'` */
   shapes?: PlacedShape[];
 }
 
@@ -163,12 +177,14 @@ function TowDimension({
   y,
   threshold,
   labels,
+  labelRise = 7,
 }: {
   lay: TowLayout;
   x: (m: number) => number;
   y: number;
   threshold?: TowThreshold;
   labels: SceneLabels;
+  labelRise?: number;
 }): ReactElement | null {
   if (!lay.tow) return null;
   const { fromM, toM, lengthM } = lay.tow;
@@ -184,7 +200,13 @@ function TowDimension({
       {[toM, fromM].map((m) => (
         <line key={m} x1={x(m)} y1={y - 5} x2={x(m)} y2={y + 5} stroke={ACCENT} strokeWidth={1.2} />
       ))}
-      <text x={(x(toM) + x(fromM)) / 2} y={y - 7} textAnchor="middle" fontSize={12} fill={ACCENT}>
+      <text
+        x={(x(toM) + x(fromM)) / 2}
+        y={y - labelRise}
+        textAnchor="middle"
+        fontSize={12}
+        fill={ACCENT}
+      >
         {text}
       </text>
       {t !== undefined && (
@@ -447,5 +469,203 @@ export function TowProfileView({
       })}
       <TowDimension lay={lay} x={x} y={WATERLINE + 22} threshold={threshold} labels={labels} />
     </svg>
+  );
+}
+
+const BEARING_HEIGHT = 240;
+const BEARING_HORIZON = 165;
+const BEARING_TOP_PX = 20;
+
+/**
+ * Each hull's place in the group's bearing picture, in the layout's order.
+ * The viewer is far off, so every hull is seen from the same relative
+ * bearing. Lengths and heights share one scale, true in metres, which fits
+ * what the group spans from theta: a tow end-on is drawn larger than one abeam.
+ */
+export function towBearingFrames(
+  group: TowGroup,
+  theta: number,
+  threshold?: TowThreshold,
+): {
+  pxPerM: number;
+  frames: BearingFrame[];
+  /** x of a point `m` along the centreline and `yM` to starboard of it */
+  x: (m: number, yM?: number) => number;
+  /** hull indices, farthest from the viewer first */
+  order: number[];
+} {
+  const lay = towLayout(group);
+  const vs = vesselsOf(group);
+  const rad = (theta * Math.PI) / 180;
+  const sin = Math.sin(rad);
+  const cos = Math.cos(rad);
+  const across = (m: number, yM = 0) => m * sin - yM * cos;
+  const metric = lay.hulls.map((p, i): BearingFrame => ({
+    x: across(p.originM, p.yM),
+    horizon: 0,
+    scale: p.mPerUnit,
+    zScale: metresPerZ(lengthOf(vs[i]!.v)),
+  }));
+  const points = vs.flatMap(({ v }, i) => [
+    ...hullSilhouette(v.hull, theta, metric[i]),
+    ...[...v.placed, ...(v.shapes ?? [])].map((l) => bearingPoint(l, theta, metric[i])),
+  ]);
+  const xs = points.map(([x]) => x);
+  if (lay.tow && threshold) xs.push(across(lay.tow.fromM - threshold.thresholdM));
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const topM = Math.max(1, ...points.map(([, y]) => -y));
+  const pxPerM = Math.min(
+    (WIDTH - 2 * MARGIN_PX) / Math.max(1, maxX - minX),
+    (BEARING_HORIZON - BEARING_TOP_PX) / topM,
+  );
+  const px = (a: number) => WIDTH / 2 + (a - (minX + maxX) / 2) * pxPerM;
+  const depth = lay.hulls.map((p) => p.originM * cos + p.yM * sin);
+  return {
+    pxPerM,
+    frames: metric.map((f) => ({
+      x: px(f.x),
+      horizon: BEARING_HORIZON,
+      scale: f.scale * pxPerM,
+      zScale: f.zScale * pxPerM,
+    })),
+    x: (m, yM) => px(across(m, yM)),
+    order: depth.map((_, i) => i).sort((a, b) => depth[a]! - depth[b]!),
+  };
+}
+
+/**
+ * The group from relative bearing theta, off the lead's bow: the lights of
+ * every vessel that show there, each by her own arcs, with the tow length
+ * against `threshold` under them, foreshortened as the tow is. By default
+ * lights only, on black. As in BearingView the arcs alone decide what shows:
+ * no hull hides another's lights. By day the hulls, their day shapes and
+ * the lights in view unlit.
+ */
+export function TowBearingView({
+  group,
+  theta,
+  onTheta,
+  threshold,
+  hullHint = 0,
+  seascape = false,
+  time = 'night',
+  sectorProfile,
+  controls = true,
+  labels = defaultSceneLabels,
+}: {
+  group: TowGroup;
+  theta: number;
+  onTheta: (t: number) => void;
+  threshold?: TowThreshold;
+  /** Strength of the hulls and tow line at night, 0 (off) .. 1 */
+  hullHint?: number;
+  /** Draw a horizon and sea at night; day always has them */
+  seascape?: boolean;
+  time?: 'day' | 'night';
+  /** Soft sector edges (see ANNEX_I_PROFILE). Default: the hard cut. */
+  sectorProfile?: SectorProfile;
+  /** Draw the dial under the picture. False when the page places one itself. */
+  controls?: boolean;
+  labels?: SceneLabels;
+}): ReactElement {
+  const drag = useDragRotate<SVGSVGElement>(theta, onTheta);
+  const day = time === 'day';
+  const paint = useHullStylePaint(undefined, 'bearing', time);
+  const lay = towLayout(group);
+  const vs = vesselsOf(group);
+  const { pxPerM, frames, x, order } = towBearingFrames(group, theta, threshold);
+  const strength = day ? 1 : Math.min(1, Math.max(0, hullHint));
+  const seen = vs.map(({ v }) => lightsSeen(v.placed, theta, sectorProfile));
+  const size = { width: WIDTH, height: BEARING_HEIGHT, y: BEARING_HORIZON };
+  const r = Math.min(5, Math.max(2.5, pxPerM));
+  return (
+    <div className="bearing-view">
+      <svg
+        viewBox={`0 0 ${WIDTH} ${BEARING_HEIGHT}`}
+        role="img"
+        aria-label={(labels.towBearingAlt ?? defaultSceneLabels.towBearingAlt!)(Math.round(theta))}
+        className="scene-svg scene-svg-black tow-bearing-svg"
+        style={{ touchAction: 'pan-y', cursor: 'grab', ...paint.vars }}
+        data-composite={group.composite ? 'true' : undefined}
+        {...drag}
+      >
+        <rect
+          width={WIDTH}
+          height={BEARING_HEIGHT}
+          fill={day ? 'var(--bearing-sky)' : skyColor(0)}
+        />
+        {day ? (
+          <Seascape fill="var(--bearing-sea)" horizon="var(--bearing-horizon)" {...size} />
+        ) : (
+          seascape && <Seascape {...size} />
+        )}
+        {strength > 0 && (
+          <>
+            <g opacity={strength}>
+              {ties(group, lay, (m, yM) => [x(m, yM), BEARING_HORIZON - 2]).filter(
+                (_, i) => group.members[i]!.tie === 'astern',
+              )}
+            </g>
+            {order.map((i) => (
+              <HullHint
+                key={i}
+                hull={vs[i]!.v.hull}
+                theta={theta}
+                strength={strength}
+                styled={day}
+                frame={frames[i]}
+              />
+            ))}
+          </>
+        )}
+        {order.map((i) => {
+          const { v, tie } = vs[i]!;
+          return (
+            <g key={i} data-hull={v.hull.spec.id} data-tie={tie}>
+              {day &&
+                v.shapes?.map((sh) => {
+                  const [sx, sy] = bearingPoint(sh, theta, frames[i]);
+                  return <ShapeMark key={sh.key} shape={sh} x={sx} y={sy} pxPerM={pxPerM} />;
+                })}
+              {seen[i]!.map((l) => {
+                const [lx, ly] = bearingPoint(l, theta, frames[i]);
+                return day ? (
+                  <UnlitLantern key={l.key} x={lx} y={ly} color={l.color} r={r * 0.6} />
+                ) : (
+                  <Glow
+                    key={l.key}
+                    x={lx}
+                    y={ly}
+                    color={l.color}
+                    flashing={l.character === 'flashing'}
+                    intensity={l.intensity}
+                    r={r}
+                  />
+                );
+              })}
+            </g>
+          );
+        })}
+        {!day && seen.every((s) => s.length === 0) && (
+          <text x={WIDTH / 2} y={120} textAnchor="middle" className="bearing-empty">
+            {labels.bearingNoLights}
+          </text>
+        )}
+        <TowDimension
+          lay={lay}
+          x={x}
+          y={BEARING_HORIZON + 30}
+          threshold={threshold}
+          labels={labels}
+          // foreshortened to less than its label, the dashed threshold marker, standing
+          // end-on at the label's centre, would cross the text
+          labelRise={lay.tow && Math.abs(x(lay.tow.fromM) - x(lay.tow.toM)) < 160 ? 17 : 7}
+        />
+      </svg>
+      {controls && (
+        <ThetaControl theta={theta} onTheta={onTheta} labels={labels} plan={group.lead.hull.plan} />
+      )}
+    </div>
   );
 }
