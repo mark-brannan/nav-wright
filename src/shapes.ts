@@ -12,7 +12,7 @@
 import type { DisplayShape, FactRecord } from 'colregs-engine';
 import type { GeometryData } from 'colregs-engine/schema';
 import { holds, metresPerZ } from './annexI.js';
-import type { HullSpec } from './hulls.js';
+import { deckZAt, type HullSpec } from './hulls.js';
 
 /** The structural slice of colregs' shapes.json this module reads. The
  *  engine's generated `ShapesData` is not yet exported from
@@ -53,7 +53,7 @@ export interface PlacedShape {
   fx: number;
   py: number;
   z: number;
-  /** Centre height above the drawn deck line, metres. */
+  /** Centre height above the hull's deck line vertically beneath it, metres. */
   heightAboveDeckM: number;
   /** z units per metre, and half the vessel's length in metres, so a view can scale. */
   zPerM: number;
@@ -121,8 +121,8 @@ export function placeShapes(
       ? Math.min(1, Math.max(RELIEF_FLOOR, length / DEFAULT_LENGTH_M))
       : 1;
   const spacing = (g.vertical_spacing_min_m ?? 0) * scale;
-  const deckZ = hull.sideLightZ;
-  const toZ = (m: number) => deckZ + m / k;
+  // heights above the deck vertically beneath each shape (Annex I 1(a))
+  const deckZ = deckZAt(hull, hull.mastX);
 
   // expand counts into one item each
   const mast: Item[] = [];
@@ -168,7 +168,7 @@ export function placeShapes(
       sourceEntry: it.entry,
       fx,
       py,
-      z: toZ(centreM),
+      z: deckZAt(hull, fx) + centreM / k,
       heightAboveDeckM: centreM,
       zPerM: 1 / k,
       halfLengthM: length / 2,
@@ -223,8 +223,9 @@ export function placeShapes(
   for (const s of singles) {
     if (s.kind === 'fore') {
       // 30(a): the forward anchor position the lights use
-      const base = (hull.sideLightZ + 0.18 - deckZ) * k;
-      s.items.forEach((it) => emit(it, hull.bowX - 0.08, 0, base, []));
+      const fx = hull.bowX - 0.08;
+      const base = (hull.sideLightZ + 0.18 - deckZAt(hull, fx)) * k;
+      s.items.forEach((it) => emit(it, fx, 0, base, []));
     } else if (s.kind === 'gear') {
       const dir = offsetRule(geometry, 'rule:26c_ii');
       const offM = dir?.horizontal_from_identity_lights_m?.min ?? 0;
