@@ -144,7 +144,8 @@ export function ProfileShapes({ shapes }: { shapes: PlacedShape[] }): ReactEleme
   );
 }
 
-/** Top-down markers at each shape's position, with a legend of what they are. */
+/** Top-down markers at each shape's position, with a legend of what they are
+ *  in the canvas's bottom left corner; the top left is the plan's θ readout. */
 export function PlanShapes({
   shapes,
   center,
@@ -180,9 +181,9 @@ export function PlanShapes({
         <text
           key={term}
           x={12}
-          y={22 + i * 15}
+          y={2 * center - 12 - (terms.size - 1 - i) * 15}
           fontSize={11}
-          fill="#000"
+          fill="var(--accent-soft)"
           fontFamily="system-ui, sans-serif"
         >
           {`● ${term} ×${n}`}

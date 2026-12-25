@@ -14,6 +14,13 @@ export type Aspect =
   | 'port-beam'
   | 'port-bow';
 
+/** One light on a plan sector, for a label that names it in another language. */
+export interface PlanSectorLight {
+  /** lights.json id, e.g. `light:masthead` */
+  id: string;
+  color: string;
+}
+
 export interface SceneLabels {
   bearingAlt: (theta: number) => string;
   bearingNoLights: string;
@@ -31,8 +38,9 @@ export interface SceneLabels {
   planAbaftBeam?: string;
   /** PlanView's rose words at ahead, the starboard beam, astern and the port beam */
   planRose?: { ahead: string; starboard: string; astern: string; port: string };
-  /** PlanView's name for one arc sector, on hover and focus, e.g. "masthead light, 247.5° to 112.5°" */
-  planSector?: (names: string, fromDeg: number, toDeg: number) => string;
+  /** PlanView's name for one arc sector, on hover and focus, e.g. "masthead light, 247.5° to 112.5°".
+   *  `names` is English; `lights` is the same lights, in the same order, by id and colour. */
+  planSector?: (names: string, fromDeg: number, toDeg: number, lights: PlanSectorLight[]) => string;
   /** PlanView's day-shape legend (day mode only) */
   planShapesAlt?: string;
   /** the tow and pushed-group views' alt text */
