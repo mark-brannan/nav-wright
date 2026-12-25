@@ -177,19 +177,19 @@ function TowDimension({
   y,
   threshold,
   labels,
+  labelRise = 7,
 }: {
   lay: TowLayout;
   x: (m: number) => number;
   y: number;
   threshold?: TowThreshold;
   labels: SceneLabels;
+  labelRise?: number;
 }): ReactElement | null {
   if (!lay.tow) return null;
   const { fromM, toM, lengthM } = lay.tow;
   const t = threshold?.thresholdM;
   const over = t !== undefined && lengthM > t;
-  // foreshortened to less than its label, the line's ticks would strike the text
-  const labelRise = Math.abs(x(fromM) - x(toM)) < 160 ? 17 : 7;
   const text = (labels.towLength ?? defaultSceneLabels.towLength!)(lengthM, t);
   return (
     <g
@@ -658,6 +658,9 @@ export function TowBearingView({
           y={BEARING_HORIZON + 30}
           threshold={threshold}
           labels={labels}
+          // foreshortened to less than its label, the dashed threshold marker, standing
+          // end-on at the label's centre, would cross the text
+          labelRise={lay.tow && Math.abs(x(lay.tow.fromM) - x(lay.tow.toM)) < 160 ? 17 : 7}
         />
       </svg>
       {controls && (

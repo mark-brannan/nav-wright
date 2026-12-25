@@ -159,10 +159,9 @@ line or push contact, and the tow length against Rule 24(a)(i)'s threshold;
 night and day shapes by day. `TowBearingView` is the group from relative
 bearing `theta`, for a viewer far enough off that every hull is on the same
 bearing: each vessel's lights by her own arcs, with the tow length
-foreshortened under them. Its scale is true in metres and fits what the group
-spans from there, so a tow end-on is drawn larger than one abeam. As in
-`BearingView`, the arcs alone decide what shows; no hull hides another's
-lights. None of the three hardcodes the threshold: pass
+foreshortened under them. As in `BearingView`, the arcs alone decide what
+shows; no hull hides another's lights. None of the three hardcodes the
+threshold: pass
 `towThreshold(applicabilityJson)`, which reads it, and the masthead counts on
 either side of it, from colregs' towing entries.
 
