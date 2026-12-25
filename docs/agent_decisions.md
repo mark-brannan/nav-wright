@@ -171,3 +171,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t032131z
 - dropped 'beamy' rather than replacing it with 'narrow' README states that towGroupFromRecords does not combine a 24(f) group's lights; code left as is corrected the same 'own lawful display' wording in towScene's source and test headers Undo: revert the PR ([#221](https://github.com/mark-brannan/nav-wright/pull/221))
+
+### 20261225t034317z
+- TowBearingView's scale fits each bearing rather than staying fixed every hull of the tow is seen from one relative bearing, a distant viewer TowBearingView heights use the metres the lights were placed in Undo: revert the PR ([#222](https://github.com/mark-brannan/nav-wright/pull/222))
