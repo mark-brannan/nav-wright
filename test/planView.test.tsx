@@ -36,7 +36,7 @@ describe('PlanView chart inset', () => {
     expect(names.some((n) => n.includes('sternlight'))).toBe(true);
   });
 
-  it('draws the rose, the labelled cutoff lines and the sightline at θ', () => {
+  it('draws the rose, the labelled aft sector limits and the sightline at θ', () => {
     const { hull, placed } = scene();
     const html = renderToStaticMarkup(
       <PlanView hull={hull} placed={placed} theta={45} onTheta={() => {}} />,
@@ -67,7 +67,7 @@ describe('PlanView chart inset', () => {
     expect(Math.max(...radii)).toBeLessThanOrEqual(170);
   });
 
-  it('draws no cutoff captions by day, when no sector shows', () => {
+  it('draws no sector-limit captions by day, when no sector shows', () => {
     const { hull, placed } = scene();
     const html = renderToStaticMarkup(
       <PlanView hull={hull} placed={placed} theta={0} onTheta={() => {}} time="day" />,

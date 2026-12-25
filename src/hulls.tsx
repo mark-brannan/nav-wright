@@ -2176,7 +2176,7 @@ const dredger: Hull = {
   ),
 };
 
-/** A mine-countermeasures vessel: a beamy wooden or GRP hull, bridge
+/** A mine-countermeasures vessel: a wooden or GRP hull, bridge
  *  forward of midships, and the sweep deck aft with a gear boom over the
  *  stern and the sweep wire streamed astern. Only the boom and the wire
  *  down to the water are rig (they loft into the mesh); the wire and float

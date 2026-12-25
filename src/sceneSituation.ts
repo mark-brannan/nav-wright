@@ -21,8 +21,9 @@ const num = (x: unknown): number | undefined =>
 /**
  * The pair geometry a situation states. Headings are `kin:heading_deg` on
  * both vessels and must be present. The target's relative bearing is
- * `self:geo:rel_bearing_deg`, else the reciprocal of
- * `other:geo:rel_bearing_deg`, else both `kin:position`s; the range is
+ * `self:geo:rel_bearing_deg`, else worked from `other:geo:rel_bearing_deg`
+ * (made true with her heading, reversed, then taken relative to own
+ * heading), else from both `kin:position`s; the range is
  * `pair:geo:range_m`, else both positions. A stated value wins over the
  * positions because it is what the engine read.
  */

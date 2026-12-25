@@ -37,7 +37,7 @@ const RING_STEP = 13;
 const RING_W = 11;
 /** The outermost ring ends here, inside the rose's words and ticks. */
 const RING_MAX = 170;
-/** The lines where the sidelights and masthead light cut off, and dead ahead. */
+/** The aft limits of the sidelights' and masthead light's sectors, 22.5° abaft the beam. */
 const CUTOFFS = [112.5, 247.5] as const;
 
 /** Degrees moved by an arrow key with Shift held. */

@@ -1,5 +1,5 @@
 // The exam-critical view: lights only, on black, seen from relative
-// bearing theta. Sidelight cutoffs and masthead arc edges happen live as
+// bearing theta. Sidelight and masthead light sector limits show live as
 // theta sweeps — arcs come straight from lights.json via placement. With a
 // sectorProfile the edges soften per Annex I §9(a) (sectorProfile.ts), the
 // same profile the 3D view draws; without one, the exam's hard cut.
