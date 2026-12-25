@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BearingModelView, bearingHullOpacity } from '../src/BearingModelView.js';
-import { BearingView } from '../src/BearingView.js';
+import { BearingView, skyColor } from '../src/BearingView.js';
+import { horizonFor } from '../src/horizon.js';
 import { DAY_GROUND } from '../src/hullStyles.js';
 import { selectHull } from '../src/hulls.js';
 import type { PlacedLight } from '../src/placement.js';
@@ -132,6 +133,29 @@ describe('BearingModelView', () => {
     expect(at(0.05)).toContain('bearing-empty-overlay');
   });
 
+  it('in thick air, with white loom, a white light outlasts a coloured one of the same range', () => {
+    const at = (color: string, whiteLoom?: number) =>
+      renderToStaticMarkup(
+        <BearingModelView
+          modelUrl="/nowhere.glb"
+          hull={hull}
+          placed={[{ ...masthead, color }]}
+          facts={{}}
+          theta={0}
+          onTheta={noop}
+          hullHint={0}
+          range={1}
+          rangeDropout
+          lightRangesNm={{ 'light:masthead': 2 }}
+          transmissivity={0.05}
+          whiteLoom={whiteLoom}
+        />,
+      );
+    expect(at('white')).toContain('bearing-empty-overlay');
+    expect(at('white', 1)).not.toContain('bearing-empty-overlay');
+    expect(at('green', 1)).toContain('bearing-empty-overlay');
+  });
+
   it('draws the same markup with every glow and haze prop at its default', () => {
     const given = renderToStaticMarkup(
       <BearingModelView
@@ -147,6 +171,7 @@ describe('BearingModelView', () => {
         rangeGlow={false}
         haze={0}
         transmissivity={0.8}
+        whiteLoom={0}
       />,
     );
     expect(given).toBe(render(45));
@@ -223,8 +248,66 @@ describe('BearingModelView', () => {
     expect(given).toBe(render(45));
   });
 
+  it('draws the same markup with exposure and bloom at their defaults', () => {
+    const given = renderToStaticMarkup(
+      <BearingModelView
+        modelUrl="/nowhere.glb"
+        hull={hull}
+        placed={underway}
+        facts={{}}
+        theta={45}
+        onTheta={noop}
+        hullHint={0.3}
+        exposure={0}
+        bloom={0}
+      />,
+    );
+    expect(given).toBe(render(45));
+  });
+
   it('names the bearing it is seen from', () => {
     expect(render(135)).toContain('135');
+  });
+});
+
+describe('seascape', () => {
+  const on = { seascape: true, time: 'night', horizonGlow: 0.5, horizonHaze: 0.4, sky: 0 } as const;
+
+  it('is off by default: the markup is the same with the props at rest', () => {
+    const given = renderToStaticMarkup(
+      <BearingModelView
+        modelUrl="/nowhere.glb"
+        hull={hull}
+        placed={underway}
+        facts={{}}
+        theta={45}
+        onTheta={noop}
+        hullHint={0.3}
+        seascape={false}
+        horizonGlow={0.9}
+        horizonHaze={1}
+      />,
+    );
+    expect(given).toBe(render(45));
+  });
+
+  it('asks for no horizon with the seascape off, or by day', () => {
+    expect(horizonFor({ ...on, seascape: false })).toBeUndefined();
+    expect(horizonFor({ ...on, time: 'day' })).toBeUndefined();
+  });
+
+  it('reads the horizon from the glow, the sky and the haze', () => {
+    expect(horizonFor({ ...on, horizonGlow: 1, sky: 0.5 })).toEqual({
+      color: skyColor(1),
+      sky: skyColor(0.5),
+      haze: 0.4,
+    });
+  });
+
+  it('clamps the haze to 0..1 and reads nonsense as none', () => {
+    expect(horizonFor({ ...on, horizonHaze: 9 })?.haze).toBe(1);
+    expect(horizonFor({ ...on, horizonHaze: -1 })?.haze).toBe(0);
+    expect(horizonFor({ ...on, horizonHaze: Number.NaN })?.haze).toBe(0);
   });
 });
 

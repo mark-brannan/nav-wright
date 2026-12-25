@@ -239,14 +239,17 @@ export function applyAnnexI(
     }
   }
 
-  // towing light in a vertical line above the sternlight (24(a)(iv), 2(i));
+  // towing lights in a vertical line above the sternlight (24(a)(iv), 2(i)),
+  // or, with no sternlight (US Inland 24(c)), from where the lowest stands;
   // 2(i)'s lowest-light minimum is excepted where a towing light is required
   const stern = out.find((l) => l.lightId === 'light:sternlight' && !l.combined);
-  if (s !== undefined && stern) {
-    for (const l of out.filter((t) => t.lightId === 'light:towing')) {
-      l.z = toZ(toM(stern.z) + s);
+  const tows = out.filter((t) => t.lightId === 'light:towing').sort((a, b) => a.z - b.z);
+  if (s !== undefined && (stern || tows.length > 1)) {
+    const baseM = stern ? toM(stern.z) : toM(tows[0].z) - s;
+    for (const [i, l] of tows.entries()) {
+      l.z = toZ(baseM + (i + 1) * s);
       addBasis(l, spacingRule!.cite);
-      addBasis(stern, spacingRule!.cite);
+      if (stern) addBasis(stern, spacingRule!.cite);
     }
   }
 
