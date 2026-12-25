@@ -34,17 +34,17 @@ installs none of them.
 
 ## What it exports
 
-| Export                                                                                          | What it is                                                                                                                                    |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `selectHull(facts)`, `allHulls`, `Hull`, `HullSpec`, `PX`, `PZ`                                 | the curated base-drawing set, and the profile-view coordinate mapping                                                                         |
-| `placeLights(displayLights, hull, facts, lightsData, geometry?)` → `PlacedLight[]`              | a lawful display turned into lights positioned on a hull                                                                                      |
-| `bearingInArc(bearing, arc)`                                                                    | is a light visible from this relative bearing — the exam-faithful part; arcs come verbatim from the data, not from geometry invented here     |
-| `ProfileView`, `PlanView`, `BearingView`, `bearingLabel`                                        | the three scene components                                                                                                                    |
-| `TowPlanView`, `TowProfileView`, `towGroupFromRecords`, `TowGroup`, `towThreshold`, `layoutTow` | a tow or pushed group (Rule 24) as one composition: every vessel with her own display (see [Tows and pushed groups](#tows-and-pushed-groups)) |
-| `Glow`, `lightFill`, `LIGHT_COLORS`, `polar`, `sectorPath`                                      | the SVG primitives the views are built from                                                                                                   |
-| `SceneLabels`, `defaultSceneLabels`, `Aspect`                                                   | the label interface                                                                                                                           |
-| `ThetaControl`                                                                                  | the relative-bearing slider, shared with the 3D view                                                                                          |
-| `hullStyles`, `hullStyleIds`, `HullStyle`, `HullStyleId`, `Fill`, `Hatch`, `Paint`              | the hull styles: ways to paint every hull (see [Hull styles](#hull-styles))                                                                   |
+| Export                                                                                                            | What it is                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selectHull(facts)`, `allHulls`, `Hull`, `HullSpec`, `PX`, `PZ`                                                   | the curated base-drawing set, and the profile-view coordinate mapping                                                                         |
+| `placeLights(displayLights, hull, facts, lightsData, geometry?)` → `PlacedLight[]`                                | a lawful display turned into lights positioned on a hull                                                                                      |
+| `bearingInArc(bearing, arc)`                                                                                      | is a light visible from this relative bearing — the exam-faithful part; arcs come verbatim from the data, not from geometry invented here     |
+| `ProfileView`, `PlanView`, `BearingView`, `bearingLabel`                                                          | the three scene components                                                                                                                    |
+| `TowPlanView`, `TowProfileView`, `TowBearingView`, `towGroupFromRecords`, `TowGroup`, `towThreshold`, `layoutTow` | a tow or pushed group (Rule 24) as one composition: every vessel with her own display (see [Tows and pushed groups](#tows-and-pushed-groups)) |
+| `Glow`, `lightFill`, `LIGHT_COLORS`, `polar`, `sectorPath`                                                        | the SVG primitives the views are built from                                                                                                   |
+| `SceneLabels`, `defaultSceneLabels`, `Aspect`                                                                     | the label interface                                                                                                                           |
+| `ThetaControl`                                                                                                    | the relative-bearing slider, shared with the 3D view                                                                                          |
+| `hullStyles`, `hullStyleIds`, `HullStyle`, `HullStyleId`, `Fill`, `Hatch`, `Paint`                                | the hull styles: ways to paint every hull (see [Hull styles](#hull-styles))                                                                   |
 
 `placeLights` takes its light data as an argument rather than importing it,
 so nothing here depends on a particular app's copy of the COLREGS data.
@@ -156,7 +156,13 @@ for that length, and her own drawn length goes in the record's `lengthM`.
 `TowPlanView` draws the group from above with each hull's arc rings, the tow
 line or push contact, and the tow length against Rule 24(a)(i)'s threshold;
 `TowProfileView` stands the hulls end to end on one waterline, lights by
-night and day shapes by day. Neither hardcodes the threshold: pass
+night and day shapes by day. `TowBearingView` is the group from relative
+bearing `theta`, for a viewer far enough off that every hull is on the same
+bearing: each vessel's lights by her own arcs, with the tow length
+foreshortened under them. Its scale is true in metres and fits what the group
+spans from there, so a tow end-on is drawn larger than one abeam. As in
+`BearingView`, the arcs alone decide what shows; no hull hides another's
+lights. None of the three hardcodes the threshold: pass
 `towThreshold(applicabilityJson)`, which reads it, and the masthead counts on
 either side of it, from colregs' towing entries.
 

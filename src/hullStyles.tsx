@@ -499,6 +499,8 @@ function dayGroundVars(view: StyledView): CSSProperties {
       '--bearing-horizon': WATERLINE_DAY,
       '--hint-fill': HULL_FILL_DAY,
       '--hint-stroke': HULL_STROKE_DAY,
+      '--rig-stroke': dayToken('rig-stroke-day', DAY_GROUND.rig),
+      '--accent-soft': INK_DAY,
     } as CSSProperties;
   }
   const vars: Record<string, string> = {

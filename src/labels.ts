@@ -46,6 +46,7 @@ export interface SceneLabels {
   /** the tow and pushed-group views' alt text */
   towPlanAlt?: string;
   towProfileAlt?: string;
+  towBearingAlt?: (theta: number) => string;
   /** 24(a)(i)'s tow length against its threshold, e.g. "250 m tow, over 200 m" */
   towLength?: (lengthM: number, thresholdM: number | undefined) => string;
   /** the marker at the threshold, e.g. "200 m" */
@@ -78,6 +79,8 @@ export const defaultSceneLabels: SceneLabels = {
   planSector: (names, from, to) => `${names}, ${from}° to ${to}°`,
   towPlanAlt: "Tow plan: each vessel's arcs, and the tow length against Rule 24's threshold",
   towProfileAlt: 'Tow profile: the vessels of the tow from abeam, each with her own lights',
+  towBearingAlt: (theta) =>
+    `Tow bearing view: every vessel's lights as seen from relative bearing ${theta} degrees`,
   towLength: (m, t) =>
     t === undefined
       ? `${Math.round(m)} m tow`
