@@ -110,7 +110,7 @@ export { PlanShapes, ProfileShapes, ShapeMark } from './shapeMarks.js';
 
 // Scene labels (the i18n seam: English defaults, consumer-supplied catalog)
 export { defaultSceneLabels } from './labels.js';
-export type { Aspect, SceneLabels } from './labels.js';
+export type { Aspect, PlanSectorLight, SceneLabels } from './labels.js';
 
 // Naming a relative bearing
 export { bearingLabel } from './bearing.js';

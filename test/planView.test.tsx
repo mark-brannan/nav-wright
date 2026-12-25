@@ -9,8 +9,12 @@ import type { FactRecord } from 'colregs-engine';
 import type { LightsData } from 'colregs-engine/schema';
 import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { PlanView, planRings, planThetaForKey } from '../src/PlanView.js';
+import { DAY_GROUND, hullStyles } from '../src/hullStyles.js';
+import { defaultSceneLabels } from '../src/labels.js';
+import type { PlacedShape } from '../src/shapes.js';
 import { selectHull } from '../src/hulls.js';
 import { placeLights } from '../src/placement.js';
+import { AA_NORMAL_TEXT, contrast } from './contrast.js';
 
 const lightsData = lightsJson as unknown as LightsData;
 const facts = {
@@ -73,6 +77,111 @@ describe('PlanView chart inset', () => {
       <PlanView hull={hull} placed={placed} theta={0} onTheta={() => {}} time="day" />,
     );
     expect(html).not.toContain('abaft the beam');
+  });
+
+  it('hands planSector each light by id and colour, so a consumer can name it', () => {
+    const { hull, placed } = scene();
+    const finnish: Record<string, string> = {
+      'light:masthead': 'mastovalo',
+      'light:sidelight_starboard': 'sivuvalo',
+      'light:sidelight_port': 'sivuvalo',
+      'light:sternlight': 'perävalo',
+    };
+    const colours: Record<string, string> = {
+      white: 'valkoinen',
+      green: 'vihreä',
+      red: 'punainen',
+    };
+    const html = renderToStaticMarkup(
+      <PlanView
+        hull={hull}
+        placed={placed}
+        theta={0}
+        onTheta={() => {}}
+        labels={{
+          ...defaultSceneLabels,
+          planSector: (_names, from, to, lights) =>
+            `${lights.map((l) => `${colours[l.color]} ${finnish[l.id]}`).join(', ')}, ${from}–${to}`,
+        }}
+      />,
+    );
+    expect(html).toContain('aria-label="valkoinen mastovalo, 247.5–112.5"');
+    expect(html).toContain('aria-label="vihreä sivuvalo, 0–112.5"');
+    expect(html).toContain('aria-label="punainen sivuvalo, 247.5–360"');
+    expect(html).toContain('aria-label="valkoinen perävalo, 112.5–247.5"');
+  });
+
+  it("lists a ring's lights once each, in the order of its names", () => {
+    const base = scene().placed.find((l) => l.arc !== null)!;
+    const [ring] = planRings([
+      base,
+      { ...base, key: 'again' },
+      { ...base, key: 'other', lightId: 'light:other', name: 'other light' },
+    ]);
+    expect(ring!.lights).toEqual([
+      { id: base.lightId, color: base.color },
+      { id: 'light:other', color: base.color },
+    ]);
+    expect(ring!.names.split(', ')).toHaveLength(2);
+  });
+
+  it('keeps the day-shape legend clear of the θ readout', () => {
+    const { hull, placed } = scene();
+    const shape = (i: number) =>
+      ({
+        key: `s${i}`,
+        shapeId: 'shape:cone',
+        term: `shape ${i}`,
+        svg: '',
+        fx: 0,
+        py: 0,
+        z: 0,
+        widthM: 0.6,
+        halfLengthM: 15,
+      }) as PlacedShape;
+    const html = renderToStaticMarkup(
+      <PlanView
+        hull={hull}
+        placed={placed}
+        theta={45}
+        onTheta={() => {}}
+        time="day"
+        shapes={[0, 1, 2, 3].map(shape)}
+      />,
+    );
+    const legend = [...html.matchAll(/<text x="12" y="([\d.]+)"[^>]*>●/g)].map((m) => Number(m[1]));
+    expect(legend).toEqual([463, 478, 493, 508]);
+    // the bearing numbers nearest that corner end above the first line
+    const lowest = Math.max(
+      ...[...html.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>(?:θ|on her|210|240)/g)].map((m) =>
+        Number(m[2]),
+      ),
+    );
+    expect(lowest).toBeLessThan(legend[0]! - 11);
+  });
+
+  it.each([
+    ['no style', DAY_GROUND.sea, DAY_GROUND.ink],
+    ...Object.values(hullStyles).map((s) => [s.id, s.day!.plan.sea, s.day!.plan.ink]),
+  ] as [string, string, string][])(
+    'by day the rose ink reads on the ground: %s',
+    (_id, sea, ink) => {
+      expect(contrast(ink, sea)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    },
+  );
+
+  it('by day the rose is drawn in that ink at full strength, by night as before', () => {
+    const { hull, placed } = scene();
+    const rose = (time: 'day' | 'night') => {
+      const html = renderToStaticMarkup(
+        <PlanView hull={hull} placed={placed} theta={0} onTheta={() => {}} time={time} />,
+      );
+      return { html, g: /<g class="plan-rose".*?<\/g>/s.exec(html)![0] };
+    };
+    expect(rose('day').html).toContain('--accent-soft:var(--accent-soft-day, #0b1526)');
+    expect(rose('day').g).not.toMatch(/opacity="0/);
+    expect(rose('night').html).not.toContain('--accent-soft:');
+    expect(rose('night').g).toMatch(/opacity="0/);
   });
 
   it('moves θ with the arrow keys, wrapping through 0', () => {

@@ -14,6 +14,7 @@ const tokens: Record<keyof typeof DAY_GROUND, string> = {
   hullFill: 'hull-fill-day',
   hullStroke: 'hull-stroke-day',
   rig: 'rig-stroke-day',
+  ink: 'accent-soft-day',
 };
 
 describe('DAY_GROUND', () => {

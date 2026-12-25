@@ -21,6 +21,7 @@
   --hull-fill-day: #e9eef3;
   --hull-stroke-day: #2b3a4d;
   --rig-stroke-day: #3a4a5f;
+  --accent-soft-day: #0b1526;
   /* BearingView's opt-in seascape; each has the same fallback in the component */
   --bearing-sea-near: #0a1424;
   --bearing-sea-far: #03060b;

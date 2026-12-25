@@ -8,7 +8,7 @@ import { useState } from 'react';
 import type { KeyboardEvent, ReactElement } from 'react';
 import type { Hull } from './hulls.js';
 import type { PlacedLight } from './placement.js';
-import type { SceneLabels } from './labels.js';
+import type { PlanSectorLight, SceneLabels } from './labels.js';
 import { defaultSceneLabels } from './labels.js';
 import { bearingLabel } from './bearing.js';
 import { Glow, lightFill, polar, ringKey, sectorPath } from './svg.js';
@@ -69,6 +69,8 @@ interface Ring {
   from: number;
   to: number;
   names: string;
+  /** the lights `names` lists, in its order */
+  lights: PlanSectorLight[];
 }
 
 /** One ring per distinct colour and arc, in first-seen order; a ring names every light on it. */
@@ -81,10 +83,19 @@ export function planRings(placed: PlacedLight[]): Ring[] {
     const name = `${l.color} ${l.name ?? l.lightId.replace(/^light:/, '').replace(/_/g, ' ')}`;
     if (!names.has(k)) {
       names.set(k, []);
-      rings.push({ key: k, color: l.color, from: l.arc.from_deg, to: l.arc.to_deg, names: '' });
+      rings.push({
+        key: k,
+        color: l.color,
+        from: l.arc.from_deg,
+        to: l.arc.to_deg,
+        names: '',
+        lights: [],
+      });
     }
     const list = names.get(k)!;
-    if (!list.includes(name)) list.push(name);
+    if (list.includes(name)) continue;
+    list.push(name);
+    rings.find((r) => r.key === k)!.lights.push({ id: l.lightId, color: l.color });
   }
   for (const r of rings) r.names = names.get(r.key)!.join(', ');
   return rings;
@@ -153,6 +164,9 @@ export function PlanView({
     onTheta(next);
   };
 
+  // the day grounds leave no contrast to spare, so by day the ink is never thinned
+  const thin = (opacity: number) => (day ? 1 : opacity);
+
   const ticks: ReactElement[] = [];
   for (let b = 0; b < 360; b += 5) {
     const major = b % 45 === 0;
@@ -167,7 +181,7 @@ export function PlanView({
         x2={x2}
         y2={y2}
         stroke="var(--accent-soft)"
-        strokeOpacity={major ? 0.9 : 0.5}
+        strokeOpacity={thin(major ? 0.9 : 0.5)}
         strokeWidth={major ? 1.4 : 1}
       />,
     );
@@ -234,7 +248,7 @@ export function PlanView({
           r={ROSE_R}
           fill="none"
           stroke="var(--accent-soft)"
-          strokeOpacity={0.6}
+          strokeOpacity={thin(0.6)}
         />
         {ticks}
         {numbers}
@@ -252,7 +266,7 @@ export function PlanView({
               dominantBaseline="central"
               fontSize={9}
               fill="var(--accent-soft)"
-              fillOpacity={0.7}
+              fillOpacity={thin(0.7)}
             >
               {w}
             </text>
@@ -268,7 +282,7 @@ export function PlanView({
         const [bx0, by0] = polar(C, C, r0, r.to);
         const [bx1, by1] = polar(C, C, r0 + ringW, r.to);
         const full = (r.to - r.from + 360) % 360 === 0;
-        const name = sectorName(r.names, r.from, r.to);
+        const name = sectorName(r.names, r.from, r.to, r.lights);
         return (
           <g
             key={r.key}
@@ -422,7 +436,7 @@ export function PlanView({
       <text x={10} y={22} fontSize={14} fontWeight={600} fill="var(--accent-soft)">
         {`θ ${three(t)}°`}
       </text>
-      <text x={10} y={38} fontSize={10} fill="var(--accent-soft)" fillOpacity={0.8}>
+      <text x={10} y={38} fontSize={10} fill="var(--accent-soft)" fillOpacity={thin(0.8)}>
         {aspect}
       </text>
       {activeRing && (
@@ -433,7 +447,7 @@ export function PlanView({
           fontSize={11}
           fill="var(--accent-soft)"
         >
-          {sectorName(activeRing.names, activeRing.from, activeRing.to)}
+          {sectorName(activeRing.names, activeRing.from, activeRing.to, activeRing.lights)}
         </text>
       )}
     </svg>

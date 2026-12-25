@@ -94,8 +94,9 @@ export interface HullStyle {
   /** Mirror of the hull in the sea, 0 (none) .. 1; `ripple` breaks it up. */
   reflection: number;
   ripple?: boolean;
-  /** Plan view: the sea seen from above, and the deck outline. */
-  plan: { sea: Fill; fill: Fill; stroke: string };
+  /** Plan view: the sea seen from above, the deck outline, and the ink of the
+   *  rose, sightline and readout (left out: --accent-soft as it stands). */
+  plan: { sea: Fill; fill: Fill; stroke: string; ink?: string };
   /** Draw the hull in profile and plan from its mesh's projection
    *  (meshDrawings) in place of the line drawing: the silhouette in the
    *  hull fill and stroke, the mesh's own paints over it at `paints`
@@ -200,6 +201,7 @@ const painted: HullStyle = {
         across: true,
       },
       stroke: '#1b2d4a',
+      ink: '#ffffff',
     },
   },
   bearing: {
@@ -243,7 +245,7 @@ const plate: HullStyle = {
     rig: '#2f4358',
     sailFill: '#f7f9fb',
     sailStroke: '#1d2a38',
-    plan: { sea: '#e8eef3', fill: { hatch: plateDayHatch }, stroke: '#1d2a38' },
+    plan: { sea: '#e8eef3', fill: { hatch: plateDayHatch }, stroke: '#1d2a38', ink: '#1d2a38' },
   },
   bearing: {
     hintFill: { hatch: plateHatch },
@@ -322,7 +324,7 @@ const moonlit: HullStyle = {
       across: true,
     },
     sailStroke: '#3a5070',
-    plan: { sea: '#4d7194', fill: '#0e1620', stroke: '#2a3b52' },
+    plan: { sea: '#4d7194', fill: '#0e1620', stroke: '#2a3b52', ink: '#ffffff' },
   },
   bearing: {
     hintFill: '#04070e',
@@ -378,7 +380,7 @@ const projected: HullStyle = {
     rig: '#2a3f60',
     sailFill: '#f4f7fb',
     sailStroke: '#1f2c3d',
-    plan: { sea: '#3d78a6', fill: '#d8dde3', stroke: '#1f2c3d' },
+    plan: { sea: '#3d78a6', fill: '#d8dde3', stroke: '#1f2c3d', ink: '#ffffff' },
     mesh: { paints: 1 },
   },
   bearing: {
@@ -475,6 +477,7 @@ export const DAY_GROUND = {
   hullFill: '#e9eef3',
   hullStroke: '#2b3a4d',
   rig: '#3a4a5f',
+  ink: '#0b1526',
 } as const;
 
 const dayToken = (token: string, value: string) => `var(--${token}, ${value})`;
@@ -505,6 +508,8 @@ function dayGroundVars(view: StyledView): CSSProperties {
     vars['--sea-below'] = SEA_DAY;
     vars['--waterline'] = WATERLINE_DAY;
     vars['--rig-stroke'] = dayToken('rig-stroke-day', DAY_GROUND.rig);
+  } else {
+    vars['--accent-soft'] = dayToken('accent-soft-day', DAY_GROUND.ink);
   }
   return vars as CSSProperties;
 }
@@ -562,6 +567,7 @@ export function useHullStylePaint(
     vars['--rig-stroke'] = style.rig;
   } else if (view === 'plan') {
     vars['--hull-stroke'] = style.plan.stroke;
+    if (style.plan.ink) vars['--accent-soft'] = style.plan.ink;
   } else if (dayBearing) {
     vars['--bearing-horizon'] = style.waterline;
   } else {
