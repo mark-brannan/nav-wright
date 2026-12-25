@@ -7,7 +7,14 @@ import { StrictMode, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { formatLook, lookProps } from './copyProps.js';
-import { decodeUrlState, encodeUrlState, MAX_HEEL, MIN_K, type UrlState } from './urlState.js';
+import {
+  decodeUrlState,
+  encodeUrlState,
+  FLASH_ON_BOUNDS,
+  MAX_HEEL,
+  MIN_K,
+  type UrlState,
+} from './urlState.js';
 import { K_PRESCRIBED, visibilityNm } from '../src/sectorProfile.js';
 import { lightElevation, verticalIntensity, verticalSectorFor } from '../src/verticalSector.js';
 import { filamentDivisions, filamentShare, MAX_FILAMENT_BLEED } from '../src/filament.js';
@@ -1037,8 +1044,7 @@ function Playground() {
           <Field label="flash on s">
             <Range
               value={flashOnSeconds}
-              min={0.05}
-              max={2}
+              {...FLASH_ON_BOUNDS}
               step={0.05}
               onChange={setFlashOnSeconds}
             />
