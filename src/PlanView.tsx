@@ -75,30 +75,26 @@ interface Ring {
 
 /** One ring per distinct colour and arc, in first-seen order; a ring names every light on it. */
 export function planRings(placed: PlacedLight[]): Ring[] {
-  const rings: Ring[] = [];
-  const names = new Map<string, string[]>();
+  const rings = new Map<string, Ring & { list: string[] }>();
   for (const l of placed) {
     if (l.arc === null) continue;
     const k = ringKey(l.color, l.arc);
     const name = `${l.color} ${l.name ?? l.lightId.replace(/^light:/, '').replace(/_/g, ' ')}`;
-    if (!names.has(k)) {
-      names.set(k, []);
-      rings.push({
-        key: k,
-        color: l.color,
-        from: l.arc.from_deg,
-        to: l.arc.to_deg,
-        names: '',
-        lights: [],
-      });
-    }
-    const list = names.get(k)!;
-    if (list.includes(name)) continue;
-    list.push(name);
-    rings.find((r) => r.key === k)!.lights.push({ id: l.lightId, color: l.color });
+    const ring = rings.get(k) ?? {
+      key: k,
+      color: l.color,
+      from: l.arc.from_deg,
+      to: l.arc.to_deg,
+      names: '',
+      lights: [],
+      list: [],
+    };
+    rings.set(k, ring);
+    if (ring.list.includes(name)) continue;
+    ring.list.push(name);
+    ring.lights.push({ id: l.lightId, color: l.color });
   }
-  for (const r of rings) r.names = names.get(r.key)!.join(', ');
-  return rings;
+  return [...rings.values()].map(({ list, ...ring }) => ({ ...ring, names: list.join(', ') }));
 }
 
 export function PlanView({

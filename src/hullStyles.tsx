@@ -95,7 +95,8 @@ export interface HullStyle {
   reflection: number;
   ripple?: boolean;
   /** Plan view: the sea seen from above, the deck outline, and the ink of the
-   *  rose, sightline and readout (left out: --accent-soft as it stands). */
+   *  rose, sightline, readout and day-shape legend (left out: --accent-soft by
+   *  night, --accent-soft-day by day). */
   plan: { sea: Fill; fill: Fill; stroke: string; ink?: string };
   /** Draw the hull in profile and plan from its mesh's projection
    *  (meshDrawings) in place of the line drawing: the silhouette in the
@@ -486,6 +487,7 @@ const SEA_DAY = dayToken('sea-day', DAY_GROUND.sea);
 const WATERLINE_DAY = dayToken('waterline-day', DAY_GROUND.waterline);
 const HULL_FILL_DAY = dayToken('hull-fill-day', DAY_GROUND.hullFill);
 const HULL_STROKE_DAY = dayToken('hull-stroke-day', DAY_GROUND.hullStroke);
+const INK_DAY = dayToken('accent-soft-day', DAY_GROUND.ink);
 
 /** Plain daylight ground for an unstyled view: points the scene's custom
  *  properties at the day tokens in style.css (each with a fallback). */
@@ -509,7 +511,7 @@ function dayGroundVars(view: StyledView): CSSProperties {
     vars['--waterline'] = WATERLINE_DAY;
     vars['--rig-stroke'] = dayToken('rig-stroke-day', DAY_GROUND.rig);
   } else {
-    vars['--accent-soft'] = dayToken('accent-soft-day', DAY_GROUND.ink);
+    vars['--accent-soft'] = INK_DAY;
   }
   return vars as CSSProperties;
 }
@@ -568,6 +570,7 @@ export function useHullStylePaint(
   } else if (view === 'plan') {
     vars['--hull-stroke'] = style.plan.stroke;
     if (style.plan.ink) vars['--accent-soft'] = style.plan.ink;
+    else if (time === 'day') vars['--accent-soft'] = INK_DAY;
   } else if (dayBearing) {
     vars['--bearing-horizon'] = style.waterline;
   } else {

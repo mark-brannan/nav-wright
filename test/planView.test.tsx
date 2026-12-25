@@ -162,13 +162,37 @@ describe('PlanView chart inset', () => {
 
   it.each([
     ['no style', DAY_GROUND.sea, DAY_GROUND.ink],
-    ...Object.values(hullStyles).map((s) => [s.id, s.day!.plan.sea, s.day!.plan.ink]),
+    ...Object.values(hullStyles).map((s) => [
+      s.id,
+      s.day!.plan.sea,
+      s.day!.plan.ink ?? DAY_GROUND.ink,
+    ]),
   ] as [string, string, string][])(
     'by day the rose ink reads on the ground: %s',
     (_id, sea, ink) => {
       expect(contrast(ink, sea)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
     },
   );
+
+  it('by day the shape legend takes the same ink, and a style with none takes the day ink', () => {
+    const { hull, placed } = scene();
+    const { ink: _, ...plan } = hullStyles.plate.day!.plan;
+    const style = { ...hullStyles.plate, day: { ...hullStyles.plate.day!, plan } };
+    const shape = { key: 's', shapeId: 'shape:ball', term: 'ball', svg: '', fx: 0, py: 0, z: 0 };
+    const html = renderToStaticMarkup(
+      <PlanView
+        hull={hull}
+        placed={placed}
+        theta={0}
+        onTheta={() => {}}
+        time="day"
+        style={style}
+        shapes={[{ ...shape, widthM: 0.6, halfLengthM: 15 } as PlacedShape]}
+      />,
+    );
+    expect(html).toContain('--accent-soft:var(--accent-soft-day, #0b1526)');
+    expect(html).toMatch(/<text [^>]*fill="var\(--accent-soft\)"[^>]*>● ball/);
+  });
 
   it('by day the rose is drawn in that ink at full strength, by night as before', () => {
     const { hull, placed } = scene();

@@ -183,7 +183,7 @@ export function PlanShapes({
           x={12}
           y={2 * center - 12 - (terms.size - 1 - i) * 15}
           fontSize={11}
-          fill="#000"
+          fill="var(--accent-soft)"
           fontFamily="system-ui, sans-serif"
         >
           {`● ${term} ×${n}`}
