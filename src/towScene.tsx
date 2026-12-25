@@ -1,6 +1,6 @@
 // A tow or a pushed group as one composition: several hulls on one
 // centreline, the tow line or the push contact between them, and each hull
-// carrying her own lawful display from placeLights. The plan draws every
+// carrying the lights placeLights put on her. The plan draws every
 // hull's arcs and labels the tow length against Rule 24(a)(i)'s threshold;
 // the profile stands the hulls end to end on a common waterline. Like
 // SceneView it is composition only; the displays come from the engine.

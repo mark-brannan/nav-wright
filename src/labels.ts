@@ -34,7 +34,7 @@ export interface SceneLabels {
   envNarrowChannel?: string;
   envTrafficLane?: string;
   profileAlt: string;
-  /** PlanView's label for the 112.5° and 247.5° lines, the sidelights' and masthead light's cutoff */
+  /** PlanView's label for the 112.5° and 247.5° lines, the aft limits of the sidelights' and masthead light's sectors */
   planAbaftBeam?: string;
   /** PlanView's rose words at ahead, the starboard beam, astern and the port beam */
   planRose?: { ahead: string; starboard: string; astern: string; port: string };
