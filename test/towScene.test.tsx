@@ -1,5 +1,5 @@
-// Tows and pushed groups (Rule 24): each vessel of the group keeps her own
-// lawful display, the tow length is told against 24(a)(i)'s threshold as
+// Tows and pushed groups (Rule 24): each vessel is drawn with the display
+// of her own record, the tow length is told against 24(a)(i)'s threshold as
 // colregs states it, and a composite unit is one vessel. The engine
 // supplies the displays; nothing here is hand-lit.
 

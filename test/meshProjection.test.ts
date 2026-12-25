@@ -119,7 +119,7 @@ describe('shipped projections', () => {
   });
 
   it.each(meshCatalog.map((r) => [r.file, r] as const))(
-    '%s: plan width is her beam and profile height her freeboard to the truck, as catalogued',
+    '%s: plan width is her beam and profile height her height above the waterline, as catalogued',
     (file, r) => {
       const stem = file.slice(0, -4);
       // Both views place the hull at length 2, so the catalog's ratios turn into spans.

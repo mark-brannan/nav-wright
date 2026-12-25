@@ -17,7 +17,7 @@ const arcs: Record<string, { from_deg: number; to_deg: number }> = {
 const arc = (id: string) => arcs[id];
 
 describe('bearing arcs (lights.json, verbatim)', () => {
-  it('sidelight cutoffs sit at 112.5 degrees abaft the beam', () => {
+  it('sidelight sectors run 112.5 degrees, from right ahead to 22.5 degrees abaft the beam', () => {
     const stbd = arc('light:sidelight_starboard');
     expect(stbd).toEqual({ from_deg: 0.0, to_deg: 112.5 });
     expect(bearingInArc(0, stbd)).toBe(true);
