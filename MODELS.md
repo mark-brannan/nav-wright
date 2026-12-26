@@ -60,7 +60,8 @@ One mesh per real vessel traced in
 lofted by [scripts/sailboat-lines.mjs](scripts/sailboat-lines.mjs) from the
 hand trace of a published drawing. Unlike the hull lofts above these are to
 true aspect, feet all round: the underbody down to the keel, boot-top paint,
-deck, coachroof or deckhouses, bulwark and funnel where she has them, and the
+deck, coachroof or deckhouses, bulwark, funnel and paddle wheels where she has
+them, and the
 rig as spars and wire. Low-poly and
 faceted, five flat materials, no textures.
 
@@ -69,7 +70,8 @@ faceted, five flat materials, no textures.
   the sections are an assumed canoe body (the research README's method).
 - **License:** the trace's, this package's. `hercules.glb` is traced from
   public-domain sheets of the Historic American Engineering Record, National
-  Park Service (HAER CA-62, Dana Lockett, 1997).
+  Park Service (HAER CA-62, Dana Lockett, 1997), and `eureka.glb` likewise
+  (HAER CA-59, Richard K. Anderson, Jr., 1996, and Dana Lockett, 1998).
 - **Orientation:** the Benchy convention, Z up, bow on local `+X`,
   half-length units. The root node's glTF extras carry `waterlineZ: 0`, the
   model's own waterline, which `placeHullModel` floats her on, and
@@ -94,6 +96,7 @@ faceted, five flat materials, no textures.
 | `wyoming.glb`                       | [wyoming.json](docs/research/sailboat-lines/wyoming.json)                                             |
 | `thomas-w-lawson.glb`               | [thomas-w-lawson.json](docs/research/sailboat-lines/thomas-w-lawson.json)                             |
 | `hercules.glb`                      | [hercules.json](docs/research/sailboat-lines/hercules.json)                                           |
+| `eureka.glb`                        | [eureka.json](docs/research/sailboat-lines/eureka.json)                                               |
 
 ## `models/loft-<hull-id>.glb`
 

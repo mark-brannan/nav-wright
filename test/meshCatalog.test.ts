@@ -75,4 +75,17 @@ describe('traced meshes measure as their traces say', () => {
     expect(r.rig).toBeUndefined();
     expect(r.aisType).toBe(52);
   });
+  it('eureka.glb is within 2% of her survey over the guards, and a ferry', () => {
+    const r = traced.find((m) => m.file === 'eureka.glb')!;
+    expect(Math.abs(r.proportions.lengthBeam / (299.5 / 78) - 1)).toBeLessThan(0.02);
+    expect(r.propulsion).toEqual(['power']);
+    expect(r.shows).toContain('paddle-wheels');
+    expect(r.aisType).toBe(60);
+  });
+  it("no light of eureka.glb's is seated on a flagstaff", () => {
+    const { lights } = traced.find((m) => m.file === 'eureka.glb')!;
+    // The staffs stand 41 ft above the water, the main deck's edge 8 ft.
+    expect(lights.stern[1]).toBeLessThan(0.15);
+    expect(lights.masthead[1]).toBeGreaterThan(lights.sidelight[1]);
+  });
 });
