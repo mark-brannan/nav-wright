@@ -1,4 +1,4 @@
-// Turns a hand-traced sailboat drawing (docs/research/sailboat-lines/<id>.json)
+// Turns a hand-traced vessel drawing (docs/research/sailboat-lines/<id>.json)
 // into SVGs of its profile, plan, body plan and a lofted 3D view, so a traced
 // hull can be judged by eye before it goes anywhere near src/hulls.tsx, and
 // into models/<id>.glb, the same loft as a mesh the 3D views can show
@@ -32,13 +32,19 @@ const DIR = join(
  * garboard and at the bottom; bilge the section roundness (2 is elliptical,
  * higher is boxier); fullness the exponent on the canoe body's depth along the
  * waterline (1 is a sine, lower holds full depth further toward the ends).
+ * crowdEnds packs the stations toward the ends, for a stern that rounds in
+ * within a few feet; paintLine gives every section a vertex on the boot-top,
+ * for a hull that floats down by the stern; breaks are x where the outline
+ * steps, as at a sternpost under a counter, and get a station on each side.
  */
 const LOFT = { canoeDepth: 0.4, keelTop: 0.55, keelBottom: 0.3, bilge: 2.4, fullness: 0.7 };
 const STATIONS = 48;
-/** Rig entries drawn as spars; the rest are wire. Masts are the keys ending in "mast". */
-const SPAR = /(mast|boom|bowsprit|boomkin|gaff|yard)$/i;
+/** Rig entries drawn as spars or posts; the rest are wire. Masts are the keys ending in "mast". */
+const SPAR = /(mast|boom|bowsprit|boomkin|gaff|yard|bitt)$/i;
 const MAST = /mast$/i;
 const SECTION = 28;
+/** With paintLine, the samples of a section above the boot-top. */
+const ABOVE = 10;
 
 const f = (n) => (Math.round(n * 100) / 100).toString();
 
@@ -144,7 +150,13 @@ function model(trace) {
   const section = (x) => {
     const zt = top(x);
     const zb = bottom(x);
+    const zp = Math.min(zt, Math.max(zb, interp(boottop, x)));
     return Array.from({ length: SECTION + 1 }, (_, j) => {
+      if (L.paintLine) {
+        const k = (j - ABOVE) / (SECTION - ABOVE);
+        const z = j <= ABOVE ? zt - ((zt - zp) * j) / ABOVE : zp - (zp - zb) * k;
+        return [y(x, z), z];
+      }
       // Traced stations crowd the samples toward the keel, where a ship's flat
       // floor turns into its bilge within a few percent of the depth.
       const z = stations.length
@@ -165,6 +177,25 @@ function model(trace) {
   // Each house's width as a fraction of the deck's: a poop or a topgallant
   // forecastle runs the full beam, a coachroof or a deckhouse less.
   const houseBreadth = houses.map((_, i) => profile.houseBreadth?.[i] ?? 0.62);
+  // A tug's bulwark stands on the deck edge: its cap rail, aft to forward.
+  const bulwark = (profile.bulwark ?? []).map(P);
+  // Funnels are round: a raked axis from foot to top, and a diameter.
+  const funnels = (profile.funnels ?? []).map(({ axis, dia }) => ({
+    axis: axis.map(P),
+    r: (dia * ftPerPx) / 2,
+  }));
+  // Even spacing, or crowded toward the ends (`loft.crowdEnds`) where a round
+  // stern closes within a few feet.
+  const stationXs = Array.from({ length: STATIONS + 1 }, (_, i) => {
+    const x = L.crowdEnds
+      ? (loa * (1 - Math.cos((Math.PI * i) / STATIONS))) / 2
+      : (loa * i) / STATIONS;
+    return Math.min(Math.max(x, 0.02), loa - 0.02);
+  });
+  for (const [x] of (L.breaks ?? []).map((b) => P([b, 0]))) stationXs.push(x - 0.01, x + 0.01);
+  stationXs.sort((a, b) => a - b);
+  // A rudder hung abaft the sternpost, as a plate: its outline.
+  const rudder = (profile.rudder ?? []).map(P);
   // Line weights, labels and the camera grow with the boat past 60 ft, so a
   // ship reads at the same size as a yacht; smaller boats draw as before.
   const u = Math.max(1, loa / 60);
@@ -185,6 +216,10 @@ function model(trace) {
     houseX,
     houseTop,
     houseBreadth,
+    bulwark,
+    funnels,
+    rudder,
+    stationXs,
     L,
     traced: stations.length,
     u,
@@ -251,12 +286,33 @@ function profileSvg(m) {
       return `<line x1="${f(X(a[0]))}" y1="${f(Y(a[1]))}" x2="${f(X(b[0]))}" y2="${f(Y(b[1]))}" stroke="${C.rig}" stroke-width="${sw}" stroke-linecap="round"/>`;
     })
     .join('\n');
+  const shape = (pts, fill, close = true) =>
+    `<path d="${pathOf(T(pts), close)}" fill="${fill}" stroke="${C.ink}" stroke-width="${f(0.1 * m.u)}"/>`;
+  const funnels = m.funnels
+    .map(({ axis: [[x0, z0], [x1, z1]], r }) => [
+      [x0 - r, z0],
+      [x1 - r, z1],
+      [x1 + r, z1],
+      [x0 + r, z0],
+    ])
+    .map((pts) => shape(pts, C.rig) + '\n')
+    .join('');
+  const rudder = m.rudder.length ? shape(m.rudder, C.bottom) + '\n' : '';
+  // Outboard of the houses, so over them. `span` runs forward to aft here.
+  const railAft = m.bulwark[0]?.[0];
+  const bulwark = m.bulwark.length
+    ? '\n' +
+      shape(
+        [...m.bulwark, ...[...span.filter((x) => x > railAft), railAft].map((x) => [x, m.top(x)])],
+        C.topsides,
+      )
+    : '';
   const body = `
 <rect x="0" y="${f(Y(0))}" width="${f(w)}" height="${f(h - Y(0))}" fill="${C.water}" opacity="0.12"/>
 ${rig}
-<path d="${pathOf(T(m.hull))}" fill="${C.bottom}" stroke="${C.ink}" stroke-width="${f(0.12 * m.u)}"/>
+${rudder}<path d="${pathOf(T(m.hull))}" fill="${C.bottom}" stroke="${C.ink}" stroke-width="${f(0.12 * m.u)}"/>
 <path d="${pathOf(T(topsides))}" fill="${C.topsides}"/>
-${m.houses.map((hs) => `<path d="${pathOf(T(hs), false)}" fill="${C.house}" stroke="${C.ink}" stroke-width="${f(0.1 * m.u)}"/>`).join('\n')}
+${funnels}${m.houses.map((hs) => shape(hs, C.house, false)).join('\n')}${bulwark}
 <line x1="0" y1="${f(Y(0))}" x2="${f(w)}" y2="${f(Y(0))}" stroke="${C.water}" stroke-width="${f(0.1 * m.u)}"/>
 ${label(pad, h - 0.6 * m.u, `${m.trace.name} — profile, traced. LOA ${m.loa} ft, draft ${f(m.draft)} ft traced (${m.trace.specs.draftFt} spec)`, 1.1 * m.u)}`;
   return svg(w, h, body, `${m.trace.name} profile`, m.u);
@@ -270,12 +326,12 @@ function planSvg(m) {
     .map((p) => p[0]);
   const xMin = Math.min(0, ...spars);
   const bMax = Math.max(...m.half.map((p) => p[1]));
-  const w = Math.max(...spars) - xMin + 2 * pad;
+  const w = Math.max(m.loa, ...spars) - xMin + 2 * pad;
   const h = 2 * bMax + 2 * pad + 2 * m.u;
   const X = (x) => x - xMin + pad;
   const Y = (y) => bMax + pad - y;
   const n = 120;
-  const xs = Array.from({ length: n + 1 }, (_, i) => (m.loa * i) / n);
+  const xs = m.L.crowdEnds ? m.stationXs : Array.from({ length: n + 1 }, (_, i) => (m.loa * i) / n);
   const deck = [
     ...xs.map((x) => [X(x), Y(m.beam(x))]),
     ...[...xs].reverse().map((x) => [X(x), Y(-m.beam(x))]),
@@ -307,16 +363,21 @@ function planSvg(m) {
     (m.trace.plan.inferredFromX -
       m.trace.profile.hull.reduce((a, p) => Math.min(a, p[0]), Infinity)) *
     m.ftPerPx;
+  // Only where the trace says its plan stops being traced.
+  const mark =
+    m.trace.plan.inferredFromX === undefined
+      ? ''
+      : `<line x1="${f(X(inferred))}" y1="${f(Y(bMax))}" x2="${f(X(inferred))}" y2="${f(Y(-bMax))}" stroke="#c07a00" stroke-width="${f(0.06 * m.u)}" stroke-dasharray="${f(0.3 * m.u)} ${f(0.3 * m.u)}"/>
+${label(X(inferred) + 0.3 * m.u, Y(bMax) + 0.4 * m.u, 'inferred →', 0.8 * m.u)}
+`;
   const body = `
 <line x1="0" y1="${f(Y(0))}" x2="${f(w)}" y2="${f(Y(0))}" stroke="${C.grid}" stroke-width="${f(0.08 * m.u)}" stroke-dasharray="${f(0.6 * m.u)} ${f(0.3 * m.u)}"/>
 ${centreSpars}
 <path d="${pathOf(deck)}" fill="${C.deck}" stroke="${C.ink}" stroke-width="${f(0.14 * m.u)}"/>
 <path d="${pathOf(wlLine)}" fill="none" stroke="${C.water}" stroke-width="${f(0.1 * m.u)}" stroke-dasharray="${f(0.4 * m.u)} ${f(0.25 * m.u)}"/>
 ${houses.map((hs) => `<path d="${pathOf(hs)}" fill="${C.house}" stroke="${C.ink}" stroke-width="${f(0.08 * m.u)}"/>`).join('\n')}
-${masts.map((x) => `<circle cx="${f(X(x))}" cy="${f(Y(0))}" r="${f(0.35 * m.u)}" fill="${C.rig}"/>`).join('\n')}
-<line x1="${f(X(inferred))}" y1="${f(Y(bMax))}" x2="${f(X(inferred))}" y2="${f(Y(-bMax))}" stroke="#c07a00" stroke-width="${f(0.06 * m.u)}" stroke-dasharray="${f(0.3 * m.u)} ${f(0.3 * m.u)}"/>
-${label(X(inferred) + 0.3 * m.u, Y(bMax) + 0.4 * m.u, 'inferred →', 0.8 * m.u)}
-${label(pad, h - 0.6 * m.u, `plan, traced. Beam ${f(2 * bMax)} ft traced (${m.trace.specs.beamFt} spec); dashed blue = loft waterline`, 1.1 * m.u)}`;
+${m.funnels.map(({ axis, r }) => `<circle cx="${f(X(axis[1][0]))}" cy="${f(Y(0))}" r="${f(r)}" fill="${C.rig}" stroke="${C.ink}" stroke-width="${f(0.08 * m.u)}"/>\n`).join('')}${masts.map((x) => `<circle cx="${f(X(x))}" cy="${f(Y(0))}" r="${f(0.35 * m.u)}" fill="${C.rig}"/>`).join('\n')}
+${mark}${label(pad, h - 0.6 * m.u, `plan, traced. Beam ${f(2 * bMax)} ft traced (${m.trace.specs.beamFt} spec); dashed blue = loft waterline`, 1.1 * m.u)}`;
   return svg(w, h, body, `${m.trace.name} plan`, m.u);
 }
 
@@ -351,10 +412,7 @@ ${label(pad, h - 0.6 * m.u, 'body plan, lofted: aft ← | → fwd, 10 stations',
 
 /** Flat-shaded perspective of the loft, painter-sorted. */
 function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
-  const stations = Array.from({ length: STATIONS + 1 }, (_, i) =>
-    Math.min(Math.max((m.loa * i) / STATIONS, 0.02), m.loa - 0.02),
-  );
-  const rings = stations.map((x) => m.section(x).map(([y, z]) => [x, y, z]));
+  const rings = m.stationXs.map((x) => m.section(x).map(([y, z]) => [x, y, z]));
   const cx = m.loa / 2;
   const cam = ([x, y, z]) => {
     const X0 = x - cx;
@@ -389,7 +447,7 @@ function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
     faces.push({ d: p.reduce((s, q) => s + q[2], 0) / p.length, p, fill: shade(pts, base), wet });
   };
   for (const side of [1, -1]) {
-    for (let i = 0; i < STATIONS; i++) {
+    for (let i = 0; i < rings.length - 1; i++) {
       for (let j = 0; j < SECTION; j++) {
         const q = [rings[i][j], rings[i + 1][j], rings[i + 1][j + 1], rings[i][j + 1]].map(
           ([x, y, z]) => [x, side * y, z],
@@ -400,7 +458,7 @@ function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
     }
   }
   // Deck, a strip across the sheer.
-  for (let i = 0; i < STATIONS; i++) {
+  for (let i = 0; i < rings.length - 1; i++) {
     const [a, b] = [rings[i][0], rings[i + 1][0]];
     push(
       [
@@ -412,6 +470,9 @@ function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
       C.deck,
     );
   }
+  for (const q of rudderQuads(m)) push(q, C.bottom);
+  for (const q of bulwarkQuads(m)) push(q, C.topsides);
+  for (const q of m.funnels.flatMap((fn) => funnelQuads(fn))) push(q, C.rig);
   // Each house as a lofted box.
   for (const [h, [x0, x1]] of m.houseX.entries()) {
     const k = m.houseBreadth[h];
@@ -480,6 +541,45 @@ ${label(pad, h - 0.6 * m.u, m.traced ? `lofted from profile + plan + ${m.traced}
 }
 
 // ---- mesh ------------------------------------------------------------------
+
+/** The bulwark as quads: up each side from the deck edge, and across its ends. */
+function bulwarkQuads(m) {
+  if (!m.bulwark.length) return [];
+  const [x0, x1] = [m.bulwark[0][0], m.bulwark[m.bulwark.length - 1][0]];
+  const xs = [x0, ...m.stationXs.filter((x) => x > x0 && x < x1), x1];
+  const foot = (x, s) => [x, s * m.beam(x), m.top(x)];
+  const cap = (x, s) => [x, s * m.beam(x), Math.max(m.top(x), interp(m.bulwark, x))];
+  const across = (x) => [foot(x, -1), foot(x, 1), cap(x, 1), cap(x, -1)];
+  const sides = xs
+    .slice(1)
+    .flatMap((x, i) => [1, -1].map((s) => [foot(xs[i], s), foot(x, s), cap(x, s), cap(xs[i], s)]));
+  return [...sides, across(x0), across(x1)];
+}
+
+/** The rudder as quads: a 3 in plate, each face a fan about its middle. */
+function rudderQuads(m) {
+  const mean = (k) => m.rudder.reduce((sum, p) => sum + p[k], 0) / m.rudder.length;
+  const c = [mean(0), mean(1)];
+  const at = ([x, z], y) => [x, y, z];
+  return m.rudder.flatMap((p, i) => {
+    const q = m.rudder[(i + 1) % m.rudder.length];
+    const faces = [-0.125, 0.125].map((y) => [at(p, y), at(q, y), at(c, y), at(c, y)]);
+    return [...faces, [at(p, -0.125), at(q, -0.125), at(q, 0.125), at(p, 0.125)]];
+  });
+}
+
+/** A funnel as quads and a flat top: a cylinder about its raked axis. */
+function funnelQuads({ axis: [a, b], r }, n = 16) {
+  const ring = ([x, z]) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = (2 * Math.PI * i) / n;
+      return [x + r * Math.cos(t), r * Math.sin(t), z];
+    });
+  const [lo, hi] = [ring(a), ring(b)];
+  const sides = lo.map((p, i) => [p, lo[(i + 1) % n], hi[(i + 1) % n], hi[i]]);
+  const c = [b[0], 0, b[1]];
+  return [...sides, ...hi.map((p, i) => [p, hi[(i + 1) % n], c, c])];
+}
 
 /** Mesh colours, 0..1: the drawing's paints. */
 const MESH = {
@@ -550,12 +650,9 @@ function loftGlb(m) {
   const k = 2 / m.loa;
   const toModel = ([x, y, z]) => [(x - m.loa / 2) * k, y * k, z * k];
   const parts = Object.fromEntries(Object.keys(MESH).map((n) => [n, new Part(toModel)]));
-  const stations = Array.from({ length: STATIONS + 1 }, (_, i) =>
-    Math.min(Math.max((m.loa * i) / STATIONS, 0.02), m.loa - 0.02),
-  );
-  const rings = stations.map((x) => m.section(x).map(([y, z]) => [x, y, z]));
+  const rings = m.stationXs.map((x) => m.section(x).map(([y, z]) => [x, y, z]));
   for (const side of [1, -1])
-    for (let i = 0; i < STATIONS; i++)
+    for (let i = 0; i < rings.length - 1; i++)
       for (let j = 0; j < SECTION; j++) {
         const q = [rings[i][j], rings[i + 1][j], rings[i + 1][j + 1], rings[i][j + 1]].map(
           ([x, y, z]) => [x, side * y, z],
@@ -565,7 +662,7 @@ function loftGlb(m) {
         const wet = zMid < interp(m.boottop, xMid);
         (wet ? parts.bottom : parts.topsides).quad(...(side > 0 ? q : [...q].reverse()));
       }
-  for (let i = 0; i < STATIONS; i++) {
+  for (let i = 0; i < rings.length - 1; i++) {
     const [a, b] = [rings[i][0], rings[i + 1][0]];
     parts.deck.quad(
       [a[0], -a[1], a[2]],
@@ -576,7 +673,7 @@ function loftGlb(m) {
   }
   // The ends: a transom or a counter's tip is a flat face across the end
   // ring; a stem's ring has no breadth and closes on itself.
-  for (const ring of [rings[0], rings[STATIONS]]) {
+  for (const ring of [rings[0], rings[rings.length - 1]]) {
     if (Math.max(...ring.map(([, y]) => y)) < 0.01) continue;
     const x = ring[0][0];
     const wet = interp(m.boottop, x);
@@ -609,6 +706,9 @@ function loftGlb(m) {
       parts.house.quad([x, -E.w, E.floor], [x, E.w, E.floor], [x, E.w, E.top], [x, -E.w, E.top]);
     }
   }
+  for (const q of rudderQuads(m)) parts.bottom.quad(...q);
+  for (const q of bulwarkQuads(m)) parts.topsides.quad(...q);
+  for (const q of m.funnels.flatMap((fn) => funnelQuads(fn))) parts.rig.quad(...q);
   for (const [name, [a, b]] of Object.entries(m.rig))
     bar(parts.rig, [a[0], 0, a[1]], [b[0], 0, b[1]], (SPAR.test(name) ? 0.18 : 0.04) * m.u);
   return glb(parts, m.trace.name, {
@@ -639,15 +739,17 @@ for (const id of ids) {
     .map((p) => p[0]);
   const sparred = Math.max(m.loa, ...spars) - Math.min(0, ...spars);
   console.log(
-    `${id}: sparred ${f(sparred)} ft (spec ${m.trace.specs.sparredLengthFt ?? '-'}), LWL ${f(m.wlFwd - m.wlAft)} ft (spec ${m.trace.specs.lwlFt}), draft ${f(m.draft)} ft (spec ${m.trace.specs.draftFt}), ${f(1 / m.ftPerPx)} px/ft, ${(bytes.length / 1024).toFixed(0)} KB glb`,
+    `${id}: sparred ${f(sparred)} ft (spec ${m.trace.specs.sparredLengthFt ?? '-'}), LWL ${f(m.wlFwd - m.wlAft)} ft (spec ${m.trace.specs.lwlFt ?? '-'}), draft ${f(m.draft)} ft (spec ${m.trace.specs.draftFt}), ${f(1 / m.ftPerPx)} px/ft, ${(bytes.length / 1024).toFixed(0)} KB glb`,
   );
 }
 
 // The catalog sidecar beside each mesh, models/<id>.json
 // (docs/design/mesh-catalog.md): the trace's own specs in metres. Only the
 // bowsprit and boomkin are features; every other rig line is a spar or wire
-// the mesh shows as part of the sails. Two of the seven had no engine:
-// the trace json does not say, so that fact lives here.
+// the mesh shows as part of the sails. Two of the sailing vessels had no
+// engine: the trace json does not say, so that fact lives here. A vessel that
+// is not a sailing vessel names her own propulsion, features and AIS type in
+// the trace's `record`.
 const UNPOWERED = new Set(['wyoming', 'thomas-w-lawson']);
 {
   const FT = 0.3048;
@@ -658,6 +760,7 @@ const UNPOWERED = new Set(['wyoming', 'thomas-w-lawson']);
       sources,
       specs: s,
       profile,
+      record: own,
     } = JSON.parse(readFileSync(join(DIR, `${id}.json`), 'utf8'));
     const loaM = round(s.loaFt);
     const shows = ['sails'];
@@ -682,6 +785,7 @@ const UNPOWERED = new Set(['wyoming', 'thomas-w-lawson']);
       nominal: false,
       fitLengthM: [Math.round(loaM * 0.8), Math.round(loaM * 1.25)],
       aisType: 36,
+      ...own,
     };
     writeFileSync(join(MODELS, `${id}.json`), JSON.stringify(record, null, 2) + '\n');
   }

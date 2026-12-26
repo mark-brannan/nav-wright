@@ -63,7 +63,16 @@ describe('traced meshes measure as their traces say', () => {
     const specLB = specs.loaFt / specs.beamFt;
     expect(Math.abs(r.proportions.lengthBeam - specLB) / specLB).toBeLessThan(0.1);
     expect(r.frame).toEqual({ waterlineZ: 0, hullX: [-1, 1] });
-    // Sails: the rig stands taller than the deck.
+    // The rig stands taller than the deck.
     expect(r.lights.masthead[1]).toBeGreaterThan(r.lights.sidelight[1]);
+  });
+  // Hercules is lofted from a surveyed table of offsets, so she is held closer.
+  it('hercules.glb is within 2% of her survey, and no sailing vessel', () => {
+    const r = traced.find((m) => m.file === 'hercules.glb')!;
+    expect(Math.abs(r.proportions.lengthBeam / (151.5 / 26.58) - 1)).toBeLessThan(0.02);
+    expect(r.propulsion).toEqual(['power']);
+    expect(r.shows).not.toContain('sails');
+    expect(r.rig).toBeUndefined();
+    expect(r.aisType).toBe(52);
   });
 });

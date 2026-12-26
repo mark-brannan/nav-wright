@@ -55,18 +55,21 @@ is the same schema as JSON Schema.
 
 ## `models/<vessel-id>.glb`
 
-One mesh per real sailing vessel traced in
+One mesh per real vessel, seven sailing vessels and a tug, traced in
 [docs/research/sailboat-lines](docs/research/sailboat-lines/README.md),
 lofted by [scripts/sailboat-lines.mjs](scripts/sailboat-lines.mjs) from the
 hand trace of a published drawing. Unlike the hull lofts above these are to
 true aspect, feet all round: the underbody down to the keel, boot-top paint,
-deck, coachroof or deckhouses, and the rig as spars and wire. Low-poly and
+deck, coachroof or deckhouses, bulwark and funnel where she has them, and the
+rig as spars and wire. Low-poly and
 faceted, five flat materials, no textures.
 
 - **Source:** the trace json; the drawings it was read from are not
   committed, and the json names each one. Where the trace has no body plan
   the sections are an assumed canoe body (the research README's method).
-- **License:** the trace's, this package's.
+- **License:** the trace's, this package's. `hercules.glb` is traced from
+  public-domain sheets of the Historic American Engineering Record, National
+  Park Service (HAER CA-62, Dana Lockett, 1997).
 - **Orientation:** the Benchy convention, Z up, bow on local `+X`,
   half-length units. The root node's glTF extras carry `waterlineZ: 0`, the
   model's own waterline, which `placeHullModel` floats her on, and
@@ -79,7 +82,7 @@ faceted, five flat materials, no textures.
   Deterministic.
 - **Shipped in the package** under `./models/*`, e.g.
   `nav-wright/models/westsail-32.glb`. The playground's vessels page
-  shows each one lit as a sailing vessel of her own length.
+  shows each one lit as a vessel of her own length, under sail or power.
 
 | File                                | Trace                                                                                                 |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -90,6 +93,7 @@ faceted, five flat materials, no textures.
 | `cheoy-lee-clipper-48-schooner.glb` | [cheoy-lee-clipper-48-schooner.json](docs/research/sailboat-lines/cheoy-lee-clipper-48-schooner.json) |
 | `wyoming.glb`                       | [wyoming.json](docs/research/sailboat-lines/wyoming.json)                                             |
 | `thomas-w-lawson.glb`               | [thomas-w-lawson.json](docs/research/sailboat-lines/thomas-w-lawson.json)                             |
+| `hercules.glb`                      | [hercules.json](docs/research/sailboat-lines/hercules.json)                                           |
 
 ## `models/loft-<hull-id>.glb`
 
