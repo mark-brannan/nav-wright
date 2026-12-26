@@ -54,7 +54,10 @@ export function metresPerZ(lengthM: number): number {
 
 /** The Annex I 4 entry geometry.json keys to a rule entry: 4(a) for the
  * 26(c)(ii) gear, 4(b) for the 27(d) sides. */
-export function directionRule(geometry: GeometryData | undefined, entry: string) {
+export function directionRule(
+  geometry: GeometryData | undefined,
+  entry: string,
+): NonNullable<GeometryData['direction_indicating']>[number] | undefined {
   return geometry?.direction_indicating?.find((e) => e.applies_to_entries?.includes(entry));
 }
 
