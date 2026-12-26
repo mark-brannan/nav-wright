@@ -1,0 +1,31 @@
+{
+  "file": "eureka.glb",
+  "name": "Eureka",
+  "kind": "traced",
+  "fidelity": "traced",
+  "source": {
+    "trace": "docs/research/sailboat-lines/eureka.json",
+    "url": "https://www.loc.gov/pictures/item/ca1504/",
+    "license": "AGPL-3.0"
+  },
+  "hullForm": "double-ended sidewheel ferry, wooden, main deck carried out over the paddle wheels",
+  "propulsion": [
+    "power"
+  ],
+  "shows": [
+    "wheelhouse",
+    "funnel",
+    "masts",
+    "paddle-wheels",
+    "lifeboats"
+  ],
+  "loaM": 91.29,
+  "beamM": 23.77,
+  "draftM": 2.62,
+  "nominal": false,
+  "fitLengthM": [
+    73,
+    114
+  ],
+  "aisType": 60
+}
