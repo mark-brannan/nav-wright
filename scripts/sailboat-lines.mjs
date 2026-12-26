@@ -184,8 +184,21 @@ function model(trace) {
   const houseX = houses.map((h) => [h[0][0], h[h.length - 1][0]]);
   const houseTop = houses.map((h) => h.slice(1, -1).sort((a, b) => a[0] - b[0]));
   // Each house's width as a fraction of the deck's: a poop or a topgallant
-  // forecastle runs the full beam, a coachroof or a deckhouse less.
+  // forecastle runs the full beam, a coachroof or a deckhouse less. Or, where
+  // the drawing has the house's own plan, its half-breadths, aft to forward.
   const houseBreadth = houses.map((_, i) => profile.houseBreadth?.[i] ?? 0.62);
+  const housePlan = houseBreadth.map((b) =>
+    Array.isArray(b) ? b.map(([x, h]) => [(x - transomX) * ftPerPx, h * ftPerPx]) : null,
+  );
+  const houseHalf = (i, x) => (housePlan[i] ? interp(housePlan[i], x) : houseBreadth[i] * beam(x));
+  // Where a house is cut: evenly, and at each turn of its own plan and top.
+  const houseXs = (i, n) => {
+    const [x0, x1] = houseX[i];
+    const even = Array.from({ length: n + 1 }, (_, k) => x0 + ((x1 - x0) * k) / n);
+    if (!housePlan[i]) return even;
+    const turns = [...housePlan[i], ...houseTop[i]].map((p) => p[0]);
+    return [...new Set([...even, ...turns.filter((x) => x > x0 && x < x1)])].sort((a, b) => a - b);
+  };
   // A tug's bulwark stands on the deck edge: its cap rail, aft to forward.
   const bulwark = (profile.bulwark ?? []).map(P);
   // Funnels are round: a raked axis from foot to top, and a diameter.
@@ -249,7 +262,8 @@ function model(trace) {
     houses,
     houseX,
     houseTop,
-    houseBreadth,
+    houseHalf,
+    houseXs,
     bulwark,
     funnels,
     rudders,
@@ -406,12 +420,11 @@ function planSvg(m) {
     ...wlXs.map((x) => [X(x), Y(m.y(x, 0))]),
     ...[...wlXs].reverse().map((x) => [X(x), Y(-m.y(x, 0))]),
   ];
-  const houses = m.houseX.map(([x0, x1], i) => {
-    const k = m.houseBreadth[i];
-    const crXs = Array.from({ length: 21 }, (_, i) => x0 + ((x1 - x0) * i) / 20);
+  const houses = m.houseX.map((_, i) => {
+    const crXs = m.houseXs(i, 20);
     return [
-      ...crXs.map((x) => [X(x), Y(k * m.beam(x))]),
-      ...[...crXs].reverse().map((x) => [X(x), Y(-k * m.beam(x))]),
+      ...crXs.map((x) => [X(x), Y(m.houseHalf(i, x))]),
+      ...[...crXs].reverse().map((x) => [X(x), Y(-m.houseHalf(i, x))]),
     ];
   });
   const centreSpars = ['bowsprit', 'boomkin']
@@ -543,16 +556,15 @@ function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
   for (const q of bulwarkQuads(m)) push(q, C.topsides);
   for (const q of m.funnels.flatMap((fn) => funnelQuads(fn))) push(q, C.rig);
   // Each house as a lofted box.
-  for (const [h, [x0, x1]] of m.houseX.entries()) {
-    const k = m.houseBreadth[h];
-    const hx = Array.from({ length: 13 }, (_, i) => x0 + ((x1 - x0) * i) / 12);
-    for (let i = 0; i < 12; i++) {
+  for (const h of m.houseX.keys()) {
+    const hx = m.houseXs(h, 12);
+    for (let i = 0; i < hx.length - 1; i++) {
       const [xa, xb] = [hx[i], hx[i + 1]];
       const za = m.top(xa);
       const zb = m.top(xb);
       const ta = interp(m.houseTop[h], xa);
       const tb = interp(m.houseTop[h], xb);
-      const [wa, wb] = [k * m.beam(xa), k * m.beam(xb)];
+      const [wa, wb] = [m.houseHalf(h, xa), m.houseHalf(h, xb)];
       push(
         [
           [xa, wa, ta],
@@ -562,6 +574,9 @@ function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
         ],
         C.house,
       );
+      // A raised deck's sides are behind the bulwark, which the painter's sort
+      // would let them through.
+      if (m.bulwark.length && wa > 0.95 * m.beam(xa)) continue;
       for (const s of [1, -1])
         push(
           [
@@ -891,11 +906,10 @@ function loftGlb(m) {
       part.quad([x, a[1], a[2]], [x, b[1], b[2]], [x, -b[1], b[2]], [x, -a[1], a[2]]);
     }
   }
-  for (const [h, [x0, x1]] of m.houseX.entries()) {
-    const kb = m.houseBreadth[h];
-    const n = 12;
-    const hx = Array.from({ length: n + 1 }, (_, i) => x0 + ((x1 - x0) * i) / n);
-    const box = (x) => ({ w: kb * m.beam(x), floor: m.top(x), top: interp(m.houseTop[h], x) });
+  for (const h of m.houseX.keys()) {
+    const hx = m.houseXs(h, 12);
+    const n = hx.length - 1;
+    const box = (x) => ({ w: m.houseHalf(h, x), floor: m.top(x), top: interp(m.houseTop[h], x) });
     for (let i = 0; i < n; i++) {
       const [xa, xb] = [hx[i], hx[i + 1]];
       const A = box(xa);

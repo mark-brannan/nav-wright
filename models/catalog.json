@@ -8650,6 +8650,61 @@
     }
   },
   {
+    "file": "shenandoah.glb",
+    "name": "Shenandoah",
+    "kind": "traced",
+    "fidelity": "traced",
+    "source": {
+      "trace": "docs/research/sailboat-lines/shenandoah.json",
+      "url": "https://www.loc.gov/pictures/item/wa0757/",
+      "license": "AGPL-3.0"
+    },
+    "hullForm": "wooden purse seiner, wheelhouse forward, working deck aft, raked round stern",
+    "propulsion": [
+      "power"
+    ],
+    "shows": [
+      "wheelhouse",
+      "funnel",
+      "masts",
+      "fishing-gear"
+    ],
+    "loaM": 19.38,
+    "beamM": 4.69,
+    "draftM": 1.84,
+    "nominal": false,
+    "fitLengthM": [
+      16,
+      24
+    ],
+    "aisType": 30,
+    "proportions": {
+      "lengthBeam": 4.147,
+      "lengthHeight": 1.801
+    },
+    "frame": {
+      "waterlineZ": 0,
+      "hullX": [
+        -1,
+        1
+      ]
+    },
+    "lights": {
+      "masthead": [
+        -0.081,
+        1.369
+      ],
+      "sidelight": [
+        0.591,
+        0.263
+      ],
+      "stern": [
+        -0.999,
+        0.197
+      ]
+    }
+  },
+  {
     "file": "thomas-w-lawson.glb",
     "name": "Thomas W. Lawson",
     "kind": "traced",

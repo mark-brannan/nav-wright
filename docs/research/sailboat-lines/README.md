@@ -1,6 +1,6 @@
 # Vessel lines from published drawings
 
-Realistic outlines of sailing vessels, one tug and one ferry, traced by hand from a published
+Realistic outlines of sailing vessels, a tug, a ferry and a fishing vessel, traced by hand from a published
 drawing and lofted into 3D. The trace is the data; everything else, these
 SVGs and the shipped mesh `models/<id>.glb` (MODELS.md), is
 regenerated from it:
@@ -23,6 +23,7 @@ each mesh in the 3D bearing view beside these drawings.
 | Thomas W. Lawson              | [json](thomas-w-lawson.json)               | ![](thomas-w-lawson-profile.svg)               | ![](thomas-w-lawson-plan.svg)               | ![](thomas-w-lawson-bodyplan.svg)               | ![](thomas-w-lawson-loft.svg)               |
 | Hercules                      | [json](hercules.json)                      | ![](hercules-profile.svg)                      | ![](hercules-plan.svg)                      | ![](hercules-bodyplan.svg)                      | ![](hercules-loft.svg)                      |
 | Eureka                        | [json](eureka.json)                        | ![](eureka-profile.svg)                        | ![](eureka-plan.svg)                        | ![](eureka-bodyplan.svg)                        | ![](eureka-loft.svg)                        |
+| Shenandoah                    | [json](shenandoah.json)                    | ![](shenandoah-profile.svg)                    | ![](shenandoah-plan.svg)                    | ![](shenandoah-bodyplan.svg)                    | ![](shenandoah-loft.svg)                    |
 
 ## Sources
 
@@ -37,6 +38,7 @@ each mesh in the 3D bearing view beside these drawings.
 | Thomas W. Lawson              | <https://archive.org/details/sim_nautical-research-journal_1953-04_5_4> | H. S. Scott's 1953 rigging sheet from the Fore River builder's plans, Nautical Research Journal, Apr 1953, pp. 7–8; deck plan, Marine Engineering, Nov 1902 <https://archive.org/details/marine-engineering_1902-11>; midship section, Marine Engineering, Oct 1901 <https://archive.org/details/marine-engineering_1901-10>; end stations from the _Mertie B. Crowley_                                                                                                                                                                                                                  |
 | Hercules                      | <https://www.loc.gov/pictures/item/ca1507/>                             | Historic American Engineering Record, HAER CA-62: lines and table of offsets, [sheet 5](https://www.loc.gov/pictures/item/ca1507.sheet.00005a); profile, [sheet 1](https://www.loc.gov/pictures/item/ca1507.sheet.00001a); drafts, [sheet 2](https://www.loc.gov/pictures/item/ca1507.sheet.00002a); deck plans, [sheet 3](https://www.loc.gov/pictures/item/ca1507.sheet.00003a). Public domain: [the National Park Service's terms](https://www.nps.gov/subjects/heritagedocumentation/collection.htm). The json names the scans on Wikimedia Commons, which `curl` can fetch          |
 | Eureka                        | <https://www.loc.gov/pictures/item/ca1504/>                             | Historic American Engineering Record, HAER CA-59: profile and small lines, [sheet 1](https://www.loc.gov/pictures/item/ca1504.sheet.00001a); lines, [sheet 2](https://www.loc.gov/pictures/item/ca1504.sheet.00002a) to sheet 4; table of offsets, [sheet 5](https://www.loc.gov/pictures/item/ca1504.sheet.00005a); deck plans and midship section, addendum sheets [1](https://www.loc.gov/pictures/item/ca1504.sheet.00006a) and [2](https://www.loc.gov/pictures/item/ca1504.sheet.00007a). Public domain, on the same terms as Hercules. The json names scans that `curl` can fetch |
+| Shenandoah                    | <https://www.loc.gov/pictures/item/wa0757/>                             | Historic American Engineering Record, HAER WA-178: lines and table of offsets, [sheet 3](https://www.loc.gov/pictures/item/wa0757.sheet.00003a); profile, [sheet 2](https://www.loc.gov/pictures/item/wa0757.sheet.00002a); deck plan, [sheet 4](https://www.loc.gov/pictures/item/wa0757.sheet.00004a). Public domain: [the National Park Service's terms](https://www.nps.gov/subjects/heritagedocumentation/collection.htm). The json names the scans on Wikimedia Commons                                                                                                   |
 
 The drawings are not committed; the json records each URL and the size it had.
 sailboatdata.com sits behind Cloudflare: a plain `curl` gets a challenge page.
@@ -180,3 +182,24 @@ wide as the hull, carried out on guards around the paddle wheels.
 - Decks and houses are `tiers`: each has its own plan, a bottom and a top.
 - She has a rudder at each end and runs either way. The bow is the end sheet 4
   labels so, station 0.
+
+## Shenandoah
+
+A wooden purse seiner of 1925, built and kept at Gig Harbor, Washington. The
+survey took her lines off with a total station in 2007.
+
+| Quantity         | Lofted   | Drawing                               |
+| ---------------- | -------- | ------------------------------------- |
+| Length           | 63.58 ft | 63 ft 7 in (sheet 3), 64 ft (sheet 2) |
+| Beam             | 15.33 ft | 15.4 ft (sheet 2)                     |
+| Waterline length | 58.18 ft | 58.7 ft (sheet 2)                     |
+
+- The table's waterline labels are not the drawing's. Its "WL -4" to "WL 2"
+  are heights from 2 ft above the scribed waterline down to 4 ft below it:
+  read so, they agree with the table's own buttocks and with the drawn curves.
+- Sheet 3 letters 15 ft 9 in across the body plan, and draws and tabulates
+  15 ft 4 in there.
+- The table has no sheer half-breadths, so those are read off the half-breadth
+  plan, and so is the lower rim of the raked round stern.
+- Her mast and boom were gone by 2007. Sheet 2 draws them from a historic
+  photograph, and the trace follows it.
