@@ -6,7 +6,7 @@
 
 import type { DisplayLight, FactRecord } from 'colregs-engine';
 import type { Arc, GeometryData, LightsData } from 'colregs-engine/schema';
-import { applyAnnexI } from './annexI.js';
+import { applyAnnexI, gearStation, sideStation } from './annexI.js';
 import type { HullSpec } from './hulls.js';
 
 export interface PlacedLight {
@@ -23,6 +23,8 @@ export interface PlacedLight {
   sourceEntry: string;
   combined?: boolean;
   ifPracticable?: boolean;
+  /** Stands off from the lights on the mast (Annex I 4), and keeps that distance wherever a mesh puts its mast. */
+  offMast?: boolean;
   /** Height in metres above the hull: above the hull's deck line vertically beneath the light (Annex I 1(a)), whenever geometry.json and a length are known. */
   heightM?: number;
   /** Annex I paragraphs behind this light's height, e.g. `AnxI.2(a)(i)`. Absent where hand anchors stand. */
@@ -44,7 +46,8 @@ function characterOf(lightsData: LightsData, dl: DisplayLight): 'steady' | 'flas
  * Place every light of a display on the given hull. Deterministic; the
  * same display always renders the same scene. With colregs'
  * `geometry.json` (and `fact:length_m`) the heights and vertical
- * separations come from Annex I, every light carries `heightM` (above the
+ * separations come from Annex I, and so do section 4's distances across
+ * the deck (the gear light, the 27(d) pairs); every light carries `heightM` (above the
  * deck beneath it) and each light Annex I places carries `basis`;
  * without, or where Annex I is silent, the hull's hand anchors stand.
  */
@@ -240,9 +243,9 @@ function placeByAnchors(
               lightId: 'light:all_round',
               color: spec.color ?? 'white',
               arc,
-              fx: hull.mastX - 0.12,
-              py: side * hull.beam * 1.5,
+              ...sideStation(hull, side),
               z: hull.mastTopZ * 0.55 - i * STACK_DZ,
+              offMast: true,
             });
           }
           break;
@@ -313,16 +316,16 @@ function placeByAnchors(
           break;
         }
         if (pos.includes('direction of the gear')) {
-          // 26(c)(ii): white toward the outlying gear — render to starboard
+          // 26(c)(ii): white toward the outlying gear, drawn running astern
           placed.push({
             ...base,
             key,
             lightId: 'light:all_round',
             color: spec.color ?? 'white',
             arc,
-            fx: hull.mastX + 0.18,
-            py: hull.beam,
+            ...gearStation(hull),
             z: hull.mastTopZ * 0.45,
+            offMast: true,
           });
           break;
         }
