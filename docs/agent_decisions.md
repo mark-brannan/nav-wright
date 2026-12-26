@@ -174,3 +174,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t034317z
 - TowBearingView's scale fits each bearing rather than staying fixed every hull of the tow is seen from one relative bearing, a distant viewer TowBearingView heights use the metres the lights were placed in Undo: revert the PR ([#222](https://github.com/mark-brannan/nav-wright/pull/222))
+
+### 20261226t181803z
+- Gear light and cone stand astern on the centreline, with no length too; 27(d) day shapes moved to the lights' station; the 3D view carries both with the mast lights Undo: change gearStation / sideStation in src/annexI.ts ([#227](https://github.com/mark-brannan/nav-wright/pull/227))
