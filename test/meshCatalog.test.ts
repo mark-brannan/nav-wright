@@ -75,4 +75,13 @@ describe('traced meshes measure as their traces say', () => {
     expect(r.rig).toBeUndefined();
     expect(r.aisType).toBe(52);
   });
+  // So is Shenandoah, from a surveyed table of offsets too.
+  it('shenandoah.glb is within 2% of her survey, and a fishing vessel', () => {
+    const r = traced.find((m) => m.file === 'shenandoah.glb')!;
+    expect(Math.abs(r.proportions.lengthBeam / (63.58 / 15.4) - 1)).toBeLessThan(0.02);
+    expect(r.propulsion).toEqual(['power']);
+    expect(r.shows).toContain('fishing-gear');
+    expect(r.rig).toBeUndefined();
+    expect(r.aisType).toBe(30);
+  });
 });

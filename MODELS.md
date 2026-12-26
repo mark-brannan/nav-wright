@@ -69,7 +69,8 @@ faceted, five flat materials, no textures.
   the sections are an assumed canoe body (the research README's method).
 - **License:** the trace's, this package's. `hercules.glb` is traced from
   public-domain sheets of the Historic American Engineering Record, National
-  Park Service (HAER CA-62, Dana Lockett, 1997).
+  Park Service (HAER CA-62, Dana Lockett, 1997), and `shenandoah.glb` from
+  its sheets HAER WA-178 (Todd A. Croteau, 2007).
 - **Orientation:** the Benchy convention, Z up, bow on local `+X`,
   half-length units. The root node's glTF extras carry `waterlineZ: 0`, the
   model's own waterline, which `placeHullModel` floats her on, and
@@ -94,6 +95,7 @@ faceted, five flat materials, no textures.
 | `wyoming.glb`                       | [wyoming.json](docs/research/sailboat-lines/wyoming.json)                                             |
 | `thomas-w-lawson.glb`               | [thomas-w-lawson.json](docs/research/sailboat-lines/thomas-w-lawson.json)                             |
 | `hercules.glb`                      | [hercules.json](docs/research/sailboat-lines/hercules.json)                                           |
+| `shenandoah.glb`                    | [shenandoah.json](docs/research/sailboat-lines/shenandoah.json)                                       |
 
 ## `models/loft-<hull-id>.glb`
 
