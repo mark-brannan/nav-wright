@@ -17,7 +17,8 @@ import type { HullSpan, StationProfile } from './modelTransform.js';
  * in its glTF extras): drawn, but no part of the hull's length, beam, deck
  * edge or height, so it moves neither the hull nor her lights. */
 export function isGear(o: THREE.Object3D): boolean {
-  return Boolean(o.userData.gear);
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.userData.gear) return true;
+  return false;
 }
 
 /** The bounding box of `scene` without its gear. */
