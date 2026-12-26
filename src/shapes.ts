@@ -11,7 +11,7 @@
 
 import type { DisplayShape, FactRecord } from 'colregs-engine';
 import type { GeometryData } from 'colregs-engine/schema';
-import { holds, metresPerZ } from './annexI.js';
+import { directionRule, gearStation, holds, metresPerZ, sideStation } from './annexI.js';
 import { deckZAt, type HullSpec } from './hulls.js';
 
 /** The structural slice of colregs' shapes.json this module reads. The
@@ -84,12 +84,6 @@ type Item = {
   def: ShapesData['shapes'][string];
 };
 
-/** The Annex I 4 horizontal-offset entry geometry.json keys to a rule entry
- *  (4(a) for the 26(c)(ii) gear, 4(b) for the 27(d) sides). */
-function offsetRule(geometry: GeometryData, entry: string) {
-  return geometry.direction_indicating?.find((e) => e.applies_to_entries?.includes(entry));
-}
-
 const rankOf = (pos: string) =>
   pos.startsWith('upper') ? 0 : pos.startsWith('middle') ? 1 : pos.startsWith('lower') ? 2 : 1;
 
@@ -98,9 +92,9 @@ const rankOf = (pos: string) =>
  *  - a vertical stack on the mast anchor (Rule 20(d), Annex I 6: where they
  *    can best be seen), top to bottom in the display's order: 27(b)(ii)
  *    ball-diamond-ball, 26 cone apexes together, 30(d) three balls;
- *  - 27(d) side shapes `AnxI.4(b)` metres abeam of that stack, the upper
+ *  - 27(d) side shapes where the 27(d) lights stand (sideStation), the upper
  *    one no higher than the lowest 27(b) shape;
- *  - 26(c)(ii) cone offset toward the gear; 30(a) ball in the fore part;
+ *  - 26(c)(ii) cone where the gear light stands (gearStation); 30(a) ball in the fore part;
  *    27(f) one at the foremast head and one at each end of the fore yard.
  * Shapes the data does not know are skipped (a basket, for one).
  */
@@ -112,7 +106,8 @@ export function placeShapes(
   geometry: GeometryData,
 ): PlacedShape[] {
   const lengthRaw = facts['fact:length_m'];
-  const length = typeof lengthRaw === 'number' && lengthRaw > 0 ? lengthRaw : DEFAULT_LENGTH_M;
+  const stated = typeof lengthRaw === 'number' && lengthRaw > 0 ? lengthRaw : undefined;
+  const length = stated ?? DEFAULT_LENGTH_M;
   const k = metresPerZ(length);
   const g = geometry.shapes;
   const relief = g.small_vessel_relief;
@@ -123,6 +118,8 @@ export function placeShapes(
   const spacing = (g.vertical_spacing_min_m ?? 0) * scale;
   // heights above the deck vertically beneath each shape (Annex I 1(a))
   const deckZ = deckZAt(hull, hull.mastX);
+  // how far the deck at fx sits above the deck at the mast, in metres
+  const rise = (fx: number) => (deckZAt(hull, fx) - deckZ) * k;
 
   // expand counts into one item each
   const mast: Item[] = [];
@@ -207,17 +204,14 @@ export function placeShapes(
   orderedMast.forEach((it, i) => emit(it, hull.mastX, 0, mastCentres[i]!, []));
 
   // 27(d): beside the 27(b) stack, upper no higher than its lowest shape
-  const sideRule = offsetRule(geometry, 'rule:27d');
-  const sideMinPy = (sideRule?.horizontal_from_ram_lights_m?.min ?? 0) / (length / 2);
-  const sidePy = Math.max(sideMinPy, hull.beam * 1.6);
+  const sideRule = directionRule(geometry, 'rule:27d');
   const lowestIdx = orderedMast.reduce((a, m, i) => (m.entry.startsWith('rule:27b') ? i : a), -1);
   const lowest27b = lowestIdx >= 0 ? orderedMast[lowestIdx] : undefined;
   const sideTopM = lowestIdx >= 0 ? mastCentres[lowestIdx]! + (lowest27b!.h * scale) / 2 : mastTopM;
   for (const s of sides) {
-    const cs = stack(s.items, sideTopM);
-    s.items.forEach((it, i) =>
-      emit(it, hull.mastX, s.sign * sidePy, cs[i]!, sideRule ? [sideRule.cite] : []),
-    );
+    const { fx, py } = sideStation(hull, s.sign, stated, geometry);
+    const cs = stack(s.items, sideTopM - rise(fx));
+    s.items.forEach((it, i) => emit(it, fx, py, cs[i]!, sideRule ? [sideRule.cite] : []));
   }
 
   for (const s of singles) {
@@ -227,10 +221,10 @@ export function placeShapes(
       const base = (hull.sideLightZ + 0.18 - deckZAt(hull, fx)) * k;
       s.items.forEach((it) => emit(it, fx, 0, base, []));
     } else if (s.kind === 'gear') {
-      const dir = offsetRule(geometry, 'rule:26c_ii');
-      const offM = dir?.horizontal_from_identity_lights_m?.min ?? 0;
+      const dir = directionRule(geometry, 'rule:26c_ii');
+      const { fx, py } = gearStation(hull, stated, geometry);
       const cm = mastCentres.length ? mastCentres[mastCentres.length - 1]! : mastTopM;
-      s.items.forEach((it) => emit(it, hull.mastX, offM / (length / 2), cm, dir ? [dir.cite] : []));
+      s.items.forEach((it) => emit(it, fx, py, cm - rise(fx), dir ? [dir.cite] : []));
     } else {
       // 27(f): head at the foremast, yard ends below it
       const head = s.items[0];

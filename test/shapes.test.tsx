@@ -97,7 +97,7 @@ describe('placement per rule', () => {
   });
 
   it('26(c)(ii): gear beyond 150 m adds a cone apex up, offset from the stack', () => {
-    const { shapes } = run(
+    const { hull, shapes } = run(
       day(
         power(12, {
           'fact:activity': 'activity:fishing',
@@ -110,7 +110,8 @@ describe('placement per rule', () => {
     expect(gear.shapeId).toBe('shape:cone_up');
     const min = geometry.direction_indicating!.find((d) => d.horizontal_from_identity_lights_m)!
       .horizontal_from_identity_lights_m!.min!;
-    expect(Math.abs(gear.py) * gear.halfLengthM).toBeGreaterThanOrEqual(min - 1e-9);
+    const off = Math.hypot(gear.fx - hull.spec.mastX, gear.py) * gear.halfLengthM;
+    expect(off).toBeGreaterThanOrEqual(min - 1e-9);
   });
 
   it('27(b)(ii): ball, diamond, ball top to bottom, one vertical line, 1.5 m apart', () => {
