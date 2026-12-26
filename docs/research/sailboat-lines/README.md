@@ -1,6 +1,6 @@
 # Vessel lines from published drawings
 
-Realistic outlines of sailing vessels and one tug, traced by hand from a published sail-plan
+Realistic outlines of sailing vessels and one tug, traced by hand from a published
 drawing and lofted into 3D. The trace is the data; everything else, these
 SVGs and the shipped mesh `models/<id>.glb` (MODELS.md), is
 regenerated from it:

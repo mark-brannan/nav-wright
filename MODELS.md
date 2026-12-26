@@ -55,7 +55,7 @@ is the same schema as JSON Schema.
 
 ## `models/<vessel-id>.glb`
 
-One mesh per real vessel, seven sailing vessels and a tug, traced in
+One mesh per real vessel traced in
 [docs/research/sailboat-lines](docs/research/sailboat-lines/README.md),
 lofted by [scripts/sailboat-lines.mjs](scripts/sailboat-lines.mjs) from the
 hand trace of a published drawing. Unlike the hull lofts above these are to
