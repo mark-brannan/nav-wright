@@ -1,0 +1,30 @@
+{
+  "file": "hercules.glb",
+  "name": "Hercules",
+  "kind": "traced",
+  "fidelity": "traced",
+  "source": {
+    "trace": "docs/research/sailboat-lines/hercules.json",
+    "url": "https://www.loc.gov/pictures/item/ca1507/",
+    "license": "AGPL-3.0"
+  },
+  "hullForm": "ocean-going steam tug, riveted steel, counter stern, plumb stem",
+  "propulsion": [
+    "power"
+  ],
+  "shows": [
+    "wheelhouse",
+    "funnel",
+    "masts",
+    "towing-gear"
+  ],
+  "loaM": 46.18,
+  "beamM": 8.1,
+  "draftM": 4.8,
+  "nominal": false,
+  "fitLengthM": [
+    37,
+    58
+  ],
+  "aisType": 52
+}

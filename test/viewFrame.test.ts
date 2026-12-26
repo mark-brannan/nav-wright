@@ -160,8 +160,8 @@ const FULL = 150;
 type Pair = [string, HullSpec, number?];
 
 /** The hull a shipped mesh is drawn for: a loft's own drawing; a traced
- * vessel the sailing spec of her size (as the playground's vessels page); a
- * kit mesh the hull selectHull picks for the catalog's record of her. Benchy
+ * sailing vessel the sailing spec of her size (as the playground's vessels
+ * page); any other mesh the hull selectHull picks for its catalog record. Benchy
  * stands on every hull and is paired below. */
 function own(f: string): Pair | undefined {
   const r = meshCatalog.find((m) => m.file === f);
@@ -169,7 +169,8 @@ function own(f: string): Pair | undefined {
   const topZ = meshTopZ(r.proportions.lengthHeight);
   const loft = f.match(/^loft-(.*?)(-slender|-sheered|-highside)?\.glb$/);
   if (loft) return [f, spec(loft[1]!), topZ];
-  if (r.kind === 'traced') return [f, spec(r.loaM! < 20 ? 'sail-small' : 'sail-large'), topZ];
+  if (r.kind === 'traced' && r.propulsion.includes('sail'))
+    return [f, spec(r.loaM! < 20 ? 'sail-small' : 'sail-large'), topZ];
   const propulsion = r.propulsion.includes('sail')
     ? 'propulsion:sail'
     : r.propulsion.includes('power')
