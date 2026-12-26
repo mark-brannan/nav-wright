@@ -96,13 +96,15 @@ faceted, five flat materials, no textures.
 One base mesh per hull in `allHulls`, thirty in all (plus three variants each, below), lofted from that hull's
 own 2D drawings by [scripts/loft-hulls.mjs](scripts/loft-hulls.mjs) — the
 fallback nav-wright#44 names for hulls with no sourced mesh. Low-poly and
-faceted: three flat materials (hull, deckhouse, rig), no textures.
+faceted: flat materials (hull, deckhouse, rig, and oars where she has them), no textures.
 
 - **Source:** this repo's hull drawings in [src/hulls.tsx](src/hulls.tsx).
   The side profile gives each part's keel and deck line at every station;
   the plan outline gives the half-beam. The lowest filled shape is the hull,
   lofted through rounded sections; every other filled shape is a deckhouse,
   a box at 0.82 of the hull's half-beam; rig lines become thin spars.
+  Oars go over each side in a node of their own, marked `gear` in its glTF
+  extras, and count toward none of the hull's measurements.
 - **License:** the same as the drawings they come from, this package's.
 - **Orientation:** the Benchy convention above, so `ModelView` and
   `placeHullModel` take them unchanged — Z up, bow on local `+X`,

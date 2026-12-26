@@ -61,10 +61,13 @@ export type HullStyleDay = Pick<
 
 /** One view of a hull's mesh, projected: the silhouette and, inside it,
  *  where each of the mesh's paints is the nearest surface. SVG path data
- *  in half-length units, the hull fitted to [-1, 1], y down; fill even-odd. */
+ *  in half-length units, the hull fitted to [-1, 1], y down; fill even-odd.
+ *  `lines` are her spars, stays and oars, to stroke: the outline leaves
+ *  them out. */
 export interface MeshDrawingView {
   outline: string;
   layers: readonly { fill: string; d: string }[];
+  lines: string;
 }
 
 /** A hull's mesh in profile (from starboard, bow right) and plan (from
@@ -695,7 +698,8 @@ export function meshTransform(
 }
 
 /** One projected view: the silhouette in the hull fill, the mesh's paints
- *  over it at `paints` opacity, and the silhouette's edge in the hull stroke. */
+ *  over it at `paints` opacity, and the silhouette's edge in the hull stroke.
+ *  Her spars and oars are thin lines over it, in the rig stroke. */
 export function MeshShape({
   view,
   transform,
@@ -732,6 +736,15 @@ export function MeshShape({
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
+      {view.lines && (
+        <path
+          d={view.lines}
+          fill="none"
+          stroke="var(--rig-stroke)"
+          strokeWidth={1.25}
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
     </g>
   );
 }

@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.08 -0.2105 2.16 0.2905" width="432" height="58" data-view="profile" data-bearing="90" data-u="-1 1" data-v="0 0.1305">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.1681 -0.2487 2.2515 0.3321" width="450" height="66" data-view="profile" data-bearing="90" data-u="-1.0847 1" data-v="0 0.1653">
 <title>Dragon boat (slender), profile from starboard</title>
-<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.951 -0.07L0.78 -0.066L0.78 -0.13L0.599 -0.13L0.58 -0.129L0.58 -0.064L0.624 -0.063L-0.031 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="#3a4a60" fill-rule="evenodd"/>
-<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.951 -0.07L0.424 -0.059L-0.031 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="#6f8499" fill-rule="evenodd" stroke="#6f8499" stroke-width="0.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.952 -0.07L0.78 -0.066L0.78 -0.13L0.599 -0.13L0.58 -0.129L0.58 -0.064L0.624 -0.063L-0.032 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="#3a4a60" fill-rule="evenodd"/>
+<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.952 -0.07L0.423 -0.059L-0.032 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="#6f8499" fill-rule="evenodd" stroke="#6f8499" stroke-width="0.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
 <path d="M0.58 -0.064L0.78 -0.066L0.78 -0.13L0.58 -0.129Z" fill="#eff0ed" fill-rule="evenodd" stroke="#eff0ed" stroke-width="0.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.951 -0.07L0.78 -0.066L0.78 -0.13L0.599 -0.13L0.58 -0.129L0.58 -0.064L0.624 -0.063L-0.031 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="none" stroke="#0a1424" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-<line x1="-1.08" y1="0" x2="1.08" y2="0" stroke="#3d7fb0" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<path d="M-0.857 0L0.853 0L0.9 -0.011L1 -0.046L0.952 -0.07L0.78 -0.066L0.78 -0.13L0.599 -0.13L0.58 -0.129L0.58 -0.064L0.624 -0.063L-0.032 -0.052L-0.575 -0.061L-1 -0.071L-1 -0.036L-0.901 -0.004Z" fill="none" stroke="#0a1424" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<path d="M-0.888 -0.161L-1.082 -0.005M0.712 -0.003L0.663 -0.114M-0.652 -0.114L-0.603 -0.003M0.517 -0.113L0.566 -0.003M-0.457 -0.003L-0.506 -0.113M0.419 -0.003L0.371 -0.113M-0.36 -0.113L-0.311 -0.003M-0.165 -0.003L-0.213 -0.112M0.273 -0.003L0.225 -0.112M-0.067 -0.112L-0.019 -0.003M0.127 -0.003L0.079 -0.112" fill="none" stroke="#c4c7cb" stroke-width="1.25" vector-effect="non-scaling-stroke"/>
+<line x1="-1.1681" y1="0" x2="1.0834" y2="0" stroke="#3d7fb0" stroke-width="1" vector-effect="non-scaling-stroke"/>
 </svg>

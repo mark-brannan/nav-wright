@@ -8,6 +8,9 @@
 // pixel centres, each pixel keeps the paint of the nearest triangle, and
 // each paint's pixels are traced along their edges and simplified. Detail
 // finer than a pixel is lost, which is what a drawing at that scale shows.
+//
+// A spar, stay or oar is the exception: a thin straight bar is drawn as its
+// centreline, wherever no surface stands in front of it.
 
 /**
  * What the viewer looks from. `profile` stands abeam-or-anywhere on the
@@ -21,15 +24,20 @@ export type MeshView = { kind: 'profile'; bearing?: number } | { kind: 'plan' };
 /** A closed polygon in view-plane units: u to the viewer's right, v up. */
 export type Loop = [number, number][];
 
+/** A straight line in view-plane units. */
+export type Segment = [[number, number], [number, number]];
+
 export interface Projection {
   /** The view plane's extent of the projected mesh. */
   bounds: { u: [number, number]; v: [number, number] };
   /** The raster's pixel size, in the input's units. */
   pixel: number;
-  /** The whole silhouette. */
+  /** The silhouette of everything but the bars in `lines`. */
   outline: Loop[];
   /** Where each paint is the nearest surface, in first-seen paint order. */
   layers: { paint: number; loops: Loop[] }[];
+  /** The visible centrelines of the thin bars, by paint. */
+  lines: { paint: number; segments: Segment[] }[];
 }
 
 export interface ProjectionOptions {
@@ -42,6 +50,9 @@ export interface ProjectionOptions {
   tolerance?: number;
   /** Loops enclosing less than this many square pixels are dropped. Default 2. */
   minArea?: number;
+  /** A straight part at most this thick, in input units, is drawn as a line. Default 0.045: a
+   * loft's spar is up to 0.04 across its corners, once fitted to length 2. 0 draws every part solid. */
+  maxBar?: number;
 }
 
 type V3 = [number, number, number];
@@ -83,7 +94,18 @@ export function projectTriangles(
     v0 = Math.min(v0, pv[k]);
     v1 = Math.max(v1, pv[k]);
   }
-  if (!(u1 >= u0 && v1 >= v0)) return { bounds: { u: [0, 0], v: [0, 0] }, pixel: 0, outline: [], layers: [] };
+  if (!(u1 >= u0 && v1 >= v0))
+    return { bounds: { u: [0, 0], v: [0, 0] }, pixel: 0, outline: [], layers: [], lines: [] };
+
+  const bars = findBars(xyz, n, options.maxBar ?? 0.045)
+    .map(({ a, b, width, tris }) => {
+      const on = (p: V3): V3 => [vdot(right, p), vdot(up, p), vdot(toward, p)];
+      return { a: on(a), b: on(b), width, tris };
+    })
+    // Seen nearly end-on, a bar is a dot, and stays solid.
+    .filter(({ a, b, width }) => Math.hypot(b[0] - a[0], b[1] - a[1]) >= BAR_RATIO * width);
+  const inBar = new Uint8Array(n);
+  for (const { tris } of bars) for (const t of tris) inBar[t] = 1;
 
   const longest = Math.max(u1 - u0, v1 - v0) || 1;
   const s = Math.min(options.pixelsPerUnit ?? 800, (options.maxPixels ?? 2400) / longest);
@@ -96,10 +118,14 @@ export function projectTriangles(
   const owner = new Int32Array(W * H).fill(-1);
 
   for (let t = 0; t < n; t++) {
+    if (inBar[t]) continue;
     const a = t * 3;
-    const x0 = (pu[a] - ou) * s, y0 = (pv[a] - ov) * s;
-    const x1 = (pu[a + 1] - ou) * s, y1 = (pv[a + 1] - ov) * s;
-    const x2 = (pu[a + 2] - ou) * s, y2 = (pv[a + 2] - ov) * s;
+    const x0 = (pu[a] - ou) * s,
+      y0 = (pv[a] - ov) * s;
+    const x1 = (pu[a + 1] - ou) * s,
+      y1 = (pv[a + 1] - ov) * s;
+    const x2 = (pu[a + 2] - ou) * s,
+      y2 = (pv[a + 2] - ov) * s;
     const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
     if (Math.abs(area) < 1e-12) continue;
     const iMin = Math.max(0, Math.floor(Math.min(x0, x1, x2) - 0.5));
@@ -142,6 +168,30 @@ export function projectTriangles(
     seen.add(p);
   }
   const paints = [...seen];
+
+  const lines = new Map<number, Segment[]>();
+  for (const { a, b, tris } of bars) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * s));
+    const at = (k: number): V3 => [0, 1, 2].map((c) => a[c] + ((b[c] - a[c]) * k) / steps) as V3;
+    const clear = (k: number) => {
+      const [u, v, d] = at(k);
+      return d > depth[Math.floor((v - ov) * s) * W + Math.floor((u - ou) * s)];
+    };
+    const p = paint[tris[0]];
+    const mine = lines.get(p) ?? [];
+    lines.set(p, mine);
+    for (let k = 0; k <= steps; k++) {
+      if (!clear(k)) continue;
+      const from = k;
+      while (k < steps && clear(k + 1)) k++;
+      if (k - from < 2) continue;
+      const [[u0, v0], [u1, v1]] = [at(from), at(k)];
+      mine.push([
+        [u0, v0],
+        [u1, v1],
+      ]);
+    }
+  }
   return {
     bounds: { u: [u0, u1], v: [v0, v1] },
     pixel: 1 / s,
@@ -149,7 +199,106 @@ export function projectTriangles(
     layers: paints
       .map((p) => ({ paint: p, loops: trace((at) => painted[at] === p) }))
       .filter((l) => l.loops.length > 0),
+    lines: [...lines]
+      .map(([p, segments]) => ({ paint: p, segments: dropCovered(segments, 1.5 / s) }))
+      .filter((l) => l.segments.length > 0),
   };
+}
+
+/** `segments` without those that lie along a longer one, within `tol`: a pair
+ * of oars, one each side, falls on one line seen from abeam. */
+function dropCovered(segments: Segment[], tol: number): Segment[] {
+  const length = ([a, b]: Segment) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const off = ([x, y]: Segment[0], [a, b]: Segment) => {
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const t = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy);
+    const k = Math.min(1, Math.max(0, t));
+    return Math.hypot(x - a[0] - k * dx, y - a[1] - k * dy);
+  };
+  const kept: Segment[] = [];
+  for (const g of [...segments].sort((a, b) => length(b) - length(a)))
+    if (!kept.some((k) => off(g[0], k) < tol && off(g[1], k) < tol)) kept.push(g);
+  return kept;
+}
+
+const vdot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** A bar is at least this many times as long as it is thick. */
+const BAR_RATIO = 1.5;
+
+/** The connected parts of the mesh that are straight bars no thicker than
+ * `maxWidth`: each one's centreline, thickness and triangles. */
+function findBars(
+  xyz: ArrayLike<number>,
+  n: number,
+  maxWidth: number,
+): { a: V3; b: V3; width: number; tris: number[] }[] {
+  if (!(maxWidth > 0)) return [];
+  // Weld the triangles' corners by position, and join the triangles that share one.
+  const points: V3[] = [];
+  const parent: number[] = [];
+  const ids = new Map<string, number>();
+  const root = (i: number) => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  };
+  const corner = (k: number) => {
+    const p: V3 = [xyz[k * 3], xyz[k * 3 + 1], xyz[k * 3 + 2]];
+    const key = p.map((x) => Math.round(x * 1e5)).join();
+    let id = ids.get(key);
+    if (id === undefined) {
+      id = points.push(p) - 1;
+      parent.push(id);
+      ids.set(key, id);
+    }
+    return id;
+  };
+  const first: number[] = [];
+  for (let t = 0; t < n; t++) {
+    const [a, b, c] = [corner(t * 3), corner(t * 3 + 1), corner(t * 3 + 2)];
+    first.push(a);
+    parent[root(b)] = root(a);
+    parent[root(c)] = root(a);
+  }
+  const parts = new Map<number, { points: V3[]; tris: number[] }>();
+  const part = (i: number) => {
+    const r = root(i);
+    let p = parts.get(r);
+    if (!p) parts.set(r, (p = { points: [], tris: [] }));
+    return p;
+  };
+  points.forEach((p, i) => part(i).points.push(p));
+  first.forEach((i, t) => part(i).tris.push(t));
+
+  const out: { a: V3; b: V3; width: number; tris: number[] }[] = [];
+  for (const { points: ps, tris } of parts.values()) {
+    const mid = [0, 1, 2].map((c) => ps.reduce((m, p) => m + p[c], 0) / ps.length) as V3;
+    const rel = ps.map((p) => p.map((x, c) => x - mid[c]) as V3);
+    // The long axis: power iteration on the points' covariance, from the farthest point.
+    let axis = rel.reduce((m, p) => (vdot(p, p) > vdot(m, m) ? p : m));
+    for (let k = 0; k < 16; k++) {
+      const next: V3 = [0, 0, 0];
+      for (const p of rel) {
+        const w = vdot(p, axis);
+        for (let c = 0; c < 3; c++) next[c] += w * p[c];
+      }
+      const len = Math.hypot(...next) || 1;
+      axis = next.map((x) => x / len) as V3;
+    }
+    const along = rel.map((p) => vdot(p, axis));
+    const width =
+      2 * Math.max(...rel.map((p, i) => Math.sqrt(Math.max(0, vdot(p, p) - along[i] ** 2))));
+    const [lo, hi] = [Math.min(...along), Math.max(...along)];
+    if (width > maxWidth || hi - lo < BAR_RATIO * width) continue;
+    const at = (d: number) => mid.map((m, c) => m + d * axis[c]) as V3;
+    out.push({ a: at(lo), b: at(hi), width, tris });
+  }
+  return out;
+}
+
+/** `segments` as one SVG path, v flipped onto SVG's downward y. Stroke it. */
+export function linesPath(segments: Segment[], digits = 3): string {
+  return loopsPath(segments, digits).replace(/Z/g, '');
 }
 
 /** `loops` as one SVG path, v flipped onto SVG's downward y. Fill it even-odd. */
@@ -221,12 +370,11 @@ function traceMask(W: number, H: number, inside: (at: number) => boolean): Loop[
       const prev = loop.length ? dir[loopEdges[loopEdges.length - 1]] : -1;
       if (d !== prev) loop.push([startI[e], startJ[e]]);
       loopEdges.push(e);
-      const next = (out.get(key(startI[e] + DX[d], startJ[e] + DY[d])) ?? []).filter((x) => !used[x]);
+      const next = (out.get(key(startI[e] + DX[d], startJ[e] + DY[d])) ?? []).filter(
+        (x) => !used[x],
+      );
       e =
-        next.find((x) => dir[x] === (d + 1) % 4) ??
-        next.find((x) => dir[x] === d) ??
-        next[0] ??
-        -1;
+        next.find((x) => dir[x] === (d + 1) % 4) ?? next.find((x) => dir[x] === d) ?? next[0] ?? -1;
     }
     // The first point is a corner only if the run into it turns.
     if (loop.length > 1 && dir[loopEdges[loopEdges.length - 1]] === dir[loopEdges[0]]) loop.shift();

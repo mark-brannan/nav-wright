@@ -22,7 +22,7 @@ import { inflateSync } from 'node:zlib';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { format, resolveConfig } from 'prettier';
-import { loopsPath, projectTriangles } from '../dist/meshProjection.js';
+import { linesPath, loopsPath, projectTriangles } from '../dist/meshProjection.js';
 import { placeScene } from '../dist/sceneProfile.js';
 import { SEA_COLOR, SILHOUETTE_COLOR } from '../dist/silhouette.js';
 import { allHulls } from '../dist/hulls.js';
@@ -218,6 +218,10 @@ function svg(projection, colours, { title, view }) {
         `<path d="${loopsPath(l.loops)}" fill="${colours[l.paint]}" fill-rule="evenodd" stroke="${colours[l.paint]}" stroke-width="0.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`,
     ),
     `<path d="${outline}" fill="none" stroke="${SEA_COLOR}" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`,
+    ...projection.lines.map(
+      (l) =>
+        `<path d="${linesPath(l.segments)}" fill="none" stroke="${colours[l.paint]}" stroke-width="1.25" vector-effect="non-scaling-stroke"/>`,
+    ),
   ];
   if (profile)
     lines.push(
@@ -240,7 +244,7 @@ const VIEWS = [
 const meshFor = (hullId) => `loft-${hullId}.glb`;
 const hullIds = [...new Set(Object.values(allHulls).map((h) => h.spec.id))].sort();
 const wanted = new Set(hullIds.map(meshFor));
-/** glb -> { profile, plan }, each { outline, layers }: what meshDrawings.ts holds. */
+/** glb -> { profile, plan }, each { outline, layers, lines }: what meshDrawings.ts holds. */
 const drawn = new Map();
 
 const rows = [];
@@ -258,6 +262,7 @@ for (const glb of glbs) {
       views[suffix] = {
         outline: loopsPath(projection.outline),
         layers: projection.layers.map((l) => ({ fill: colours[l.paint], d: loopsPath(l.loops) })),
+        lines: linesPath(projection.lines.flatMap((l) => l.segments)),
       };
       drawn.set(glb, views);
     }
