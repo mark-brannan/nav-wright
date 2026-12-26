@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.14](https://github.com/mark-brannan/nav-wright/compare/v0.1.13...v0.1.14) (2026-12-26)
+
+
+### Added
+
+* **models:** a real tug, Hercules, lofted from her surveyed lines ([#231](https://github.com/mark-brannan/nav-wright/issues/231)) ([3867b83](https://github.com/mark-brannan/nav-wright/commit/3867b83aa4d08f3cd09217d55a5651e356c154d1))
+
+
+### Fixed
+
+* **hulls:** every masthead light stands on a mast ([#229](https://github.com/mark-brannan/nav-wright/issues/229)) ([ccf4fd8](https://github.com/mark-brannan/nav-wright/commit/ccf4fd89aa2a4ed1ef057904deccacd10fb06edb))
+* **hulls:** oars and thin spars back in the drawings made from the meshes ([#230](https://github.com/mark-brannan/nav-wright/issues/230)) ([bc52d90](https://github.com/mark-brannan/nav-wright/commit/bc52d9061689e67d72ca3df6de6638f568e80af6))
+* **placement:** the gear light stands astern, 2 to 6 m off, as Annex I 4 says ([#227](https://github.com/mark-brannan/nav-wright/issues/227)) ([07a9e10](https://github.com/mark-brannan/nav-wright/commit/07a9e10580a576606dfd913864c74327c6ec2c6f))
+
 ## [0.1.13](https://github.com/mark-brannan/nav-wright/compare/v0.1.12...v0.1.13) (2026-12-26)
 
 
