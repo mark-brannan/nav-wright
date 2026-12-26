@@ -57,6 +57,9 @@ function d(points: [number, number][]): string {
   );
 }
 
+/** An upright spar from `deckZ` to just over `topZ`. Annex I fixes a masthead
+ * light in metres, so it rides at another z at each length: a mast spans them
+ * all (test/mastheadMast.test.tsx). */
 function mast(fx: number, topZ: number, deckZ = 0.12): ReactElement {
   return (
     <line
@@ -795,7 +798,7 @@ const powerSmall: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.05, 0.6, 0.44)}
+      {mast(0.05, 0.78, 0.44)}
     </g>
   ),
 };
@@ -847,7 +850,7 @@ const powerLarge: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.2, 0.78, 0.5)}
+      {mast(0.2, 1.07, 0.5)}
       {mast(-0.5, 0.95, 0.62)}
     </g>
   ),
@@ -1002,6 +1005,7 @@ const trawler: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
+      {mast(-0.55, 0.95, 0.9)}
       {/* trawl warp */}
       <line
         x1={PX(-0.55)}
@@ -1070,7 +1074,7 @@ const tug: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.1, 0.6, 0.68)}
+      {mast(0.1, 1.08, 0.33)}
       {/* towing bitts + fender bow */}
       <line
         x1={PX(-0.4)}
@@ -1243,7 +1247,7 @@ const pusher: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.15, 0.95, 0.8)}
+      {mast(0.15, 1.02, 0.64)}
       {mast(-0.45, 1.08, 0.3)}
     </g>
   ),
@@ -1499,8 +1503,8 @@ const ferry: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.5, 0.9, 0.7)}
-      {mast(-0.65, 1.0, 0.56)}
+      {mast(0.5, 0.95, 0.56)}
+      {mast(-0.65, 1.17, 0.56)}
     </g>
   ),
 };
@@ -1790,7 +1794,7 @@ const cruiseShip: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.5, 1.0, 0.76)}
+      {mast(0.5, 1.0, 0.39)}
       {mast(-0.55, 1.1, 0.9)}
     </g>
   ),
@@ -1862,7 +1866,7 @@ const warship: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {/* pyramid mast */}
+      {/* pyramid mast, a pole up its middle */}
       <path
         d={`M${PX(0.08)},${PZ(0.68)} L${PX(-0.02)},${PZ(0.85) - 6} L${PX(-0.12)},${PZ(0.68)}`}
         fill="none"
@@ -1892,6 +1896,7 @@ const warship: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
+      {mast(-0.02, 0.85, 0.36)}
       {mast(-0.5, 1.0, 0.52)}
     </g>
   ),
@@ -2151,7 +2156,7 @@ const dredger: Hull = {
         stroke={rigStroke}
         strokeWidth={0.75}
       />
-      {/* aft house + mast, spud pole at the stern */}
+      {/* foremast through the gantry; aft house + mast, spud pole at the stern */}
       <path
         d={d([
           [-0.3, 0.26],
@@ -2163,7 +2168,8 @@ const dredger: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(-0.45, 0.95, 0.56)}
+      {mast(0.7, 1.05, 0.26)}
+      {mast(-0.45, 1.15, 0.56)}
       <line
         x1={PX(-0.88)}
         y1={PZ(-0.02)}
@@ -2385,6 +2391,7 @@ const fishingGear: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
+      {mast(-0.55, 0.97, 0.9)}
       {/* trawl warp to the water */}
       <line
         x1={PX(-0.55)}
@@ -2550,7 +2557,7 @@ const diveSupport: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.38, 1.02, 0.56)}
+      {mast(0.38, 1.19, 0.56)}
       {/* decompression chamber on the dive deck */}
       <path
         d={d([
@@ -2614,7 +2621,7 @@ const diveSupport: Hull = {
 /** A wing-in-ground craft on the water: a low, flat hull that is half
  *  float, half fuselage, a canopy forward, short stub wings and a T-tail.
  *  The plan outline carries the wings, so the side lights sit near the wing
- *  tips; the masthead light rides a short mast on the canopy, and 23(c)'s
+ *  tips; the masthead light rides a mast on the canopy, and 23(c)'s
  *  flashing red goes under it. */
 const wingInGround: Hull = {
   spec: {
@@ -2682,7 +2689,7 @@ const wingInGround: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.3, 0.62, 0.3)}
+      {mast(0.3, 0.94, 0.3)}
       {/* stub wing, seen edge on, and its float */}
       <path
         d={`M${PX(0.14)},${PZ(0.11)} L${PX(-0.1)},${PZ(0.13)}`}
@@ -2765,7 +2772,7 @@ const restrictedAbility: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.52, 0.94, 0.64)}
+      {mast(0.52, 1.11, 0.42)}
       {/* crane pedestal on the buoy deck */}
       <path
         d={d([
@@ -2807,7 +2814,7 @@ const restrictedAbility: Hull = {
         strokeWidth={1}
       />
       {/* after mast, on the stern */}
-      {mast(-0.5, 1.13, 0.27)}
+      {mast(-0.5, 1.18, 0.27)}
     </g>
   ),
 };
