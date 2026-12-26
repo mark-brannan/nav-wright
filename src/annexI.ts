@@ -1,6 +1,7 @@
-// Annex I heights and vertical separations, read from colregs geometry.json
-// and laid over the hand-anchored placement. Only z moves; fx and py stay
-// where the hull's anchors put them. Where geometry.json is silent for the
+// Annex I heights and separations, read from colregs geometry.json and laid
+// over the hand-anchored placement. z moves for every light; fx and py move
+// only for the lights section 4 stands off from others across the deck (the
+// 26(c)(ii) gear light, the 27(d) pairs). Where geometry.json is silent for the
 // vessel (a rule's `when` does not match, or no length is known) the hand
 // anchor stands and the light carries no `basis`. With a length, every light
 // carries `heightM`.
@@ -51,6 +52,53 @@ export function metresPerZ(lengthM: number): number {
   return (lengthM / 2) * LIGHT_Z_TO_X;
 }
 
+/** The Annex I 4 entry geometry.json keys to a rule entry: 4(a) for the
+ * 26(c)(ii) gear, 4(b) for the 27(d) sides. */
+export function directionRule(geometry: GeometryData | undefined, entry: string) {
+  return geometry?.direction_indicating?.find((e) => e.applies_to_entries?.includes(entry));
+}
+
+/** The hand position of the gear light: this far astern of the mast. */
+const GEAR_HAND_FX = 0.18;
+/** The least gap, in fx, at which a drawn light clears the mast's line in
+ * the profile (a 5 px lamp and half a 2 px mast, at 185 px per fx). */
+const MAST_CLEARANCE_FX = 0.035;
+
+/**
+ * Where the 26(c)(ii) light or shape stands: astern of the mast on the
+ * centreline, the way the fishing hull's gear is drawn. With 4(a) and a
+ * length, at the nearest distance inside its limits that clears the mast.
+ */
+export function gearStation(
+  hull: HullSpec,
+  lengthM?: number,
+  geometry?: GeometryData,
+): { fx: number; py: number } {
+  const limits = directionRule(geometry, 'rule:26c_ii')?.horizontal_from_identity_lights_m;
+  let off = GEAR_HAND_FX;
+  if (limits && lengthM !== undefined) {
+    const half = lengthM / 2;
+    off = clamp(MAST_CLEARANCE_FX, (limits.min ?? 0) / half, (limits.max ?? Infinity) / half);
+  }
+  return { fx: hull.mastX - off, py: 0 };
+}
+
+/**
+ * Where a 27(d) light or shape stands, `side` -1 for port and 1 for
+ * starboard: at the end of a yard half as long again as the half-beam, and
+ * with 4(b) and a length never nearer than its minimum.
+ */
+export function sideStation(
+  hull: HullSpec,
+  side: number,
+  lengthM?: number,
+  geometry?: GeometryData,
+): { fx: number; py: number } {
+  const min = directionRule(geometry, 'rule:27d')?.horizontal_from_ram_lights_m?.min;
+  const floor = min !== undefined && lengthM !== undefined ? min / (lengthM / 2) : 0;
+  return { fx: hull.mastX - 0.12, py: side * Math.max(hull.beam * 1.5, floor) };
+}
+
 export function applyAnnexI(
   lights: PlacedLight[],
   hull: HullSpec,
@@ -95,6 +143,8 @@ export function applyAnnexI(
   const sideOf = ofEntries(obstructionRule?.applies_to_entries);
   // 27(f): the foremast-head light and the two fore-yard lights placement.ts keys
   const mineHeads = out.filter((l) => allRound(l) && l.key.endsWith(':head'));
+  for (const l of gearLights) Object.assign(l, gearStation(hull, length, geometry));
+  for (const l of sideOf) Object.assign(l, sideStation(hull, Math.sign(l.py), length, geometry));
   const own = new Set([...anchors, ...gearLights, ...sideOf, ...mineHeads]);
   const column = out
     .filter(
