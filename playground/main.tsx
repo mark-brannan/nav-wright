@@ -45,10 +45,11 @@ import {
 import {
   BearingModelView,
   ModelView,
-  MAX_TILT,
-  MIN_TILT,
   SILHOUETTE_VARIANTS,
+  WRAP_TILT,
   defaultModelLabels,
+  thetaFor,
+  viewerAt,
 } from '../src/model.js';
 import type { SilhouetteVariant } from '../src/model.js';
 import '../src/style.css';
@@ -351,6 +352,13 @@ function Playground() {
     [profileOn, fwdTail, aftInside, aftAtLimit, aftTail],
   );
   const [tilt, setTilt] = useState(initial.tilt);
+  // Where the 3D viewer stands: past a pole, the far side of the orbit.
+  const seen = view === '3d' ? viewerAt(shownTheta, tilt) : { bearing: shownTheta, elevation: 0 };
+  // The same on the course, without the yaw: what the 2D views beside the 3D
+  // one draw, and the heading a drag on one of them sets.
+  const overPole = view === '3d' && viewerAt(theta, tilt).inverted;
+  const standing = overPole ? viewerAt(theta, tilt).bearing : theta;
+  const setStanding = overPole ? (b: number) => setTheta(thetaFor(b, tilt)) : setTheta;
   const [hullHint, setHullHint] = useState(initial.hullHint);
   // Range to her in nm; fades the hull hint (full strength at 0.5 nm and nearer)
   const [range, setRange] = useState(initial.range);
@@ -841,16 +849,16 @@ function Playground() {
               <PlanView
                 hull={hull}
                 placed={placed}
-                theta={theta}
-                onTheta={setTheta}
+                theta={standing}
+                onTheta={setStanding}
                 labels={labels}
                 time={day ? 'day' : 'night'}
                 shapes={placedShapes}
               />
               <p className="arc-readout" aria-live="polite">
                 <span className="muted">{labels.bearingThetaLabel}</span>
-                <strong>{Math.round(wrapDegrees(theta)) % 360}°</strong>
-                <span>{labels.aspect[bearingLabel(Math.round(wrapDegrees(theta)) % 360)]}</span>
+                <strong>{Math.round(wrapDegrees(standing)) % 360}°</strong>
+                <span>{labels.aspect[bearingLabel(Math.round(wrapDegrees(standing)) % 360)]}</span>
               </p>
             </div>
           </figure>
@@ -867,7 +875,7 @@ function Playground() {
             <Select value={model} options={modelNames} onChange={setModel} />
           </Field>
           <Field label="camera elevation">
-            <Range value={tilt} min={MIN_TILT} max={MAX_TILT} onChange={setTilt} />
+            <Range value={tilt} min={1 - WRAP_TILT} max={WRAP_TILT} onChange={setTilt} />
           </Field>
           <Field label="hullHint">
             <Range value={hullHint} min={0} max={1} step={0.05} onChange={setHullHint} />
@@ -1012,7 +1020,7 @@ function Playground() {
               onChange={(e) => setCompare(e.target.checked)}
             />
           </Field>
-          <p className="muted">bearing shown {shownTheta.toFixed(1)}°</p>
+          <p className="muted">bearing shown {seen.bearing.toFixed(1)}°</p>
         </fieldset>
 
         <fieldset>
@@ -1235,7 +1243,7 @@ function Playground() {
             <Range value={heel} min={-MAX_HEEL} max={MAX_HEEL} step={1} onChange={setHeel} />
           </Field>
           <p className="muted">
-            {verticalReadout(verticalSector, facts, shownTheta, view === '3d' ? tilt : 0, heel)}
+            {verticalReadout(verticalSector, facts, seen.bearing, seen.elevation, heel)}
           </p>
         </fieldset>
 
@@ -1250,7 +1258,7 @@ function Playground() {
               onChange={setFilamentBleed}
             />
           </Field>
-          <p className="muted">{bleedReadout(placed, shownTheta, filamentBleed)}</p>
+          <p className="muted">{bleedReadout(placed, seen.bearing, filamentBleed)}</p>
           <p className="muted">
             Annex I §5: a combined lantern has a single vertical filament and a very narrow
             division, so near 0°, 112.5° and 247.5° it shows both colours at once. At a division the
@@ -1305,8 +1313,8 @@ function Playground() {
           <BearingView
             hull={hull}
             placed={placed}
-            theta={theta}
-            onTheta={setTheta}
+            theta={standing}
+            onTheta={setStanding}
             hullHint={hullHint}
             range={range}
             sky={sky}
