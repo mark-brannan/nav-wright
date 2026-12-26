@@ -183,3 +183,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t201744z
 - the tug's trace sits in docs/research/sailboat-lines with the sailing vessels the tug's rudder is its own plate, not part of the lofted hull the tug's wheelhouse is where the 1997 survey found it, not as built Undo: git revert ([#231](https://github.com/mark-brannan/nav-wright/pull/231))
+
+### 20261226t213614z
+- Shenandoah mesh carries the mast and boom the survey draws from a historic photograph; stack square, flying bridge as wide as the house; boot-top 0.3 ft above the scribed waterline; sternpost plumb; navy hull as the other traced vessels Undo: edit docs/research/sailboat-lines/shenandoah.json and run npm run models ([#233](https://github.com/mark-brannan/nav-wright/pull/233))
