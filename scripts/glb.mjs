@@ -29,9 +29,11 @@ export function faceNormals(pos) {
  * `parts` maps a material name to `{ pos: number[] }`, flat xyz triangles;
  * `colours` maps the same names to [r, g, b] in 0..1. `extras`, when given,
  * lands on the scene's root node, where three's GLTFLoader exposes it as
- * `userData` (sceneProfile.ts reads `waterlineZ` from there).
+ * `userData` (sceneProfile.ts reads `waterlineZ` from there). `gear`, more
+ * parts, becomes a second node marked `gear` in its extras, which the hull's
+ * own measurements leave out (sceneProfile.ts's isGear).
  */
-export function glb(parts, id, { generator, colours, extras } = {}) {
+export function glb(parts, id, { generator, colours, extras, gear = {} } = {}) {
   const chunks = [];
   let offset = 0;
   const node = { mesh: 0, name: id };
@@ -47,7 +49,16 @@ export function glb(parts, id, { generator, colours, extras } = {}) {
     bufferViews: [],
     buffers: [],
   };
-  for (const [name, part] of Object.entries(parts)) {
+  const hasGear = Object.values(gear).some((p) => p.pos.length > 0);
+  if (hasGear) {
+    gltf.scenes[0].nodes.push(1);
+    gltf.nodes.push({ mesh: 1, name: `${id}-gear`, extras: { gear: true } });
+    gltf.meshes.push({ name: `${id}-gear`, primitives: [] });
+  }
+  for (const [mesh, name, part] of [
+    ...Object.entries(parts).map((e) => [0, ...e]),
+    ...Object.entries(gear).map((e) => [1, ...e]),
+  ]) {
     if (part.pos.length === 0) continue;
     const pos = new Float32Array(part.pos);
     const nor = faceNormals(pos);
@@ -87,7 +98,7 @@ export function glb(parts, id, { generator, colours, extras } = {}) {
       chunks.push(bytes);
       offset += bytes.length;
     }
-    gltf.meshes[0].primitives.push(prim);
+    gltf.meshes[mesh].primitives.push(prim);
   }
   gltf.buffers.push({ byteLength: offset });
   const bin = Buffer.concat(chunks.map((c) => Buffer.from(c)));

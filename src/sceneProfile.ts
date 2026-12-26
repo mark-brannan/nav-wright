@@ -13,7 +13,29 @@ import * as THREE from 'three';
 import { PROFILE_STATIONS, placeHullModel, sampleEdges, stationProfile } from './modelTransform.js';
 import type { HullSpan, StationProfile } from './modelTransform.js';
 
-/** Every mesh under `root` as one world-space triangle list: flat xyz
+/** Whether a mesh is gear worked over the side (a loft's oars, marked `gear`
+ * in its glTF extras): drawn, but no part of the hull's length, beam, deck
+ * edge or height, so it moves neither the hull nor her lights. */
+export function isGear(o: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.userData.gear) return true;
+  return false;
+}
+
+/** The bounding box of `scene` without its gear. */
+export function hullBox(scene: THREE.Object3D): THREE.Box3 {
+  scene.updateWorldMatrix(true, true);
+  const box = new THREE.Box3();
+  const part = new THREE.Box3();
+  scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || isGear(o)) return;
+    const geom = o.geometry as THREE.BufferGeometry;
+    if (!geom.boundingBox) geom.computeBoundingBox();
+    if (geom.boundingBox) box.union(part.copy(geom.boundingBox).applyMatrix4(o.matrixWorld));
+  });
+  return box;
+}
+
+/** Every mesh under `root` but its gear as one world-space triangle list: flat xyz
  * vertices and a merged index. */
 function worldMesh(root: THREE.Object3D): { xyz: Float32Array; index: number[] } {
   const chunks: Float32Array[] = [];
@@ -21,7 +43,7 @@ function worldMesh(root: THREE.Object3D): { xyz: Float32Array; index: number[] }
   let total = 0;
   const v = new THREE.Vector3();
   root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
+    if (!(o instanceof THREE.Mesh) || isGear(o)) return;
     const geom = o.geometry as THREE.BufferGeometry;
     const pos = geom.getAttribute('position');
     if (!pos) return;
@@ -91,7 +113,7 @@ export function placeScene(
   span?: HullSpan,
 ): THREE.Object3D {
   const g = scene.clone(true);
-  const raw = new THREE.Box3().setFromObject(scene);
+  const raw = hullBox(scene);
   const { waterlineZ, hullX } = modelFrame(scene);
   const { scale, rotationX, position } = placeHullModel(
     {

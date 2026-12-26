@@ -243,13 +243,14 @@ const openBoat: Hull = {
 };
 
 // Oar-powered hulls past the open boat's length, picked by length band in
-// selectHull. Oars, paddles and ornaments are drawn in the hull stroke with
-// no hull fill, so the loft (scripts/loft-hulls.mjs) reads neither as a
-// solid nor as a spar: they stay 2D detail.
+// selectHull. Ornaments are drawn in the hull stroke with no hull fill, so
+// the loft (scripts/loft-hulls.mjs) reads them neither as a solid nor as a
+// spar: they stay 2D detail. Oars and paddles carry `data-oar`, which the
+// loft reads: how far one reaches outboard for each unit it drops.
 
 /** A bank of oars seen from abeam: from the port at height `z` down to the
  * blade just under the waterline, `lead` forward of the port. */
-function oarBank(xs: number[], z: number, lead: number, width = 1): ReactElement[] {
+function oarBank(xs: number[], z: number, lead: number, reach = 1): ReactElement[] {
   return xs.map((x) => (
     <line
       key={`${x}:${z}`}
@@ -258,7 +259,8 @@ function oarBank(xs: number[], z: number, lead: number, width = 1): ReactElement
       x2={PX(x + lead)}
       y2={PZ(-0.03)}
       stroke={hullStroke}
-      strokeWidth={width}
+      strokeWidth={1}
+      data-oar={reach}
     />
   ));
 }
@@ -268,8 +270,15 @@ function stations(from: number, to: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => from + ((to - from) * i) / (n - 1));
 }
 
-/** A steering oar on the quarter, loom over the gunwale, blade below. */
-function steeringOar(fx: number, z: number, dx: number, width: number): ReactElement {
+/** A steering oar on each quarter, or the starboard one alone: loom over the
+ * gunwale, blade below. */
+function steeringOar(
+  fx: number,
+  z: number,
+  dx: number,
+  width: number,
+  side?: 'starboard',
+): ReactElement {
   return (
     <line
       x1={PX(fx)}
@@ -278,6 +287,8 @@ function steeringOar(fx: number, z: number, dx: number, width: number): ReactEle
       y2={PZ(-0.05)}
       stroke={hullStroke}
       strokeWidth={width}
+      data-oar={0.15}
+      data-oar-side={side}
     />
   );
 }
@@ -365,9 +376,9 @@ const dragonBoat: Hull = {
       {/* drum */}
       <circle cx={PX(0.72)} cy={PZ(0.13)} r={3} fill="none" stroke={hullStroke} strokeWidth={1} />
       {/* paddles, ten benches, blade entering ahead of the paddler */}
-      {oarBank(stations(0.6, -0.57, 10), 0.15, 0.06)}
+      {oarBank(stations(0.6, -0.57, 10), 0.15, 0.06, 0.4)}
       {/* steerer's sweep */}
-      {steeringOar(-0.78, 0.2, -0.24, 1.5)}
+      {steeringOar(-0.78, 0.2, -0.24, 1.5, 'starboard')}
     </g>
   ),
 };
@@ -456,7 +467,7 @@ const longship: Hull = {
       />
       {/* oars through the oar ports in the top strake */}
       {oarBank(stations(0.62, -0.62, 13), 0.15, 0.05)}
-      {steeringOar(-0.72, 0.2, -0.06, 2.5)}
+      {steeringOar(-0.72, 0.2, -0.06, 2.5, 'starboard')}
       {mast(0, 0.85, 0.15)}
       {/* yard with the sail furled on it */}
       <line

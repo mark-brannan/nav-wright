@@ -90,6 +90,28 @@ describe('projectTriangles', () => {
     expect(area(p)).toBeCloseTo(4 - 1, 2);
   });
 
+  it('draws a thin bar as its centreline, broken where a surface hides it', () => {
+    const spar = box([-1, 1], [0.49, 0.51], [-0.01, 0.01]);
+    const house = box([-0.2, 0.2], [0, 1], [0.1, 0.3]);
+    const s = scene(spar, house);
+    const p = projectTriangles(s.xyz, s.paint, { kind: 'profile' });
+    expect(area(p)).toBeCloseTo(0.4, 2); // the house alone
+    expect(p.lines.map((l) => l.paint)).toEqual([0]);
+    const runs = p.lines[0].segments.map((g) => g.map(([u]) => u).sort((a, b) => a - b));
+    runs.sort((a, b) => a[0] - b[0]);
+    expect(runs).toHaveLength(2);
+    [-1, -0.2, 0.2, 1].forEach((u, i) => expect(runs.flat()[i]).toBeCloseTo(u, 2));
+    for (const [, v] of p.lines[0].segments.flat()) expect(v).toBeCloseTo(0.5, 3);
+
+    // End-on she is a dot, and stays solid; so does everything with maxBar 0.
+    const ahead = projectTriangles(spar, Array(12).fill(0), { kind: 'profile', bearing: 0 });
+    expect(ahead.lines).toEqual([]);
+    expect(area(ahead)).toBeGreaterThan(0);
+    const solid = projectTriangles(s.xyz, s.paint, { kind: 'profile' }, { maxBar: 0 });
+    expect(solid.lines).toEqual([]);
+    expect(area(solid)).toBeCloseTo(0.4 + 1.6 * 0.02, 2);
+  });
+
   it('keeps an edge-on face out of the drawing', () => {
     const sheet = [0, 0, 0, 1, 0, 0, 0, 1, 0];
     const p = projectTriangles(sheet, [0], { kind: 'profile', bearing: 0 });
@@ -97,14 +119,26 @@ describe('projectTriangles', () => {
   });
 
   it('writes SVG paths with y down', () => {
-    expect(loopsPath([[[0, 0], [1, 0], [1, 0.5]]])).toBe('M0 0L1 0L1 -0.5Z');
+    expect(
+      loopsPath([
+        [
+          [0, 0],
+          [1, 0],
+          [1, 0.5],
+        ],
+      ]),
+    ).toBe('M0 0L1 0L1 -0.5Z');
   });
 });
 
 /** The bounds a drawing was projected over, read off its root element. */
 function svgBounds(file: string): { u: number[]; v: number[] } {
   const svg = readFileSync(`models/${file}`, 'utf8');
-  const num = (name: string) => svg.match(new RegExp(`data-${name}="([^"]+)"`))![1].split(' ').map(Number);
+  const num = (name: string) =>
+    svg
+      .match(new RegExp(`data-${name}="([^"]+)"`))![1]
+      .split(' ')
+      .map(Number);
   return { u: num('u'), v: num('v') };
 }
 
@@ -124,12 +158,19 @@ describe('shipped projections', () => {
       const stem = file.slice(0, -4);
       // Both views place the hull at length 2, so the catalog's ratios turn into spans.
       const plan = svgBounds(`${stem}-plan.svg`);
-      expect(plan.u[1] - plan.u[0]).toBeCloseTo(2 / r.proportions.lengthBeam, 2);
+      const beam = 2 / r.proportions.lengthBeam;
+      // Oars reach outboard of the hull, and a paddle's grip above it: neither
+      // is part of her beam or height.
+      const oared = /^loft-(dragon-boat|longship|trireme|tessarakonteres)/.test(stem);
+      if (oared) expect(plan.u[1] - plan.u[0]).toBeGreaterThan(beam + 0.05);
+      else expect(plan.u[1] - plan.u[0]).toBeCloseTo(beam, 2);
       // Her hull spans [-1, 1] fore and aft; spars may reach past it.
       expect(plan.v[0]).toBeLessThan(-0.995);
       expect(plan.v[1]).toBeGreaterThan(0.995);
       const profile = svgBounds(`${stem}-profile.svg`);
-      expect(profile.v[1]).toBeCloseTo(2 / r.proportions.lengthHeight, 2);
+      const height = 2 / r.proportions.lengthHeight;
+      if (oared) expect(profile.v[1]).toBeGreaterThan(height - 0.005);
+      else expect(profile.v[1]).toBeCloseTo(height, 2);
       expect(profile.u).toEqual(plan.v);
     },
   );
