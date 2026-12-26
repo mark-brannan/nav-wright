@@ -180,3 +180,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t191305z
 - masts run down through a deckhouse where the light rides below its roof dredger and buoy tender after masts raised above their lights to keep one clearly tallest mast 3D stack seating rule left as is Undo: revert the PR ([#229](https://github.com/mark-brannan/nav-wright/pull/229))
+
+### 20261226t201744z
+- the tug's trace sits in docs/research/sailboat-lines with the sailing vessels the tug's rudder is its own plate, not part of the lofted hull the tug's wheelhouse is where the 1997 survey found it, not as built Undo: git revert ([#231](https://github.com/mark-brannan/nav-wright/pull/231))
