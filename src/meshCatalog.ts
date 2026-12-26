@@ -2123,14 +2123,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 34,
     proportions: {
       lengthBeam: 3.865,
-      lengthHeight: 2.139,
+      lengthHeight: 1.858,
     },
     frame: {
       waterlineZ: 0.024,
       hullX: [-0.972, 0.98],
     },
     lights: {
-      masthead: [0.398, 1.153],
+      masthead: [0.398, 1.327],
       sidelight: [0.822, 0.491],
       stern: [-1, 0.758],
     },
@@ -2155,14 +2155,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 34,
     proportions: {
       lengthBeam: 4.233,
-      lengthHeight: 2.312,
+      lengthHeight: 1.987,
     },
     frame: {
       waterlineZ: 0.024,
       hullX: [-0.972, 0.98],
     },
     lights: {
-      masthead: [0.398, 1.067],
+      masthead: [0.398, 1.241],
       sidelight: [0.823, 0.428],
       stern: [-1, 0.759],
     },
@@ -2187,14 +2187,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 34,
     proportions: {
       lengthBeam: 5.556,
-      lengthHeight: 2.35,
+      lengthHeight: 2.016,
     },
     frame: {
       waterlineZ: 0.008,
       hullX: [-0.972, 0.98],
     },
     lights: {
-      masthead: [0.398, 1.05],
+      masthead: [0.398, 1.224],
       sidelight: [0.822, 0.375],
       stern: [-1, 0.696],
     },
@@ -2219,14 +2219,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 34,
     proportions: {
       lengthBeam: 4.445,
-      lengthHeight: 2.271,
+      lengthHeight: 1.957,
     },
     frame: {
       waterlineZ: 0,
       hullX: [-0.972, 0.98],
     },
     lights: {
-      masthead: [0.398, 1.086],
+      masthead: [0.398, 1.26],
       sidelight: [0.822, 0.401],
       stern: [-1, 0.699],
     },
@@ -2375,14 +2375,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 33,
     proportions: {
       lengthBeam: 3.659,
-      lengthHeight: 2.423,
+      lengthHeight: 2.028,
     },
     frame: {
       waterlineZ: 0.025,
       hullX: [-0.97, 1.05],
     },
     lights: {
-      masthead: [-0.474, 1.018],
+      masthead: [-0.474, 1.216],
       sidelight: [0.838, 0.308],
       stern: [-1, 0.763],
     },
@@ -2407,14 +2407,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 33,
     proportions: {
       lengthBeam: 4.007,
-      lengthHeight: 2.554,
+      lengthHeight: 2.12,
     },
     frame: {
       waterlineZ: 0.022,
       hullX: [-0.97, 1.05],
     },
     lights: {
-      masthead: [-0.473, 0.966],
+      masthead: [-0.473, 1.164],
       sidelight: [0.838, 0.277],
       stern: [-1, 0.733],
     },
@@ -2439,14 +2439,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 33,
     proportions: {
       lengthBeam: 5.26,
-      lengthHeight: 2.49,
+      lengthHeight: 2.075,
     },
     frame: {
       waterlineZ: -0.023,
       hullX: [-0.97, 1.05],
     },
     lights: {
-      masthead: [-0.473, 0.991],
+      masthead: [-0.473, 1.189],
       sidelight: [0.836, 0.277],
       stern: [-1, 0.733],
     },
@@ -2471,14 +2471,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 33,
     proportions: {
       lengthBeam: 4.208,
-      lengthHeight: 2.447,
+      lengthHeight: 2.045,
     },
     frame: {
       waterlineZ: -0.023,
       hullX: [-0.97, 1.05],
     },
     lights: {
-      masthead: [-0.473, 1.008],
+      masthead: [-0.473, 1.206],
       sidelight: [0.836, 0.285],
       stern: [-1, 0.741],
     },
@@ -2503,14 +2503,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 60,
     proportions: {
       lengthBeam: 3.823,
-      lengthHeight: 2.205,
+      lengthHeight: 1.905,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.95, 0.98],
     },
     lights: {
-      masthead: [-0.677, 1.119],
+      masthead: [-0.677, 1.295],
       sidelight: [0.824, 0.421],
       stern: [-1, 0.406],
     },
@@ -2535,14 +2535,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 60,
     proportions: {
       lengthBeam: 4.187,
-      lengthHeight: 2.339,
+      lengthHeight: 2.004,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.95, 0.98],
     },
     lights: {
-      masthead: [-0.677, 1.055],
+      masthead: [-0.677, 1.231],
       sidelight: [0.824, 0.362],
       stern: [-1, 0.365],
     },
@@ -2567,14 +2567,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 60,
     proportions: {
       lengthBeam: 5.496,
-      lengthHeight: 2.472,
+      lengthHeight: 2.101,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.95, 0.98],
     },
     lights: {
-      masthead: [-0.677, 0.998],
+      masthead: [-0.677, 1.174],
       sidelight: [0.823, 0.294],
       stern: [-1, 0.283],
     },
@@ -2599,14 +2599,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 60,
     proportions: {
       lengthBeam: 4.396,
-      lengthHeight: 2.429,
+      lengthHeight: 2.07,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.95, 0.98],
     },
     lights: {
-      masthead: [-0.677, 1.016],
+      masthead: [-0.677, 1.192],
       sidelight: [0.823, 0.309],
       stern: [-1, 0.291],
     },
@@ -2631,14 +2631,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 3.877,
-      lengthHeight: 2.542,
+      lengthHeight: 2.283,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.98, 0.97],
     },
     lights: {
-      masthead: [-0.547, 0.97],
+      masthead: [-0.546, 1.08],
       sidelight: [0.552, 0.425],
       stern: [-1, 0.241],
     },
@@ -2663,14 +2663,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 4.246,
-      lengthHeight: 2.674,
+      lengthHeight: 2.389,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.98, 0.97],
     },
     lights: {
-      masthead: [-0.547, 0.922],
+      masthead: [-0.547, 1.032],
       sidelight: [0.552, 0.351],
       stern: [-1, 0.2],
     },
@@ -2695,14 +2695,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 5.573,
-      lengthHeight: 2.702,
+      lengthHeight: 2.411,
     },
     frame: {
       waterlineZ: 0,
       hullX: [-0.98, 0.97],
     },
     lights: {
-      masthead: [-0.547, 0.913],
+      masthead: [-0.546, 1.023],
       sidelight: [0.552, 0.343],
       stern: [-1, 0.184],
     },
@@ -2727,14 +2727,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 4.459,
-      lengthHeight: 2.642,
+      lengthHeight: 2.364,
     },
     frame: {
       waterlineZ: -0.006,
       hullX: [-0.98, 0.97],
     },
     lights: {
-      masthead: [-0.547, 0.934],
+      masthead: [-0.546, 1.044],
       sidelight: [0.552, 0.372],
       stern: [-1, 0.187],
     },
@@ -3391,14 +3391,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 3.702,
-      lengthHeight: 2.247,
+      lengthHeight: 2.02,
     },
     frame: {
       waterlineZ: 0.041,
       hullX: [-0.9, 0.97],
     },
     lights: {
-      masthead: [-0.559, 1.098],
+      masthead: [0.189, 1.221],
       sidelight: [0.826, 0.416],
       stern: [-1, 0.377],
     },
@@ -3423,14 +3423,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 4.054,
-      lengthHeight: 2.391,
+      lengthHeight: 2.171,
     },
     frame: {
       waterlineZ: 0.041,
       hullX: [-0.9, 0.97],
     },
     lights: {
-      masthead: [-0.559, 1.032],
+      masthead: [0.189, 1.136],
       sidelight: [0.826, 0.359],
       stern: [-1, 0.347],
     },
@@ -3455,14 +3455,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 5.321,
-      lengthHeight: 2.501,
+      lengthHeight: 2.229,
     },
     frame: {
       waterlineZ: 0.041,
       hullX: [-0.9, 0.97],
     },
     lights: {
-      masthead: [-0.559, 0.986],
+      masthead: [0.189, 1.107],
       sidelight: [0.825, 0.292],
       stern: [-1, 0.264],
     },
@@ -3487,14 +3487,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 4.257,
-      lengthHeight: 2.453,
+      lengthHeight: 2.175,
     },
     frame: {
       waterlineZ: 0.041,
       hullX: [-0.9, 0.97],
     },
     lights: {
-      masthead: [-0.559, 1.005],
+      masthead: [0.189, 1.134],
       sidelight: [0.825, 0.307],
       stern: [-1, 0.269],
     },
@@ -3519,14 +3519,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 3.576,
-      lengthHeight: 3.338,
+      lengthHeight: 2.627,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.85, 0.95],
     },
     lights: {
-      masthead: [0.013, 0.739],
+      masthead: [0.013, 0.939],
       sidelight: [0.52, 0.341],
       stern: [-1, 0.314],
     },
@@ -3551,14 +3551,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 3.916,
-      lengthHeight: 3.7,
+      lengthHeight: 2.846,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.85, 0.95],
     },
     lights: {
-      masthead: [0.013, 0.667],
+      masthead: [0.013, 0.867],
       sidelight: [0.52, 0.279],
       stern: [-1, 0.291],
     },
@@ -3583,14 +3583,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 5.14,
-      lengthHeight: 3.833,
+      lengthHeight: 2.924,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.85, 0.95],
     },
     lights: {
-      masthead: [0.013, 0.644],
+      masthead: [0.013, 0.844],
       sidelight: [0.52, 0.239],
       stern: [-1, 0.22],
     },
@@ -3615,14 +3615,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 37,
     proportions: {
       lengthBeam: 4.112,
-      lengthHeight: 3.7,
+      lengthHeight: 2.846,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.85, 0.95],
     },
     lights: {
-      masthead: [0.013, 0.667],
+      masthead: [0.013, 0.867],
       sidelight: [0.52, 0.257],
       stern: [-1, 0.224],
     },
@@ -3774,14 +3774,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     fitLengthM: [30, 100],
     proportions: {
       lengthBeam: 3.758,
-      lengthHeight: 1.939,
+      lengthHeight: 1.862,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.92, 0.98],
     },
     lights: {
-      masthead: [-0.545, 1.272],
+      masthead: [0.528, 1.325],
       sidelight: [0.822, 0.57],
       stern: [-1, 0.339],
     },
@@ -3805,14 +3805,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     fitLengthM: [30, 100],
     proportions: {
       lengthBeam: 4.116,
-      lengthHeight: 2.018,
+      lengthHeight: 1.934,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.92, 0.98],
     },
     lights: {
-      masthead: [-0.545, 1.223],
+      masthead: [-0.545, 1.275],
       sidelight: [0.821, 0.496],
       stern: [-1, 0.338],
     },
@@ -3836,14 +3836,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     fitLengthM: [30, 100],
     proportions: {
       lengthBeam: 5.402,
-      lengthHeight: 2.098,
+      lengthHeight: 2.008,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.92, 0.98],
     },
     lights: {
-      masthead: [-0.545, 1.176],
+      masthead: [-0.545, 1.229],
       sidelight: [0.822, 0.409],
       stern: [-1, 0.239],
     },
@@ -3867,14 +3867,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     fitLengthM: [30, 100],
     proportions: {
       lengthBeam: 4.322,
-      lengthHeight: 2.074,
+      lengthHeight: 1.986,
     },
     frame: {
       waterlineZ: 0.032,
       hullX: [-0.92, 0.98],
     },
     lights: {
-      masthead: [-0.545, 1.189],
+      masthead: [-0.545, 1.242],
       sidelight: [0.822, 0.427],
       stern: [-1, 0.233],
     },
@@ -4679,14 +4679,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 3.813,
-      lengthHeight: 2.534,
+      lengthHeight: 2.318,
     },
     frame: {
       waterlineZ: 0.041,
       hullX: [-0.96, 0.96],
     },
     lights: {
-      masthead: [-0.553, 0.973],
+      masthead: [-0.56, 1.064],
       sidelight: [0.556, 0.399],
       stern: [-1, 0.256],
     },
@@ -4711,14 +4711,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 4.176,
-      lengthHeight: 2.67,
+      lengthHeight: 2.43,
     },
     frame: {
       waterlineZ: 0.041,
       hullX: [-0.96, 0.96],
     },
     lights: {
-      masthead: [-0.56, 0.924],
+      masthead: [-0.56, 1.015],
       sidelight: [0.556, 0.328],
       stern: [-1, 0.243],
     },
@@ -4743,14 +4743,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 5.481,
-      lengthHeight: 2.716,
+      lengthHeight: 2.469,
     },
     frame: {
       waterlineZ: 0.014,
       hullX: [-0.96, 0.96],
     },
     lights: {
-      masthead: [-0.56, 0.908],
+      masthead: [-0.56, 0.999],
       sidelight: [0.556, 0.314],
       stern: [-1, 0.191],
     },
@@ -4775,14 +4775,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 30,
     proportions: {
       lengthBeam: 4.385,
-      lengthHeight: 2.661,
+      lengthHeight: 2.423,
     },
     frame: {
       waterlineZ: 0.01,
       hullX: [-0.96, 0.96],
     },
     lights: {
-      masthead: [-0.56, 0.927],
+      masthead: [-0.56, 1.018],
       sidelight: [0.556, 0.34],
       stern: [-1, 0.186],
     },
@@ -4935,14 +4935,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 52,
     proportions: {
       lengthBeam: 3.56,
-      lengthHeight: 2.763,
+      lengthHeight: 1.94,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.86, 0.94],
     },
     lights: {
-      masthead: [0.349, 0.893],
+      masthead: [0.08, 1.271],
       sidelight: [0.709, 0.481],
       stern: [-1, 0.333],
     },
@@ -4967,14 +4967,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 52,
     proportions: {
       lengthBeam: 3.899,
-      lengthHeight: 3.522,
+      lengthHeight: 2.094,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.86, 0.94],
     },
     lights: {
-      masthead: [0.348, 0.7],
+      masthead: [0.08, 1.178],
       sidelight: [0.709, 0.406],
       stern: [-1, 0.32],
     },
@@ -4999,14 +4999,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 52,
     proportions: {
       lengthBeam: 5.118,
-      lengthHeight: 3.742,
+      lengthHeight: 2.149,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.86, 0.94],
     },
     lights: {
-      masthead: [0.342, 0.659],
+      masthead: [0.08, 1.148],
       sidelight: [0.709, 0.337],
       stern: [-1, 0.228],
     },
@@ -5031,14 +5031,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 52,
     proportions: {
       lengthBeam: 4.094,
-      lengthHeight: 3.581,
+      lengthHeight: 2.094,
     },
     frame: {
       waterlineZ: 0.049,
       hullX: [-0.86, 0.94],
     },
     lights: {
-      masthead: [0.348, 0.689],
+      masthead: [0.08, 1.178],
       sidelight: [0.709, 0.358],
       stern: [-1, 0.229],
     },
@@ -5191,14 +5191,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 20,
     proportions: {
       lengthBeam: 2.783,
-      lengthHeight: 3.125,
+      lengthHeight: 2.343,
     },
     frame: {
       waterlineZ: 0.016,
       hullX: [-0.96, 0.96],
     },
     lights: {
-      masthead: [-0.749, 0.789],
+      masthead: [0.325, 1.053],
       sidelight: [0.21, 0.235],
       stern: [-1, 0.789],
     },
@@ -5223,14 +5223,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 20,
     proportions: {
       lengthBeam: 3.049,
-      lengthHeight: 3.182,
+      lengthHeight: 2.458,
     },
     frame: {
       waterlineZ: 0.016,
       hullX: [-0.961, 0.96],
     },
     lights: {
-      masthead: [-0.748, 0.775],
+      masthead: [0.325, 1.003],
       sidelight: [0.21, 0.185],
       stern: [-1, 0.775],
     },
@@ -5255,14 +5255,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 20,
     proportions: {
       lengthBeam: 4.001,
-      lengthHeight: 3.413,
+      lengthHeight: 2.506,
     },
     frame: {
       waterlineZ: 0.016,
       hullX: [-0.96, 0.96],
     },
     lights: {
-      masthead: [-0.75, 0.723],
+      masthead: [0.325, 0.984],
       sidelight: [0.21, 0.17],
       stern: [-1, 0.723],
     },
@@ -5287,14 +5287,14 @@ export const meshCatalog: readonly MeshRecord[] = [
     aisType: 20,
     proportions: {
       lengthBeam: 3.2,
-      lengthHeight: 3.408,
+      lengthHeight: 2.467,
     },
     frame: {
       waterlineZ: 0.016,
       hullX: [-0.96, 0.96],
     },
     lights: {
-      masthead: [-0.75, 0.724],
+      masthead: [0.325, 1],
       sidelight: [0.21, 0.186],
       stern: [-1, 0.724],
     },
