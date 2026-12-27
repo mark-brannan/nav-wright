@@ -204,3 +204,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t215341z
 - goldens history: shared as a reusable workflow in mark-brannan/.github with a caller in nav-wright; this replaces the earlier call to copy the script Undo: revert both PRs ([#239](https://github.com/mark-brannan/nav-wright/pull/239))
+
+### 20261227t215645z
+- Holding-branch previews: prefix hold/, at most four previews, copied into nav-wright rather than a shared workflow, no delete trigger Undo: one follow-up PR in nav-wright ([#240](https://github.com/mark-brannan/nav-wright/pull/240))
