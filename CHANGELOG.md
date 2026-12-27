@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.15](https://github.com/mark-brannan/nav-wright/compare/v0.1.14...v0.1.15) (2026-12-27)
+
+
+### Added
+
+* **bearing-model:** tilt past the pole in the bearing view's own orbit rig ([#117](https://github.com/mark-brannan/nav-wright/issues/117)) ([#214](https://github.com/mark-brannan/nav-wright/issues/214)) ([e9f3b95](https://github.com/mark-brannan/nav-wright/commit/e9f3b958a9c0c30c904967005afd4177dda0ba0a))
+
 ## [0.1.14](https://github.com/mark-brannan/nav-wright/compare/v0.1.13...v0.1.14) (2026-12-27)
 
 
