@@ -195,3 +195,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t130536z
 - The profile keeps the frame grown for her lights by day too, so she keeps her size between day and night. Undo: pass no lights to frameHolding by day in src/ProfileView.tsx ([#237](https://github.com/mark-brannan/nav-wright/pull/237))
+
+### 20261227t211434z
+- With no length stated the gear cone and the 27(d) shapes drop the Annex I 4 citation; they do not move to 2 m on the assumed hull Undo: directionBasis in src/shapes.ts ([#238](https://github.com/mark-brannan/nav-wright/pull/238))
