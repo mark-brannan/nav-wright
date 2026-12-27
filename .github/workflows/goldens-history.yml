@@ -16,8 +16,7 @@ permissions:
 
 jobs:
   goldens-history:
-    uses: mark-brannan/.github/.github/workflows/goldens-history.yml@claude/goldens-history
+    uses: mark-brannan/.github/.github/workflows/goldens-history.yml@main
     with:
       n: ${{ inputs.n }}
       golden-dir: goldens/
-      engine-ref: claude/goldens-history # temporary, until the shared workflow is on main
