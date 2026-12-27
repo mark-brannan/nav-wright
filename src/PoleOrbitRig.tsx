@@ -4,7 +4,7 @@
 // (tilt.ts), seats the camera from them with its up along the tilt's great
 // circle (orbitUp), and drags them directly, so the camera goes over her and
 // carries on. It goes past a pole only while `tilt` does: a parent that clamps
-// the tilt, or takes none, gets an orbit that stops at the pole. Rotate and zoom only: the bearing view never pans, the orbit
+// the tilt gets an orbit that stops at the pole. Rotate and zoom only: the bearing view never pans, the orbit
 // centre is pinned to the vessel.
 
 import { useEffect, useRef } from 'react';

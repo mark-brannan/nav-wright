@@ -66,7 +66,7 @@ export function BearingModelView({
   facts,
   theta,
   onTheta,
-  tilt = DEFAULT_TILT,
+  tilt: tiltProp = DEFAULT_TILT,
   onTilt,
   hullHint,
   range,
@@ -127,7 +127,9 @@ export function BearingModelView({
   /** Camera elevation, degrees, wrapping like theta (tilt.ts): 0 at the
    *  waterline, 90 straight down, and past it on over her, upside down,
    *  to 180 at the far waterline. Only past a pole does it change which
-   *  lights show: arcs are horizontal. With `verticalSector` it dims them. */
+   *  lights show: arcs are horizontal. With `verticalSector` it dims them.
+   *  Without `onTilt` it is where the view starts, and a drag goes on from
+   *  there; with it, a parent that clamps the tilt stops the orbit there. */
   tilt?: number;
   onTilt?: (t: number) => void;
   /** Hull visibility, 0 (lights only) .. 1 (plain to see); range fades it further. */
@@ -270,6 +272,12 @@ export function BearingModelView({
   controls?: boolean;
 }): ReactElement {
   const [modelFailed, setModelFailed] = useState(false);
+  // With no onTilt to answer a drag, the view keeps the tilt itself, from the
+  // prop on, so the dial and the lights still read where the camera stands.
+  const [own, setOwn] = useState({ from: tiltProp, tilt: tiltProp });
+  if (!Object.is(own.from, tiltProp)) setOwn({ from: tiltProp, tilt: tiltProp });
+  const tilt = onTilt ? tiltProp : own.tilt;
+  const takeTilt = onTilt ?? ((t: number) => setOwn({ from: tiltProp, tilt: t }));
   // The silhouette is drawn from the waterline's level, so its elevation is 0.
   const viewTilt = silhouette ? 0 : tilt;
   const view = viewerAt(theta, viewTilt);
@@ -462,7 +470,7 @@ export function BearingModelView({
               theta={theta}
               onTheta={onTheta}
               tilt={tilt}
-              onTilt={onTilt}
+              onTilt={takeTilt}
               hull={hull.spec}
               topZ={mesh ? meshTopZ(mesh.proportions.lengthHeight) : undefined}
               inViewAt={bearing}
