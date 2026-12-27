@@ -10,8 +10,6 @@ on:
         description: "How many of the latest golden-touching commits to walk"
         type: string
         default: "20"
-  push: # temporary: registers the workflow so the branch can be dispatched; removed before review
-    branches: [claude/golden-history]
 
 permissions:
   contents: read
