@@ -1,0 +1,22 @@
+name: preview-relay
+
+# A push to a holding branch (hold/<name>) asks pages.yml to rebuild the site
+# with that branch's playground in it, at <site>/preview/<name>/. This does
+# nothing itself: pages.yml runs on its completion (workflow_run), and such a
+# run executes main's pages.yml on main's ref. The github-pages environment
+# takes deployments from main only, so a deploy started by the push itself,
+# on hold/<name>, would be refused.
+#
+# The prefix is also PREFIX in .github/scripts/preview-branches.mjs and the
+# filter and gate in pages.yml; change them together.
+on:
+  push:
+    branches: ['hold/**']
+
+permissions: {}
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "$GITHUB_REF_NAME is at $GITHUB_SHA; pages.yml rebuilds the site with its preview"

@@ -254,6 +254,10 @@ from a git ref via `prepare`, which is how the `github:` pin above works.
 
 `npm run dev` opens the playground: every hull in every view, with each prop as a control.
 The latest `main` is hosted at <https://mark-brannan.github.io/nav-wright/>.
+To see a branch live before merging it, push it as `hold/<name>`: it is served
+at `https://mark-brannan.github.io/nav-wright/preview/<name>/` until its PR is
+merged, or until the next deploy after it is deleted. The branch needs
+`preview-relay.yml`, and the four freshest are shown.
 
 `npm run render` builds the playground and photographs every scene in
 `playground/namedScenes.json` in headless Chromium, WebGL included: one PNG
