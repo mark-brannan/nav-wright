@@ -43,7 +43,7 @@ const DIR = join(
 const LOFT = { canoeDepth: 0.4, keelTop: 0.55, keelBottom: 0.3, bilge: 2.4, fullness: 0.7 };
 const STATIONS = 48;
 /** Rig entries drawn as spars or posts; the rest are wire. Masts are the keys ending in "mast". */
-const SPAR = /(mast|boom|bowsprit|boomkin|gaff|yard|bitt|beam)$/i;
+const SPAR = /(mast|boom|bowsprit|boomkin|gaff|yard|bitt|beam|staff)$/i;
 const MAST = /mast$/i;
 const SECTION = 28;
 /** With paintLine, the samples of a section above the boot-top. */
@@ -519,10 +519,11 @@ function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
     const hex = base.match(/\w\w/g).map((h) => Math.round(parseInt(h, 16) * k));
     return `rgb(${hex.join(',')})`;
   };
-  const push = (pts, base) => {
+  const push = (pts, base, behind = 0) => {
     const p = pts.map(cam);
     const wet = pts.reduce((s, q) => s + q[2], 0) / pts.length < 0;
-    faces.push({ d: p.reduce((s, q) => s + q[2], 0) / p.length, p, fill: shade(pts, base), wet });
+    const d = p.reduce((s, q) => s + q[2], 0) / p.length + behind;
+    faces.push({ d, p, fill: shade(pts, base), wet });
   };
   for (const side of [1, -1]) {
     for (let i = 0; i < rings.length - 1; i++) {
@@ -553,6 +554,9 @@ function loftSvg(m, { yaw = -0.62, pitch = 0.32 } = {}) {
   // would let it through.
   for (const t of m.tiers)
     for (const [q, part, under] of tierQuads(t)) if (!under) push(q, C[part]);
+  // The wheels hang under the deck, so they sort a little behind its edge.
+  for (const [a, b, w] of paddleBars(m)) for (const q of barQuads(a, b, w)) push(q, C.rig, 6);
+  for (const [a, b, w] of postBars(m)) for (const q of barQuads(a, b, w)) push(q, C.house);
   for (const q of bulwarkQuads(m)) push(q, C.topsides);
   for (const q of m.funnels.flatMap((fn) => funnelQuads(fn))) push(q, C.rig);
   // Each house as a lofted box.
@@ -800,6 +804,12 @@ function paddleBars(m) {
   return bars;
 }
 
+/** The posts between the decks, each side, as [foot, head, half-width] bars. */
+const postBars = (m) =>
+  m.posts.flatMap(({ foot, head, out }) =>
+    [1, -1].map((s) => [[foot[0], s * out, foot[1]], [head[0], s * out, head[1]], 0.3]),
+  );
+
 /** A funnel as quads and a flat top: a cylinder about its raked axis. */
 function funnelQuads({ axis: [a, b], r }, n = 16) {
   const ring = ([x, z]) =>
@@ -822,11 +832,11 @@ const MESH = {
   rig: [0.35, 0.39, 0.44],
 };
 
-/** A box of half-width w along the segment A..B, both 3D points in feet. */
-function bar(part, A, B, w) {
+/** A box of half-width w along the segment A..B, both 3D points in feet, as quads. */
+function barQuads(A, B, w) {
   const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
   const len = Math.hypot(...d);
-  if (len < 1e-6) return;
+  if (len < 1e-6) return [];
   const u = d.map((c) => c / len);
   // Two unit vectors across the bar: athwartships when it lies in the
   // centreline plane, else whatever is perpendicular.
@@ -850,9 +860,13 @@ function bar(part, A, B, w) {
     ].map(([sa, sb]) => P.map((c, k) => c + sa * a[k] + sb * b[k]));
   const ra = ring(A);
   const rb = ring(B);
-  for (let k = 0; k < 4; k++) part.quad(ra[k], rb[k], rb[(k + 1) % 4], ra[(k + 1) % 4]);
-  part.quad(ra[3], ra[2], ra[1], ra[0]);
-  part.quad(rb[0], rb[1], rb[2], rb[3]);
+  const sides = ra.map((p, k) => [p, rb[k], rb[(k + 1) % 4], ra[(k + 1) % 4]]);
+  return [...sides, [...ra].reverse(), rb];
+}
+
+/** The same box, into a mesh part. */
+function bar(part, A, B, w) {
+  for (const q of barQuads(A, B, w)) part.quad(...q);
 }
 
 class Part {
@@ -940,9 +954,7 @@ function loftGlb(m) {
   for (const q of rudderQuads(m)) parts.bottom.quad(...q);
   for (const t of m.tiers) for (const [q, part] of tierQuads(t)) parts[part].quad(...q);
   for (const [a, b, w] of paddleBars(m)) bar(parts.rig, a, b, w);
-  for (const { foot, head, out } of m.posts)
-    for (const s of [1, -1])
-      bar(parts.house, [foot[0], s * out, foot[1]], [head[0], s * out, head[1]], 0.3);
+  for (const [a, b, w] of postBars(m)) bar(parts.house, a, b, w);
   for (const q of bulwarkQuads(m)) parts.topsides.quad(...q);
   for (const q of m.funnels.flatMap((fn) => funnelQuads(fn))) parts.rig.quad(...q);
   // `profile.staffs` names the rig's flagstaffs: gear, so that no light is

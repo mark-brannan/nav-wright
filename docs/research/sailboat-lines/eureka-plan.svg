@@ -30,7 +30,5 @@
 <circle cx="180.25" cy="48.93" r="3.31" fill="#5a6470" stroke="#1d2733" stroke-width="0.4"/>
 <circle cx="77.22" cy="48.93" r="1.75" fill="#5a6470"/>
 <circle cx="240.36" cy="48.93" r="1.75" fill="#5a6470"/>
-<circle cx="21.25" cy="48.93" r="1.75" fill="#5a6470"/>
-<circle cx="297.76" cy="48.93" r="1.75" fill="#5a6470"/>
 <text x="9.98" y="104.86" font-size="5.49" fill="#1d2733">plan, traced. Beam 77.9 ft traced (78 spec); dashed blue = loft waterline</text>
 </svg>
