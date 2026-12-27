@@ -12,7 +12,15 @@ import { selectHull } from '../src/hulls.js';
 import { VIEW_FRAME, orbitCamera, orbitPosition } from '../src/modelTransform.js';
 import type { PlacedLight } from '../src/placement.js';
 import { TiltControl } from '../src/TiltControl.js';
-import { DEFAULT_TILT, thetaFor, viewerAt, wrapTilt } from '../src/tilt.js';
+import {
+  DEFAULT_TILT,
+  MAX_TILT,
+  MIN_TILT,
+  dragTilt,
+  thetaFor,
+  viewerAt,
+  wrapTilt,
+} from '../src/tilt.js';
 
 describe('wrapTilt', () => {
   it.each([
@@ -33,6 +41,49 @@ describe('wrapTilt', () => {
   it('reads nonsense as the default', () => {
     expect(wrapTilt(NaN)).toBe(DEFAULT_TILT);
     expect(wrapTilt(Infinity)).toBe(DEFAULT_TILT);
+  });
+});
+
+describe('dragTilt', () => {
+  /** Drag in steps of `by`, the parent answering each report with `take`. */
+  const drag = (from: number, by: number, steps: number, take: (t: number) => number) => {
+    let seated = from;
+    let shown = from;
+    const seen: { seated: number; shown: number }[] = [];
+    for (let i = 0; i < steps; i++) {
+      const next = dragTilt(seated, by, shown);
+      seated = next.tilt;
+      shown = take(next.ask ?? Math.round(next.tilt));
+      // A tilt the rig did not report re-seats it, as its effect does.
+      if (next.ask !== undefined && shown === next.ask) seated = shown;
+      seen.push({ seated, shown });
+    }
+    return seen;
+  };
+  const clamp = (t: number) => Math.min(MAX_TILT, Math.max(MIN_TILT, t));
+
+  it.each([0.3, 7, -0.3, -7])('goes over the pole for a parent that takes it, by %s', (by) => {
+    const seen = drag(Math.sign(by) * 80, by, 60, (t) => t);
+    expect(viewerAt(0, seen.at(-1)!.seated).inverted).toBe(true);
+  });
+
+  it.each([0.3, 7, -0.3, -7])('stops at the pole for a parent that clamps, by %s', (by) => {
+    for (const { seated, shown } of drag(Math.sign(by) * 80, by, 60, clamp)) {
+      expect(viewerAt(0, seated).inverted).toBe(false);
+      expect(Math.abs(seated - shown)).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it('stops at the pole for a parent that takes no tilt', () => {
+    expect(drag(80, 7, 60, () => DEFAULT_TILT).at(-1)!.seated).toBe(MAX_TILT);
+  });
+
+  it('comes back from a held pole at once', () => {
+    expect(dragTilt(90, -5, 90)).toEqual({ tilt: 85 });
+  });
+
+  it('crosses the far waterline without holding', () => {
+    expect(dragTilt(179, 2, 179)).toEqual({ tilt: -179 });
   });
 });
 

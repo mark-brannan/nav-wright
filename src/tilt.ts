@@ -58,3 +58,16 @@ export function thetaFor(bearing: number, tilt: number): number {
   const heading = viewerAt(0, tilt).inverted ? bearing + 180 : bearing;
   return ((heading % 360) + 360) % 360;
 }
+
+/** A drag of `by` degrees from an orbit at `from`, while the parent shows
+ * `shown`: the tilt to seat, and the tilt to ask the parent for when the
+ * drag is held at a pole. The orbit goes past a pole only once `shown` is past
+ * one, so a parent that clamps, or takes no tilt, never sees the camera on a
+ * side its own number does not say. */
+export function dragTilt(from: number, by: number, shown: number): { tilt: number; ask?: number } {
+  const want = wrapTilt(from + by);
+  if (!viewerAt(0, want).inverted || viewerAt(0, shown).inverted) return { tilt: want };
+  const side = Math.sign(want);
+  // At least a whole degree past, so a slow drag gets over too.
+  return { tilt: side * MAX_TILT, ask: side * Math.max(MAX_TILT + 1, Math.round(Math.abs(want))) };
+}

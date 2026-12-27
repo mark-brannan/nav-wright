@@ -3,14 +3,15 @@
 // keeps the orbit as two numbers, theta and a tilt that wraps like theta
 // (tilt.ts), seats the camera from them with its up along the tilt's great
 // circle (orbitUp), and drags them directly, so the camera goes over her and
-// carries on. Rotate and zoom only: the bearing view never pans, the orbit
+// carries on. It goes past a pole only while `tilt` does: a parent that clamps
+// the tilt, or takes none, gets an orbit that stops at the pole. Rotate and zoom only: the bearing view never pans, the orbit
 // centre is pinned to the vessel.
 
 import { useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { VIEW_FRAME, orbitCamera } from './modelTransform.js';
 import { nearDegree, wrapDegrees } from './rotate.js';
-import { viewerAt, wrapTilt } from './tilt.js';
+import { dragTilt, viewerAt, wrapTilt } from './tilt.js';
 
 /** Degrees of orbit per pixel of drag, as OrbitControls turns: a drag the
  * canvas's height goes once round. */
@@ -38,6 +39,8 @@ export function PoleOrbitRig({
   onTheta?: (t: number) => void;
   /** Wraps into (-180, 180]; past ±90 the camera is over a pole. */
   tilt: number;
+  /** A drag over a pole asks for the tilt past it, and holds at the pole until
+   * `tilt` comes back past it too. */
   onTilt?: (t: number) => void;
   /** The bearing the camera stands at (viewerAt), each time a drag moves it. */
   onSeen?: (bearing: number) => void;
@@ -57,6 +60,8 @@ export function PoleOrbitRig({
   const reported = useRef<{ theta: number; tilt: number; seat?: boolean } | null>(null);
   const levelRef = useRef(level);
   levelRef.current = level;
+  const shownTilt = useRef(tilt);
+  shownTilt.current = tilt;
   const on = useRef({ onTheta, onTilt, onSeen });
   on.current = { onTheta, onTilt, onSeen };
 
@@ -136,9 +141,13 @@ export function PoleOrbitRig({
       const turn = viewerAt(o.theta, o.tilt).inverted ? -1 : 1;
       o.theta = wrapDegrees(o.theta + turn * (e.clientX - last.x) * k);
       // Down the screen raises the camera, as OrbitControls does, and on over the pole.
-      if (!levelRef.current) o.tilt = wrapTilt(o.tilt + (e.clientY - last.y) * k);
+      const next = levelRef.current
+        ? { tilt: o.tilt }
+        : dragTilt(o.tilt, (e.clientY - last.y) * k, shownTilt.current);
+      o.tilt = next.tilt;
       seat.current();
       report();
+      if (next.ask !== undefined) on.current.onTilt?.(next.ask);
     };
     const up = (e: PointerEvent) => {
       pointers.delete(e.pointerId);
