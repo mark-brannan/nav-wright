@@ -79,7 +79,6 @@ jobs:
     if: needs.list.outputs.previews != '[]' && needs.list.outputs.previews != ''
     runs-on: ubuntu-latest
     permissions: {}
-    cache-mode: none
     continue-on-error: true
     timeout-minutes: 10
     strategy:
