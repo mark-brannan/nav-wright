@@ -198,3 +198,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t211434z
 - With no length stated the gear cone and the 27(d) shapes drop the Annex I 4 citation; they do not move to 2 m on the assumed hull Undo: directionBasis in src/shapes.ts ([#238](https://github.com/mark-brannan/nav-wright/pull/238))
+
+### 20261227t211447z
+- goldens history: copied the script per repo as searoom and portolani do, rather than moving the three to one shared workflow Undo: revert the PR ([#239](https://github.com/mark-brannan/nav-wright/pull/239))
