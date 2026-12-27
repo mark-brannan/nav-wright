@@ -736,13 +736,21 @@ function tierQuads(t) {
     ]);
   }
   if (t.walls === 'sides') return quads;
-  for (const x of [xs[0], xs[xs.length - 1]])
-    for (const [y0, y1] of t.inner
-      ? [
-          [inn(x), out(x)],
-          [-out(x), -inn(x)],
-        ]
-      : [[-out(x), out(x)]])
+  for (const x of [xs[0], xs[xs.length - 1]]) {
+    if (!t.inner) {
+      // Strips whose tops follow the roof's camber and lean, so the end wall meets roof and sides.
+      const strips = t.crown ? STRIPS : 1;
+      const f = (k) => (2 * k) / strips - 1;
+      const top = (k) => [x, head(x) * f(k), hi(x) + (t.crown ? camber(t, x, head(x) * f(k)) : 0)];
+      const foot = (k) => [x, out(x) * f(k), lo(x)];
+      for (let k = 0; k < strips; k++)
+        if (out(x) > 0.005) quads.push([[foot(k), foot(k + 1), top(k + 1), top(k)], t.part]);
+      continue;
+    }
+    for (const [y0, y1] of [
+      [inn(x), out(x)],
+      [-out(x), -inn(x)],
+    ])
       if (y1 - y0 > 0.01)
         quads.push([
           [
@@ -753,6 +761,7 @@ function tierQuads(t) {
           ],
           t.part,
         ]);
+  }
   return quads;
 }
 

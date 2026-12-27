@@ -99,6 +99,7 @@ faceted, five flat materials, no textures.
 | `hercules.glb`                      | [hercules.json](docs/research/sailboat-lines/hercules.json)                                           |
 | `eureka.glb`                        | [eureka.json](docs/research/sailboat-lines/eureka.json)                                               |
 | `shenandoah.glb`                    | [shenandoah.json](docs/research/sailboat-lines/shenandoah.json)                                       |
+
 ## `models/loft-<hull-id>.glb`
 
 One base mesh per hull in `allHulls`, thirty in all (plus three variants each, below), lofted from that hull's
