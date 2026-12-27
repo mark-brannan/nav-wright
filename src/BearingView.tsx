@@ -10,6 +10,7 @@
 
 import { useId } from 'react';
 import type { ReactElement } from 'react';
+import { SCENE_FRAME, frameHolding, viewBox } from './frame.js';
 import type { Hull } from './hulls.js';
 import type { PlacedLight } from './placement.js';
 import { lightsInView } from './placement.js';
@@ -28,6 +29,7 @@ const CX = 220;
 const HORIZON = 150;
 const SCALE = 150;
 const ZSCALE = 95;
+const LAMP_R = 5.5;
 
 /** Where a hull stands in a bearing picture: the pixel her origin and
  *  waterline fall on, and px per fx/py unit and per z unit. */
@@ -154,9 +156,16 @@ export function BearingScene({
     return { light: l, x, y, intensity: l.intensity ?? 1 };
   });
 
+  // a light's height on the picture does not turn with theta: every light
+  // placed is held, seen from here or not
+  const f = frameHolding(
+    SCENE_FRAME,
+    placed.map((l) => ({ y: bearingPoint(l, theta)[1], r: LAMP_R })),
+  );
+
   return (
     <svg
-      viewBox="0 0 440 240"
+      viewBox={viewBox(f)}
       role="img"
       aria-label={labels.bearingAlt(Math.round(theta))}
       className="scene-svg scene-svg-black"
@@ -166,14 +175,16 @@ export function BearingScene({
       {paint.defs}
       <rect
         className="bearing-sky"
-        width="440"
-        height="240"
+        x={f.x}
+        y={f.y}
+        width={f.w}
+        height={f.h}
         fill={day ? 'var(--bearing-sky)' : skyColor(sky)}
       />
       {day ? (
-        <Seascape fill="var(--bearing-sea)" horizon="var(--bearing-horizon)" />
+        <Seascape fill="var(--bearing-sea)" horizon="var(--bearing-horizon)" x={f.x} width={f.w} />
       ) : (
-        seascape && <Seascape sea={sea} />
+        seascape && <Seascape sea={sea} x={f.x} width={f.w} />
       )}
       {day ? (
         <HullHint hull={hull} theta={theta} strength={1} styled />
@@ -195,12 +206,12 @@ export function BearingScene({
             flashesPerMinute={flashesPerMinute}
             glow={rangeGlow ? glowProfile(lightRangesNm?.[p.light.lightId], range) : undefined}
             intensity={p.intensity}
-            r={5.5}
+            r={LAMP_R}
           />
         ),
       )}
       {projected.length === 0 && !day && (
-        <text x="220" y="120" textAnchor="middle" className="bearing-empty">
+        <text x={CX} y={f.y + f.h / 2} textAnchor="middle" className="bearing-empty">
           {labels.bearingNoLights}
         </text>
       )}
@@ -295,6 +306,7 @@ export function Seascape({
   sea,
   fill,
   horizon = 'var(--bearing-horizon, #1b2a42)',
+  x = 0,
   width = 440,
   height = 240,
   y = HORIZON,
@@ -302,7 +314,8 @@ export function Seascape({
   sea?: number;
   fill?: string;
   horizon?: string;
-  /** the picture's size, and the y its horizon stands at */
+  /** the picture's left edge, width and foot, and the y its horizon stands at */
+  x?: number;
   width?: number;
   height?: number;
   y?: number;
@@ -327,7 +340,7 @@ export function Seascape({
       )}
       <rect
         className="bearing-sea"
-        x="0"
+        x={x}
         y={y}
         width={width}
         height={height - y}
@@ -335,9 +348,9 @@ export function Seascape({
       />
       <line
         className="bearing-horizon"
-        x1="0"
+        x1={x}
         y1={y}
-        x2={width}
+        x2={x + width}
         y2={y}
         stroke={horizon}
         strokeWidth={1}

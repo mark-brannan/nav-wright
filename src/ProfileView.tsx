@@ -3,6 +3,7 @@
 
 import type { ReactElement, ReactNode } from 'react';
 import type { FactRecord } from 'colregs-engine';
+import { SCENE_FRAME, frameHolding, viewBox } from './frame.js';
 import type { Hull } from './hulls.js';
 import { PX, PZ } from './hulls.js';
 import type { PlacedLight } from './placement.js';
@@ -18,6 +19,8 @@ import { ProfileShapes } from './shapeMarks.js';
 function Mirror({ on, children }: { on: boolean; children: ReactNode }): ReactElement {
   return on ? <g transform="translate(440 0) scale(-1 1)">{children}</g> : <>{children}</>;
 }
+
+const lampR = (l: PlacedLight) => (l.lightId === 'light:deck_lights' ? 9 : 5);
 
 export function ProfileView({
   hull,
@@ -53,9 +56,14 @@ export function ProfileView({
   // moored or aground.
   const underway = position === undefined || position === 'position:underway';
   const paint = useHullStylePaint(style, 'profile', time);
+  // held by day too, lights drawn or not, so she keeps her size into the night
+  const f = frameHolding(
+    SCENE_FRAME,
+    placed.map((l) => ({ y: PZ(l.z), r: lampR(l) })),
+  );
   return (
     <svg
-      viewBox="0 0 440 240"
+      viewBox={viewBox(f)}
       role="img"
       aria-label={labels.profileAlt}
       className="scene-svg"
@@ -63,10 +71,17 @@ export function ProfileView({
     >
       {paint.defs}
       <Mirror on={port}>
-        <rect width="440" height="240" fill="var(--sea-night)" />
+        <rect x={f.x} y={f.y} width={f.w} height={f.h} fill="var(--sea-night)" />
         {/* horizon + waterline */}
-        <line x1="0" y1={PZ(0)} x2="440" y2={PZ(0)} stroke="var(--waterline)" strokeWidth="1" />
-        <rect x="0" y={PZ(0)} width="440" height={240 - PZ(0)} fill="var(--sea-below)" />
+        <line
+          x1={f.x}
+          y1={PZ(0)}
+          x2={f.x + f.w}
+          y2={PZ(0)}
+          stroke="var(--waterline)"
+          strokeWidth="1"
+        />
+        <rect x={f.x} y={PZ(0)} width={f.w} height={240 - PZ(0)} fill="var(--sea-below)" />
         {anchored && (
           <line
             x1={PX(hull.spec.bowX)}
@@ -97,7 +112,7 @@ export function ProfileView({
               color={l.color}
               flashing={l.character === 'flashing'}
               dim={port ? l.py > 0.05 : l.py < -0.05}
-              r={l.lightId === 'light:deck_lights' ? 9 : 5}
+              r={lampR(l)}
             />
           ))}
         {day &&
