@@ -192,3 +192,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t130532z
 - A flat view zooms out at the same shape to hold a high light, so the page layout holds still and a short vessel's hull draws smaller. Undo: frameHolding in src/frame.ts ([#237](https://github.com/mark-brannan/nav-wright/pull/237))
+
+### 20261227t130536z
+- The profile keeps the frame grown for her lights by day too, so she keeps her size between day and night. Undo: pass no lights to frameHolding by day in src/ProfileView.tsx ([#237](https://github.com/mark-brannan/nav-wright/pull/237))
