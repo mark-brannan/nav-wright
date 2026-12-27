@@ -24,10 +24,14 @@ Every line is current thinking, described from the page as it stood on
 - **Playground, "Every view":** the same vessel in profile from starboard and
   from port, and in the bearing view.
 - **Gallery:** every hull by night, one after another: the base drawing, then
-  each hull style, each as profile, plan and bearing view.
+  each hull style, each as profile, plan and bearing view. Last, the Rule 24
+  tows and pushed groups, each as profile, plan, and the bearing view from
+  ahead, her starboard bow, abeam and astern.
 - **Scenes:** two power-driven vessels crossing: from above with their arcs, and
-  the other vessel as own ship sees her. Below them, the same crossing as a
-  scene, and one in a narrow channel with a traffic lane.
+  the other vessel as own ship sees her. Below them, two 12 m power-driven
+  vessels, the other 45° on the starboard bow at 1500 m with her closest point
+  of approach marked, and the same pair in a narrow channel with a traffic lane.
 - **Vessels:** one mesh in 3D with her lights lit, beside her catalog record,
   with a list to pick any other. The hand-traced vessels follow below, each the
-  same way.
+  same way, then the profile, plan, body plan and loft drawings she was lofted
+  from, on pale paper.
