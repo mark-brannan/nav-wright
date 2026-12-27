@@ -861,11 +861,11 @@
         [11530, 4412],
         [11530, 3780]
       ],
-      "sternstaffmast": [
+      "sternstaff": [
         [4240, 5319],
         [4240, 4229]
       ],
-      "bowstaffmast": [
+      "bowstaff": [
         [13440, 5312],
         [13440, 4232]
       ],
@@ -922,7 +922,7 @@
         [11590, 4337]
       ]
     },
-    "staffs": ["sternstaffmast", "bowstaffmast"]
+    "staffs": ["sternstaff", "bowstaff"]
   },
   "plan": {
     "halfBreadth": [
