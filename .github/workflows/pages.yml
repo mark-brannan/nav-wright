@@ -79,6 +79,9 @@ jobs:
     if: needs.list.outputs.previews != '[]' && needs.list.outputs.previews != ''
     runs-on: ubuntu-latest
     permissions: {}
+    # Documented by GitHub; actionlint 1.7.12 does not know the key yet. Without
+    # it, a push to main lets this job save to main's cache.
+    cache-mode: none
     continue-on-error: true
     timeout-minutes: 10
     strategy:
