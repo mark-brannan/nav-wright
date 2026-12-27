@@ -78,6 +78,19 @@ describe('dragTilt', () => {
     expect(drag(80, 7, 60, () => DEFAULT_TILT).at(-1)!.seated).toBe(MAX_TILT);
   });
 
+  it.each([
+    [85, 100],
+    [-85, -100],
+    [85, 200],
+    [-85, -200],
+    [-5, 100],
+  ])('holds a flick from %s by %s at the pole it was heading for', (from, by) => {
+    const next = dragTilt(from, by, from);
+    expect(next.tilt).toBe(Math.sign(by) * 90);
+    expect(clamp(next.ask!)).toBe(next.tilt);
+    expect(viewerAt(0, next.ask!).inverted).toBe(true);
+  });
+
   it('comes back from a held pole at once', () => {
     expect(dragTilt(90, -5, 90)).toEqual({ tilt: 85 });
   });
