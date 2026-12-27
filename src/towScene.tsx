@@ -19,6 +19,7 @@ import {
   Seascape,
   skyColor,
 } from './BearingView.js';
+import { frameHolding, viewBox } from './frame.js';
 import { PX, PZ, selectHull } from './hulls.js';
 import type { SceneLabels } from './labels.js';
 import { defaultSceneLabels } from './labels.js';
@@ -376,6 +377,7 @@ export function TowPlanView({
 }
 
 const PROFILE_HEIGHT = 240;
+const LAMP_R = 3;
 const WATERLINE = PZ(0);
 
 /**
@@ -405,28 +407,35 @@ export function TowProfileView({
     .map((_, i) => i)
     .sort((a, b) => +(vs[b]!.tie === 'alongside') - +(vs[a]!.tie === 'alongside'));
   const at = (m: number): [number, number] => [x(m), WATERLINE - 4];
+  // the drawing's own px per fx unit is 185 (PX); scale it to metres
+  const scaleOf = (i: number) => (lay.hulls[i]!.mPerUnit * pxPerM) / 185;
+  const lightY = (z: number, a: number) => WATERLINE - (WATERLINE - PZ(z)) * a;
+  const f = frameHolding(
+    { x: 0, y: 0, w: WIDTH, h: PROFILE_HEIGHT },
+    vs.flatMap(({ v }, i) => v.placed.map((l) => ({ y: lightY(l.z, scaleOf(i)), r: LAMP_R }))),
+  );
   return (
     <svg
-      viewBox={`0 0 ${WIDTH} ${PROFILE_HEIGHT}`}
+      viewBox={viewBox(f)}
       role="img"
       aria-label={labels.towProfileAlt ?? defaultSceneLabels.towProfileAlt}
       className="scene-svg tow-profile-svg"
       style={paint.vars}
       data-composite={group.composite ? 'true' : undefined}
     >
-      <rect width={WIDTH} height={PROFILE_HEIGHT} fill="var(--sea-night)" />
+      <rect x={f.x} y={f.y} width={f.w} height={f.h} fill="var(--sea-night)" />
       <line
-        x1={0}
+        x1={f.x}
         y1={WATERLINE}
-        x2={WIDTH}
+        x2={f.x + f.w}
         y2={WATERLINE}
         stroke="var(--waterline)"
         strokeWidth={1}
       />
       <rect
-        x={0}
+        x={f.x}
         y={WATERLINE}
-        width={WIDTH}
+        width={f.w}
         height={PROFILE_HEIGHT - WATERLINE}
         fill="var(--sea-below)"
       />
@@ -434,11 +443,9 @@ export function TowProfileView({
       {order.map((i) => {
         const { v, tie } = vs[i]!;
         const p = lay.hulls[i]!;
-        // the drawing's own px per fx unit is 185 (PX); scale it to metres
-        const a = (p.mPerUnit * pxPerM) / 185;
+        const a = scaleOf(i);
         const ox = x(p.originM);
         const sx = (fx: number) => ox + (PX(fx) - PX(0)) * a;
-        const sy = (z: number) => WATERLINE - (WATERLINE - PZ(z)) * a;
         return (
           <g
             key={i}
@@ -457,11 +464,11 @@ export function TowProfileView({
                 <Glow
                   key={l.key}
                   x={sx(l.fx) + l.py * 10 * a}
-                  y={sy(l.z)}
+                  y={lightY(l.z, a)}
                   color={l.color}
                   flashing={l.character === 'flashing'}
                   dim={l.py < -0.05}
-                  r={3}
+                  r={LAMP_R}
                 />
               ))}
           </g>
