@@ -81,6 +81,7 @@ jobs:
     permissions: {}
     cache-mode: none
     continue-on-error: true
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       max-parallel: 2

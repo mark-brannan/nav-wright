@@ -56,17 +56,17 @@ function main() {
     console.error('usage: preview-branches.mjs [--json] <owner/repo> (or GITHUB_REPOSITORY)');
     return 2;
   }
-  const owner = repo.split('/')[0];
   const refs = gh(
     '--paginate',
     '--slurp',
     `repos/${repo}/git/matching-refs/heads/${PREFIX}`,
   ).flat();
+  const mergedHeads = gh('--paginate', '--slurp', `repos/${repo}/pulls?state=closed&base=main&per_page=100`)
+    .flat()
+    .filter((p) => p.merged_at)
+    .map((p) => p.head.sha);
   const branches = refs.map(({ ref, object: { sha } }) => {
     const name = ref.replace(/^refs\/heads\//, '');
-    const head = encodeURIComponent(`${owner}:${name}`);
-    const pulls = gh(`repos/${repo}/pulls?state=closed&base=main&head=${head}&per_page=100`);
-    const mergedHeads = pulls.filter((p) => p.merged_at).map((p) => p.head.sha);
     const date = gh(`repos/${repo}/commits/${sha}`).commit.committer.date;
     return { name, sha, date, mergedHeads };
   });
