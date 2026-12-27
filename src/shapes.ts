@@ -58,7 +58,8 @@ export interface PlacedShape {
   /** z units per metre, and half the vessel's length in metres, so a view can scale. */
   zPerM: number;
   halfLengthM: number;
-  /** Annex I paragraphs behind the size and spacing. */
+  /** Annex I paragraphs behind the size and spacing, and behind the distance
+   * off (4(a), 4(b)) when a length is stated; without one the hand position stands. */
   basis: string[];
 }
 
@@ -203,15 +204,19 @@ export function placeShapes(
   const mastCentres = stack(orderedMast, mastTopM);
   orderedMast.forEach((it, i) => emit(it, hull.mastX, 0, mastCentres[i]!, []));
 
+  const directionBasis = (entry: string): string[] => {
+    const rule = stated === undefined ? undefined : directionRule(geometry, entry);
+    return rule ? [rule.cite] : [];
+  };
+
   // 27(d): beside the 27(b) stack, upper no higher than its lowest shape
-  const sideRule = directionRule(geometry, 'rule:27d');
   const lowestIdx = orderedMast.reduce((a, m, i) => (m.entry.startsWith('rule:27b') ? i : a), -1);
   const lowest27b = lowestIdx >= 0 ? orderedMast[lowestIdx] : undefined;
   const sideTopM = lowestIdx >= 0 ? mastCentres[lowestIdx]! + (lowest27b!.h * scale) / 2 : mastTopM;
   for (const s of sides) {
     const { fx, py } = sideStation(hull, s.sign, stated, geometry);
     const cs = stack(s.items, sideTopM - rise(fx));
-    s.items.forEach((it, i) => emit(it, fx, py, cs[i]!, sideRule ? [sideRule.cite] : []));
+    s.items.forEach((it, i) => emit(it, fx, py, cs[i]!, directionBasis('rule:27d')));
   }
 
   for (const s of singles) {
@@ -221,10 +226,9 @@ export function placeShapes(
       const base = (hull.sideLightZ + 0.18 - deckZAt(hull, fx)) * k;
       s.items.forEach((it) => emit(it, fx, 0, base, []));
     } else if (s.kind === 'gear') {
-      const dir = directionRule(geometry, 'rule:26c_ii');
       const { fx, py } = gearStation(hull, stated, geometry);
       const cm = mastCentres.length ? mastCentres[mastCentres.length - 1]! : mastTopM;
-      s.items.forEach((it) => emit(it, fx, py, cm - rise(fx), dir ? [dir.cite] : []));
+      s.items.forEach((it) => emit(it, fx, py, cm - rise(fx), directionBasis('rule:26c_ii')));
     } else {
       // 27(f): head at the foremast, yard ends below it
       const head = s.items[0];
