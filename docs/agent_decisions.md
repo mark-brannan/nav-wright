@@ -189,3 +189,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t042751z
 - In the bearing view a parent that clamps the tilt it is given stops the orbit at its own clamp; with no onTilt the view goes over the pole unbounded Undo: revert f8777da and 08053b4 ([#214](https://github.com/mark-brannan/nav-wright/pull/214#discussion_r5064455106)) ([#214](https://github.com/mark-brannan/nav-wright/pull/214))
+
+### 20261227t130532z
+- A flat view zooms out at the same shape to hold a high light, so the page layout holds still and a short vessel's hull draws smaller. Undo: frameHolding in src/frame.ts ([#237](https://github.com/mark-brannan/nav-wright/pull/237))
