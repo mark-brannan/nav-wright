@@ -210,6 +210,62 @@
     }
   },
   {
+    "file": "eureka.glb",
+    "name": "Eureka",
+    "kind": "traced",
+    "fidelity": "traced",
+    "source": {
+      "trace": "docs/research/sailboat-lines/eureka.json",
+      "url": "https://www.loc.gov/pictures/item/ca1504/",
+      "license": "AGPL-3.0"
+    },
+    "hullForm": "double-ended sidewheel ferry, wooden, main deck carried out over the paddle wheels",
+    "propulsion": [
+      "power"
+    ],
+    "shows": [
+      "wheelhouse",
+      "funnel",
+      "masts",
+      "paddle-wheels",
+      "lifeboats"
+    ],
+    "loaM": 91.29,
+    "beamM": 23.77,
+    "draftM": 2.62,
+    "nominal": false,
+    "fitLengthM": [
+      73,
+      114
+    ],
+    "aisType": 60,
+    "proportions": {
+      "lengthBeam": 3.845,
+      "lengthHeight": 5.366
+    },
+    "frame": {
+      "waterlineZ": 0,
+      "hullX": [
+        -1,
+        1
+      ]
+    },
+    "lights": {
+      "masthead": [
+        0.541,
+        0.46
+      ],
+      "sidelight": [
+        0.553,
+        0.165
+      ],
+      "stern": [
+        -1,
+        0.091
+      ]
+    }
+  },
+  {
     "file": "hans-christian-38t.glb",
     "name": "Hans Christian 38T",
     "kind": "traced",
