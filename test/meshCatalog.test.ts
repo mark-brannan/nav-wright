@@ -63,7 +63,38 @@ describe('traced meshes measure as their traces say', () => {
     const specLB = specs.loaFt / specs.beamFt;
     expect(Math.abs(r.proportions.lengthBeam - specLB) / specLB).toBeLessThan(0.1);
     expect(r.frame).toEqual({ waterlineZ: 0, hullX: [-1, 1] });
-    // Sails: the rig stands taller than the deck.
+    // The rig stands taller than the deck.
     expect(r.lights.masthead[1]).toBeGreaterThan(r.lights.sidelight[1]);
+  });
+  // Hercules is lofted from a surveyed table of offsets, so she is held closer.
+  it('hercules.glb is within 2% of her survey, and no sailing vessel', () => {
+    const r = traced.find((m) => m.file === 'hercules.glb')!;
+    expect(Math.abs(r.proportions.lengthBeam / (151.5 / 26.58) - 1)).toBeLessThan(0.02);
+    expect(r.propulsion).toEqual(['power']);
+    expect(r.shows).not.toContain('sails');
+    expect(r.rig).toBeUndefined();
+    expect(r.aisType).toBe(52);
+  });
+  it('eureka.glb is within 2% of her survey over the guards, and a ferry', () => {
+    const r = traced.find((m) => m.file === 'eureka.glb')!;
+    expect(Math.abs(r.proportions.lengthBeam / (299.5 / 78) - 1)).toBeLessThan(0.02);
+    expect(r.propulsion).toEqual(['power']);
+    expect(r.shows).toContain('paddle-wheels');
+    expect(r.aisType).toBe(60);
+  });
+  it("no light of eureka.glb's is seated on a flagstaff", () => {
+    const { lights } = traced.find((m) => m.file === 'eureka.glb')!;
+    // The staffs stand 41 ft above the water, the main deck's edge 8 ft.
+    expect(lights.stern[1]).toBeLessThan(0.15);
+    expect(lights.masthead[1]).toBeGreaterThan(lights.sidelight[1]);
+  });
+  // So is Shenandoah, from a surveyed table of offsets too.
+  it('shenandoah.glb is within 2% of her survey, and a fishing vessel', () => {
+    const r = traced.find((m) => m.file === 'shenandoah.glb')!;
+    expect(Math.abs(r.proportions.lengthBeam / (63.58 / 15.4) - 1)).toBeLessThan(0.02);
+    expect(r.propulsion).toEqual(['power']);
+    expect(r.shows).toContain('fishing-gear');
+    expect(r.rig).toBeUndefined();
+    expect(r.aisType).toBe(30);
   });
 });

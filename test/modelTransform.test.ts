@@ -559,6 +559,23 @@ describe('anchorLights', () => {
     expect(h[1] - s[1]).toBeCloseTo(lightPosition(head, L)[1] - lightPosition(yardS, L)[1], 6);
   });
 
+  it('keeps a stood-off light its distance from the mast lights, wherever the mesh has the mast', () => {
+    // Annex I 4: the mast lights go to the funnel at x = -1, and the lights
+    // stood off from them go with it, the same metres away.
+    const white = { fx: hull.mastX, py: 0, z: 0.6 };
+    const gear = { fx: hull.mastX - 0.2, py: 0, z: 0.2, offMast: true };
+    const side = { fx: hull.mastX - 0.12, py: -beam, z: 0.5, offMast: true };
+    const [w, g, s] = anchorLights([white, gear, side], L, hull, profile, 0.2);
+    expect(w[0]).toBe(-1);
+    expect([g[0] - w[0], g[2]]).toEqual([expect.closeTo(-2, 6), 0]);
+    expect(s[0] - w[0]).toBeCloseTo(-1.2, 6);
+    expect(s[2]).toBeCloseTo((-beam * L) / 2, 6);
+    expect(w[1] - s[1]).toBeCloseTo(lightPosition(white, L)[1] - lightPosition(side, L)[1], 6);
+    // the gear light clears the mesh there, but not by going over the white
+    expect(g[1]).toBeGreaterThan(w[1] - (lightPosition(white, L)[1] - lightPosition(gear, L)[1]));
+    expect(g[1]).toBeLessThanOrEqual(w[1]);
+  });
+
   it('collapses athwartships when the hull spec has no beam', () => {
     const [p] = anchorLights([{ fx: 0, py: 0.3, z: 0.2 }], L, { ...hull, beam: 0 }, profile);
     expect(p[2]).toBe(0);

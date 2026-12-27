@@ -19,6 +19,26 @@ export interface HullSpec {
   bowX: number;
   sternX: number;
   sternZ: number;
+  /**
+   * The uppermost continuous deck as the profile draws it, stern to bow, as
+   * [fx, z] points: the line a light's height "above the hull" (and, on a
+   * small vessel, "above the gunwale") is measured from, at the point
+   * vertically beneath the light (Annex I 1(a)). Level beyond its ends.
+   * Every light station sits on or above it.
+   */
+  deck: readonly (readonly [fx: number, z: number])[];
+}
+
+/** The deck's z vertically beneath fore-aft position `fx`. */
+export function deckZAt(spec: Pick<HullSpec, 'deck'>, fx: number): number {
+  const d = spec.deck;
+  if (fx <= d[0][0]) return d[0][1];
+  for (let i = 1; i < d.length; i++) {
+    const [x1, z1] = d[i - 1];
+    const [x2, z2] = d[i];
+    if (fx <= x2) return z1 + ((fx - x1) / (x2 - x1)) * (z2 - z1);
+  }
+  return d[d.length - 1][1];
 }
 
 // profile view mapping (viewBox 0 0 440 240, waterline y=185, bow right)
@@ -37,6 +57,9 @@ function d(points: [number, number][]): string {
   );
 }
 
+/** An upright spar from `deckZ` to just over `topZ`. Annex I fixes a masthead
+ * light in metres, so it rides at another z at each length: a mast spans them
+ * all (test/mastheadMast.test.tsx). */
 function mast(fx: number, topZ: number, deckZ = 0.12): ReactElement {
   return (
     <line
@@ -90,10 +113,15 @@ const sailSmall: Hull = {
     aftMastX: -0.4,
     aftMastTopZ: 0.7,
     sideLightX: 0.35,
-    sideLightZ: 0.16,
+    sideLightZ: 0.24,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.16,
+    sternZ: 0.2,
+    deck: [
+      [-0.88, 0.2],
+      [0.4, 0.24],
+      [0.95, 0.2],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -168,10 +196,14 @@ const openBoat: Hull = {
     aftMastX: -0.3,
     aftMastTopZ: 0.4,
     sideLightX: 0.3,
-    sideLightZ: 0.14,
+    sideLightZ: 0.2,
     bowX: 0.85,
     sternX: -0.8,
-    sternZ: 0.14,
+    sternZ: 0.18,
+    deck: [
+      [-0.8, 0.18],
+      [0.85, 0.2],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -211,13 +243,14 @@ const openBoat: Hull = {
 };
 
 // Oar-powered hulls past the open boat's length, picked by length band in
-// selectHull. Oars, paddles and ornaments are drawn in the hull stroke with
-// no hull fill, so the loft (scripts/loft-hulls.mjs) reads neither as a
-// solid nor as a spar: they stay 2D detail.
+// selectHull. Ornaments are drawn in the hull stroke with no hull fill, so
+// the loft (scripts/loft-hulls.mjs) reads them neither as a solid nor as a
+// spar: they stay 2D detail. Oars and paddles carry `data-oar`, which the
+// loft reads: how far one reaches outboard for each unit it drops.
 
 /** A bank of oars seen from abeam: from the port at height `z` down to the
  * blade just under the waterline, `lead` forward of the port. */
-function oarBank(xs: number[], z: number, lead: number, width = 1): ReactElement[] {
+function oarBank(xs: number[], z: number, lead: number, reach = 1): ReactElement[] {
   return xs.map((x) => (
     <line
       key={`${x}:${z}`}
@@ -226,7 +259,8 @@ function oarBank(xs: number[], z: number, lead: number, width = 1): ReactElement
       x2={PX(x + lead)}
       y2={PZ(-0.03)}
       stroke={hullStroke}
-      strokeWidth={width}
+      strokeWidth={1}
+      data-oar={reach}
     />
   ));
 }
@@ -236,8 +270,15 @@ function stations(from: number, to: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => from + ((to - from) * i) / (n - 1));
 }
 
-/** A steering oar on the quarter, loom over the gunwale, blade below. */
-function steeringOar(fx: number, z: number, dx: number, width: number): ReactElement {
+/** A steering oar on each quarter, or the starboard one alone: loom over the
+ * gunwale, blade below. */
+function steeringOar(
+  fx: number,
+  z: number,
+  dx: number,
+  width: number,
+  side?: 'starboard',
+): ReactElement {
   return (
     <line
       x1={PX(fx)}
@@ -246,6 +287,8 @@ function steeringOar(fx: number, z: number, dx: number, width: number): ReactEle
       y2={PZ(-0.05)}
       stroke={hullStroke}
       strokeWidth={width}
+      data-oar={0.15}
+      data-oar-side={side}
     />
   );
 }
@@ -266,6 +309,11 @@ const dragonBoat: Hull = {
     bowX: 0.88,
     sternX: -0.86,
     sternZ: 0.1,
+    deck: [
+      [-0.88, 0.1],
+      [0, 0.085],
+      [0.88, 0.1],
+    ],
   },
   plan: [
     [1, 0],
@@ -328,9 +376,9 @@ const dragonBoat: Hull = {
       {/* drum */}
       <circle cx={PX(0.72)} cy={PZ(0.13)} r={3} fill="none" stroke={hullStroke} strokeWidth={1} />
       {/* paddles, ten benches, blade entering ahead of the paddler */}
-      {oarBank(stations(0.6, -0.57, 10), 0.15, 0.06)}
+      {oarBank(stations(0.6, -0.57, 10), 0.15, 0.06, 0.4)}
       {/* steerer's sweep */}
-      {steeringOar(-0.78, 0.2, -0.24, 1.5)}
+      {steeringOar(-0.78, 0.2, -0.24, 1.5, 'starboard')}
     </g>
   ),
 };
@@ -351,7 +399,14 @@ const longship: Hull = {
     sideLightZ: 0.17,
     bowX: 0.9,
     sternX: -0.88,
-    sternZ: 0.2,
+    sternZ: 0.26,
+    deck: [
+      [-0.88, 0.26],
+      [-0.6, 0.17],
+      [0, 0.15],
+      [0.6, 0.17],
+      [0.88, 0.26],
+    ],
   },
   plan: [
     [1, 0],
@@ -412,7 +467,7 @@ const longship: Hull = {
       />
       {/* oars through the oar ports in the top strake */}
       {oarBank(stations(0.62, -0.62, 13), 0.15, 0.05)}
-      {steeringOar(-0.72, 0.2, -0.06, 2.5)}
+      {steeringOar(-0.72, 0.2, -0.06, 2.5, 'starboard')}
       {mast(0, 0.85, 0.15)}
       {/* yard with the sail furled on it */}
       <line
@@ -461,7 +516,14 @@ const trireme: Hull = {
     sideLightZ: 0.21,
     bowX: 0.9,
     sternX: -0.86,
-    sternZ: 0.22,
+    sternZ: 0.26,
+    deck: [
+      [-0.86, 0.26],
+      [-0.6, 0.21],
+      [0.5, 0.21],
+      [0.85, 0.24],
+      [0.93, 0.27],
+    ],
   },
   plan: [
     [1, 0],
@@ -578,6 +640,13 @@ const tessarakonteres: Hull = {
     bowX: 0.92,
     sternX: -0.88,
     sternZ: 0.38,
+    deck: [
+      [-0.86, 0.34],
+      [-0.6, 0.33],
+      [0.6, 0.33],
+      [0.88, 0.36],
+      [0.95, 0.38],
+    ],
   },
   plan: [
     [1, 0.05],
@@ -703,10 +772,14 @@ const powerSmall: Hull = {
     aftMastX: -0.45,
     aftMastTopZ: 0.5,
     sideLightX: 0.45,
-    sideLightZ: 0.2,
+    sideLightZ: 0.27,
     bowX: 0.9,
     sternX: -0.85,
-    sternZ: 0.18,
+    sternZ: 0.24,
+    deck: [
+      [-0.85, 0.24],
+      [0.92, 0.28],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -736,7 +809,7 @@ const powerSmall: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.05, 0.6, 0.44)}
+      {mast(0.05, 0.78, 0.44)}
     </g>
   ),
 };
@@ -750,10 +823,14 @@ const powerLarge: Hull = {
     aftMastX: -0.5,
     aftMastTopZ: 0.95,
     sideLightX: 0.3,
-    sideLightZ: 0.32,
+    sideLightZ: 0.33,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.24,
+    sternZ: 0.31,
+    deck: [
+      [-0.9, 0.3],
+      [0.94, 0.34],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -784,7 +861,7 @@ const powerLarge: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.2, 0.78, 0.5)}
+      {mast(0.2, 1.07, 0.5)}
       {mast(-0.5, 0.95, 0.62)}
     </g>
   ),
@@ -802,7 +879,11 @@ const containerShip: Hull = {
     sideLightZ: 0.55,
     bowX: 0.95,
     sternX: -0.92,
-    sternZ: 0.3,
+    sternZ: 0.41,
+    deck: [
+      [-0.93, 0.4],
+      [0.97, 0.42],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -893,7 +974,11 @@ const trawler: Hull = {
     sideLightZ: 0.35,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.2,
+    sternZ: 0.26,
+    deck: [
+      [-0.86, 0.26],
+      [0.93, 0.36],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -931,6 +1016,7 @@ const trawler: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
+      {mast(-0.55, 0.95, 0.9)}
       {/* trawl warp */}
       <line
         x1={PX(-0.55)}
@@ -956,7 +1042,11 @@ const tug: Hull = {
     sideLightZ: 0.38,
     bowX: 0.88,
     sternX: -0.85,
-    sternZ: 0.2,
+    sternZ: 0.27,
+    deck: [
+      [-0.86, 0.26],
+      [0.9, 0.4],
+    ],
   },
   plan: [
     [1, 0],
@@ -995,7 +1085,7 @@ const tug: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.1, 0.6, 0.68)}
+      {mast(0.1, 1.08, 0.33)}
       {/* towing bitts + fender bow */}
       <line
         x1={PX(-0.4)}
@@ -1024,10 +1114,14 @@ const barge: Hull = {
     aftMastX: -0.5,
     aftMastTopZ: 0.4,
     sideLightX: 0.75,
-    sideLightZ: 0.18,
+    sideLightZ: 0.2,
     bowX: 0.9,
     sternX: -0.88,
-    sternZ: 0.16,
+    sternZ: 0.2,
+    deck: [
+      [-0.92, 0.2],
+      [0.92, 0.2],
+    ],
   },
   plan: [
     [1, 0.12],
@@ -1087,7 +1181,11 @@ const pusher: Hull = {
     sideLightZ: 0.42,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.2,
+    sternZ: 0.27,
+    deck: [
+      [-0.88, 0.26],
+      [0.97, 0.3],
+    ],
   },
   plan: [
     [1, 0.2],
@@ -1160,7 +1258,7 @@ const pusher: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.15, 0.95, 0.8)}
+      {mast(0.15, 1.02, 0.64)}
       {mast(-0.45, 1.08, 0.3)}
     </g>
   ),
@@ -1179,10 +1277,16 @@ const partlySubmerged: Hull = {
     aftMastX: -0.6,
     aftMastTopZ: 0.14,
     sideLightX: 0.5,
-    sideLightZ: 0.06,
+    sideLightZ: 0.07,
     bowX: 0.9,
     sternX: -0.88,
     sternZ: 0.08,
+    deck: [
+      [-0.9, 0],
+      [-0.6, 0.07],
+      [0.7, 0.07],
+      [0.92, 0],
+    ],
   },
   plan: [
     [1, 0],
@@ -1282,7 +1386,11 @@ const pilotBoat: Hull = {
     sideLightZ: 0.3,
     bowX: 0.9,
     sternX: -0.84,
-    sternZ: 0.22,
+    sternZ: 0.27,
+    deck: [
+      [-0.86, 0.26],
+      [0.9, 0.32],
+    ],
   },
   plan: finePlan,
   Profile: () => (
@@ -1338,7 +1446,11 @@ const ferry: Hull = {
     sideLightZ: 0.6,
     bowX: 0.95,
     sternX: -0.92,
-    sternZ: 0.3,
+    sternZ: 0.35,
+    deck: [
+      [-0.94, 0.34],
+      [0.95, 0.36],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -1402,8 +1514,8 @@ const ferry: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.5, 0.9, 0.7)}
-      {mast(-0.65, 1.0, 0.56)}
+      {mast(0.5, 0.95, 0.56)}
+      {mast(-0.65, 1.17, 0.56)}
     </g>
   ),
 };
@@ -1421,6 +1533,10 @@ const tanker: Hull = {
     bowX: 0.97,
     sternX: -0.92,
     sternZ: 0.3,
+    deck: [
+      [-0.94, 0.3],
+      [0.97, 0.3],
+    ],
   },
   plan: bluffPlan,
   Profile: () => (
@@ -1512,6 +1628,10 @@ const bulker: Hull = {
     bowX: 0.97,
     sternX: -0.92,
     sternZ: 0.3,
+    deck: [
+      [-0.94, 0.3],
+      [0.97, 0.3],
+    ],
   },
   plan: bluffPlan,
   Profile: () => (
@@ -1606,7 +1726,11 @@ const cruiseShip: Hull = {
     sideLightZ: 0.7,
     bowX: 0.96,
     sternX: -0.92,
-    sternZ: 0.36,
+    sternZ: 0.39,
+    deck: [
+      [-0.93, 0.38],
+      [0.96, 0.4],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -1681,7 +1805,7 @@ const cruiseShip: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.5, 1.0, 0.76)}
+      {mast(0.5, 1.0, 0.39)}
       {mast(-0.55, 1.1, 0.9)}
     </g>
   ),
@@ -1699,7 +1823,11 @@ const warship: Hull = {
     sideLightZ: 0.62,
     bowX: 0.95,
     sternX: -0.9,
-    sternZ: 0.28,
+    sternZ: 0.31,
+    deck: [
+      [-0.93, 0.3],
+      [0.95, 0.4],
+    ],
   },
   plan: finePlan,
   Profile: () => (
@@ -1749,7 +1877,7 @@ const warship: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {/* pyramid mast */}
+      {/* pyramid mast, a pole up its middle */}
       <path
         d={`M${PX(0.08)},${PZ(0.68)} L${PX(-0.02)},${PZ(0.85) - 6} L${PX(-0.12)},${PZ(0.68)}`}
         fill="none"
@@ -1779,6 +1907,7 @@ const warship: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
+      {mast(-0.02, 0.85, 0.36)}
       {mast(-0.5, 1.0, 0.52)}
     </g>
   ),
@@ -1796,7 +1925,13 @@ const squareRigger: Hull = {
     sideLightZ: 0.28,
     bowX: 0.9,
     sternX: -0.86,
-    sternZ: 0.26,
+    sternZ: 0.3,
+    deck: [
+      [-0.88, 0.3],
+      [-0.4, 0.26],
+      [0.3, 0.26],
+      [0.9, 0.3],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -1891,7 +2026,11 @@ const seiner: Hull = {
     sideLightZ: 0.34,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.22,
+    sternZ: 0.25,
+    deck: [
+      [-0.88, 0.24],
+      [0.92, 0.36],
+    ],
   },
   plan: [
     [1, 0],
@@ -1983,7 +2122,11 @@ const dredger: Hull = {
     sideLightZ: 0.5,
     bowX: 0.95,
     sternX: -0.92,
-    sternZ: 0.24,
+    sternZ: 0.26,
+    deck: [
+      [-0.95, 0.26],
+      [0.95, 0.26],
+    ],
   },
   plan: pontoonPlan,
   Profile: () => (
@@ -2024,7 +2167,7 @@ const dredger: Hull = {
         stroke={rigStroke}
         strokeWidth={0.75}
       />
-      {/* aft house + mast, spud pole at the stern */}
+      {/* foremast through the gantry; aft house + mast, spud pole at the stern */}
       <path
         d={d([
           [-0.3, 0.26],
@@ -2036,7 +2179,8 @@ const dredger: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(-0.45, 0.95, 0.56)}
+      {mast(0.7, 1.05, 0.26)}
+      {mast(-0.45, 1.15, 0.56)}
       <line
         x1={PX(-0.88)}
         y1={PZ(-0.02)}
@@ -2049,7 +2193,7 @@ const dredger: Hull = {
   ),
 };
 
-/** A mine-countermeasures vessel: a beamy wooden or GRP hull, bridge
+/** A mine-countermeasures vessel: a wooden or GRP hull, bridge
  *  forward of midships, and the sweep deck aft with a gear boom over the
  *  stern and the sweep wire streamed astern. Only the boom and the wire
  *  down to the water are rig (they loft into the mesh); the wire and float
@@ -2070,7 +2214,11 @@ const mineClearance: Hull = {
     sideLightZ: 0.5,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.26,
+    sternZ: 0.29,
+    deck: [
+      [-0.9, 0.28],
+      [0.92, 0.42],
+    ],
   },
   plan: [
     [1, 0],
@@ -2195,7 +2343,11 @@ const fishingGear: Hull = {
     sideLightZ: 0.36,
     bowX: 0.92,
     sternX: -0.86,
-    sternZ: 0.2,
+    sternZ: 0.26,
+    deck: [
+      [-0.86, 0.26],
+      [0.93, 0.38],
+    ],
   },
   plan: sailPlan,
   Profile: () => (
@@ -2250,6 +2402,7 @@ const fishingGear: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
+      {mast(-0.55, 0.97, 0.9)}
       {/* trawl warp to the water */}
       <line
         x1={PX(-0.55)}
@@ -2300,7 +2453,11 @@ const aground: Hull = {
     sideLightZ: 0.6,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.32,
+    sternZ: 0.33,
+    deck: [
+      [-0.92, 0.32],
+      [0.95, 0.52],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -2374,7 +2531,12 @@ const diveSupport: Hull = {
     sideLightZ: 0.4,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.2,
+    sternZ: 0.23,
+    deck: [
+      [-0.9, 0.22],
+      [0.2, 0.24],
+      [0.94, 0.25],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -2406,7 +2568,7 @@ const diveSupport: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.38, 1.02, 0.56)}
+      {mast(0.38, 1.19, 0.56)}
       {/* decompression chamber on the dive deck */}
       <path
         d={d([
@@ -2470,7 +2632,7 @@ const diveSupport: Hull = {
 /** A wing-in-ground craft on the water: a low, flat hull that is half
  *  float, half fuselage, a canopy forward, short stub wings and a T-tail.
  *  The plan outline carries the wings, so the side lights sit near the wing
- *  tips; the masthead light rides a short mast on the canopy, and 23(c)'s
+ *  tips; the masthead light rides a mast on the canopy, and 23(c)'s
  *  flashing red goes under it. */
 const wingInGround: Hull = {
   spec: {
@@ -2481,10 +2643,15 @@ const wingInGround: Hull = {
     aftMastX: -0.8,
     aftMastTopZ: 0.7,
     sideLightX: 0.1,
-    sideLightZ: 0.16,
+    sideLightZ: 0.2,
     bowX: 0.94,
     sternX: -0.88,
-    sternZ: 0.16,
+    sternZ: 0.19,
+    deck: [
+      [-0.9, 0.18],
+      [0.4, 0.2],
+      [0.96, 0.16],
+    ],
   },
   plan: [
     [1, 0],
@@ -2533,7 +2700,7 @@ const wingInGround: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.3, 0.62, 0.3)}
+      {mast(0.3, 0.94, 0.3)}
       {/* stub wing, seen edge on, and its float */}
       <path
         d={`M${PX(0.14)},${PZ(0.11)} L${PX(-0.1)},${PZ(0.13)}`}
@@ -2579,7 +2746,12 @@ const restrictedAbility: Hull = {
     sideLightZ: 0.5,
     bowX: 0.92,
     sternX: -0.88,
-    sternZ: 0.24,
+    sternZ: 0.27,
+    deck: [
+      [-0.92, 0.26],
+      [0.2, 0.28],
+      [0.94, 0.29],
+    ],
   },
   plan: shipPlan,
   Profile: () => (
@@ -2611,7 +2783,7 @@ const restrictedAbility: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      {mast(0.52, 0.94, 0.64)}
+      {mast(0.52, 1.11, 0.42)}
       {/* crane pedestal on the buoy deck */}
       <path
         d={d([
@@ -2653,7 +2825,7 @@ const restrictedAbility: Hull = {
         strokeWidth={1}
       />
       {/* after mast, on the stern */}
-      {mast(-0.5, 1.13, 0.27)}
+      {mast(-0.5, 1.18, 0.27)}
     </g>
   ),
 };

@@ -45,6 +45,26 @@ describe('meshDrawings', () => {
   );
 });
 
+describe('oars', () => {
+  // Rowing oars on one side, plus steering oars.
+  it.each([
+    ['dragonBoat', 10 + 1],
+    ['longship', 13 + 1],
+    ['trireme', 36 + 1],
+    ['tessarakonteres', 68 + 2],
+  ] as const)('%s: every oar in her line drawing is in her mesh drawing', (name, oars) => {
+    const hull = allHulls[name];
+    const inDrawing = renderToStaticMarkup(<hull.Profile />).match(/data-oar=/g)!;
+    expect(inDrawing).toHaveLength(oars);
+    const lines = meshDrawing(hull)!.profile.lines.match(/M[^M]+/g)!;
+    // The oars run down to the water; no spar does.
+    const atWater = lines.filter((l) =>
+      [...l.matchAll(/[ML]\S+ (\S+?)(?=L|$)/g)].some((m) => Math.abs(+m[1]!) < 0.02),
+    );
+    expect(atWater).toHaveLength(oars);
+  });
+});
+
 describe('meshTransform', () => {
   it.each(hulls)('%s: profile spans stern to bow, waterline on the waterline', (_n, hull) => {
     const { sternX, bowX } = hull.spec;

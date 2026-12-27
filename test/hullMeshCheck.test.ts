@@ -37,6 +37,7 @@ import {
   type ModelBox,
 } from '../src/modelTransform.js';
 import { allHulls } from '../src/hulls.js';
+import { isGear } from '../src/sceneProfile.js';
 
 /** Any length works: every criterion is a ratio. */
 const LENGTH = 30;
@@ -89,7 +90,7 @@ function meshPoints(scene: THREE.Object3D, up: MeshUp): Points {
   const v = new THREE.Vector3();
   scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
+    if (!mesh.isMesh || isGear(mesh)) return;
     const pos = mesh.geometry.getAttribute('position');
     if (!pos) return;
     const base = xyz.length / 3;

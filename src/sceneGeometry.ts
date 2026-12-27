@@ -79,7 +79,7 @@ export function pairLayout(p: PairInput): PairLayout {
  * The θ that `BearingView` wants to show what own ship sees of the target:
  * the bearing of own ship from the target, relative to the target's bow. Fed
  * the target's hull and placed lights, the view then draws exactly the lights
- * (and sidelight cutoffs) own ship can see. Geometry only; it says nothing of
+ * own ship can see, each within its sector. Geometry only; it says nothing of
  * who gives way.
  */
 export function bearingTheta(p: PairInput): number {

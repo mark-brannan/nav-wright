@@ -19,7 +19,7 @@ import { format, resolveConfig } from 'prettier';
 import { z } from 'zod';
 import { LIGHT_Z_TO_X, anchorLights } from '../dist/modelTransform.js';
 import { meshRecordSchema, meshSidecarSchema } from '../dist/meshRecord.js';
-import { modelFrame, profileHullModel } from '../dist/sceneProfile.js';
+import { hullBox, modelFrame, profileHullModel } from '../dist/sceneProfile.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODELS = join(ROOT, 'models');
@@ -47,7 +47,7 @@ const r3 = (x) => Math.round(x * 1000) / 1000;
 const MAST = 9;
 const STERN = -1;
 function measure(scene) {
-  const raw = new THREE.Box3().setFromObject(scene);
+  const raw = hullBox(scene);
   const named = modelFrame(scene);
   const frame = {
     waterlineZ: named.waterlineZ ?? raw.min.z,

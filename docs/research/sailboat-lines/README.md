@@ -1,6 +1,6 @@
-# Sailboat lines from published drawings
+# Vessel lines from published drawings
 
-Realistic sailing-vessel outlines, traced by hand from a published sail-plan
+Realistic outlines of sailing vessels, a tug, a ferry and a fishing vessel, traced by hand from a published
 drawing and lofted into 3D. The trace is the data; everything else, these
 SVGs and the shipped mesh `models/<id>.glb` (MODELS.md), is
 regenerated from it:
@@ -21,18 +21,24 @@ each mesh in the 3D bearing view beside these drawings.
 | Cheoy Lee Clipper 48 schooner | [json](cheoy-lee-clipper-48-schooner.json) | ![](cheoy-lee-clipper-48-schooner-profile.svg) | ![](cheoy-lee-clipper-48-schooner-plan.svg) | ![](cheoy-lee-clipper-48-schooner-bodyplan.svg) | ![](cheoy-lee-clipper-48-schooner-loft.svg) |
 | Wyoming                       | [json](wyoming.json)                       | ![](wyoming-profile.svg)                       | ![](wyoming-plan.svg)                       | ![](wyoming-bodyplan.svg)                       | ![](wyoming-loft.svg)                       |
 | Thomas W. Lawson              | [json](thomas-w-lawson.json)               | ![](thomas-w-lawson-profile.svg)               | ![](thomas-w-lawson-plan.svg)               | ![](thomas-w-lawson-bodyplan.svg)               | ![](thomas-w-lawson-loft.svg)               |
+| Hercules                      | [json](hercules.json)                      | ![](hercules-profile.svg)                      | ![](hercules-plan.svg)                      | ![](hercules-bodyplan.svg)                      | ![](hercules-loft.svg)                      |
+| Eureka                        | [json](eureka.json)                        | ![](eureka-profile.svg)                        | ![](eureka-plan.svg)                        | ![](eureka-bodyplan.svg)                        | ![](eureka-loft.svg)                        |
+| Shenandoah                    | [json](shenandoah.json)                    | ![](shenandoah-profile.svg)                    | ![](shenandoah-plan.svg)                    | ![](shenandoah-bodyplan.svg)                    | ![](shenandoah-loft.svg)                    |
 
 ## Sources
 
-| Boat                          | Spec page                                                               | Drawing                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hans Christian 38T            | <https://sailboatdata.com/sailboat/hans-christian-38t/>                 | <https://sailboatdata.com/wp-content/uploads/2023/03/hans_christian_38_drawing.jpg>                                                                                                                                                                                                                                                                                                                                                                       |
-| Com-Pac 16                    | <https://sailboatdata.com/sailboat/com-pac-16/>                         | <https://sailboatdata.com/wp-content/uploads/2023/03/ComPac_16_drawing.jpeg>                                                                                                                                                                                                                                                                                                                                                                              |
-| Catalina 30 Mk II             | <https://sailboatdata.com/sailboat/catalina-30-mkii/>                   | <https://sailboatdata.com/wp-content/uploads/2023/03/catalina_30_mkii_drawing.jpg>                                                                                                                                                                                                                                                                                                                                                                        |
-| Westsail 32                   | <https://sailboatdata.com/sailboat/westsail-32/>                        | <https://sailboatdata.com/wp-content/uploads/2023/03/westsail_32_drawing-1.jpg>                                                                                                                                                                                                                                                                                                                                                                           |
-| Cheoy Lee Clipper 48 schooner | <https://sailboatdata.com/sailboat/clipper-48-schooner-cheoy-lee/>      | <https://sailboatdata.com/wp-content/uploads/2023/03/cheoy_lee_clipper_48_sch_drawing.jpg>, keel and plan from <https://sailboatdata.com/wp-content/uploads/2023/03/clipper_48_drawing.jpg>                                                                                                                                                                                                                                                               |
-| Wyoming                       | <https://maine-maritime-museum-store.myshopify.com/products/wyoming>    | Capt. Douglas K. Lee's 1996 sail plan <https://cdn.shopify.com/s/files/1/0020/7962/1185/products/Wyoming_profile_sail_plan_resize.jpg>; his deck plan <https://cowboystatedaily.imgix.net/Wyoming-schooner-drawing-profile-10.28.23.jpg>; midship section, International Marine Engineering, Jan 1910 <https://archive.org/details/internationalma151910newy>; end stations from the six-master _Mertie B. Crowley_'s lines (Maine Maritime Museum store) |
-| Thomas W. Lawson              | <https://archive.org/details/sim_nautical-research-journal_1953-04_5_4> | H. S. Scott's 1953 rigging sheet from the Fore River builder's plans, Nautical Research Journal, Apr 1953, pp. 7–8; deck plan, Marine Engineering, Nov 1902 <https://archive.org/details/marine-engineering_1902-11>; midship section, Marine Engineering, Oct 1901 <https://archive.org/details/marine-engineering_1901-10>; end stations from the _Mertie B. Crowley_                                                                                   |
+| Boat                          | Spec page                                                               | Drawing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hans Christian 38T            | <https://sailboatdata.com/sailboat/hans-christian-38t/>                 | <https://sailboatdata.com/wp-content/uploads/2023/03/hans_christian_38_drawing.jpg>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Com-Pac 16                    | <https://sailboatdata.com/sailboat/com-pac-16/>                         | <https://sailboatdata.com/wp-content/uploads/2023/03/ComPac_16_drawing.jpeg>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Catalina 30 Mk II             | <https://sailboatdata.com/sailboat/catalina-30-mkii/>                   | <https://sailboatdata.com/wp-content/uploads/2023/03/catalina_30_mkii_drawing.jpg>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Westsail 32                   | <https://sailboatdata.com/sailboat/westsail-32/>                        | <https://sailboatdata.com/wp-content/uploads/2023/03/westsail_32_drawing-1.jpg>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Cheoy Lee Clipper 48 schooner | <https://sailboatdata.com/sailboat/clipper-48-schooner-cheoy-lee/>      | <https://sailboatdata.com/wp-content/uploads/2023/03/cheoy_lee_clipper_48_sch_drawing.jpg>, keel and plan from <https://sailboatdata.com/wp-content/uploads/2023/03/clipper_48_drawing.jpg>                                                                                                                                                                                                                                                                                                                                                                                              |
+| Wyoming                       | <https://maine-maritime-museum-store.myshopify.com/products/wyoming>    | Capt. Douglas K. Lee's 1996 sail plan <https://cdn.shopify.com/s/files/1/0020/7962/1185/products/Wyoming_profile_sail_plan_resize.jpg>; his deck plan <https://cowboystatedaily.imgix.net/Wyoming-schooner-drawing-profile-10.28.23.jpg>; midship section, International Marine Engineering, Jan 1910 <https://archive.org/details/internationalma151910newy>; end stations from the six-master _Mertie B. Crowley_'s lines (Maine Maritime Museum store)                                                                                                                                |
+| Thomas W. Lawson              | <https://archive.org/details/sim_nautical-research-journal_1953-04_5_4> | H. S. Scott's 1953 rigging sheet from the Fore River builder's plans, Nautical Research Journal, Apr 1953, pp. 7–8; deck plan, Marine Engineering, Nov 1902 <https://archive.org/details/marine-engineering_1902-11>; midship section, Marine Engineering, Oct 1901 <https://archive.org/details/marine-engineering_1901-10>; end stations from the _Mertie B. Crowley_                                                                                                                                                                                                                  |
+| Hercules                      | <https://www.loc.gov/pictures/item/ca1507/>                             | Historic American Engineering Record, HAER CA-62: lines and table of offsets, [sheet 5](https://www.loc.gov/pictures/item/ca1507.sheet.00005a); profile, [sheet 1](https://www.loc.gov/pictures/item/ca1507.sheet.00001a); drafts, [sheet 2](https://www.loc.gov/pictures/item/ca1507.sheet.00002a); deck plans, [sheet 3](https://www.loc.gov/pictures/item/ca1507.sheet.00003a). Public domain: [the National Park Service's terms](https://www.nps.gov/subjects/heritagedocumentation/collection.htm). The json names the scans on Wikimedia Commons, which `curl` can fetch          |
+| Eureka                        | <https://www.loc.gov/pictures/item/ca1504/>                             | Historic American Engineering Record, HAER CA-59: profile and small lines, [sheet 1](https://www.loc.gov/pictures/item/ca1504.sheet.00001a); lines, [sheet 2](https://www.loc.gov/pictures/item/ca1504.sheet.00002a) to sheet 4; table of offsets, [sheet 5](https://www.loc.gov/pictures/item/ca1504.sheet.00005a); deck plans and midship section, addendum sheets [1](https://www.loc.gov/pictures/item/ca1504.sheet.00006a) and [2](https://www.loc.gov/pictures/item/ca1504.sheet.00007a). Public domain, on the same terms as Hercules. The json names scans that `curl` can fetch |
+| Shenandoah                    | <https://www.loc.gov/pictures/item/wa0757/>                             | Historic American Engineering Record, HAER WA-178: lines and table of offsets, [sheet 3](https://www.loc.gov/pictures/item/wa0757.sheet.00003a); profile, [sheet 2](https://www.loc.gov/pictures/item/wa0757.sheet.00002a); deck plan, [sheet 4](https://www.loc.gov/pictures/item/wa0757.sheet.00004a). Public domain: [the National Park Service's terms](https://www.nps.gov/subjects/heritagedocumentation/collection.htm). The json names the scans on Wikimedia Commons                                                                                                            |
 
 The drawings are not committed; the json records each URL and the size it had.
 sailboatdata.com sits behind Cloudflare: a plain `curl` gets a challenge page.
@@ -135,3 +141,65 @@ of any section, so a rudder hung aft stretches it: Catalina 26.63 ft, Westsail
     length between perpendiculars (367.9 / 369.25 ft) and the topmast
     (59.5 / 59.5 ft) agree with the 403 ft 4 in calibration, so that holds.
     The poop and topgallant forecastle run the full beam (`houseBreadth`).
+
+## Hercules
+
+An ocean-going steam tug of 1907, afloat at San Francisco, and the first hull
+here with a surveyed table of offsets behind it.
+
+| Quantity       | Lofted   | Drawing               |
+| -------------- | -------- | --------------------- |
+| Overall length | 151.5 ft | 151 ft 6 in (sheet 5) |
+| Beam           | 26.56 ft | 26 ft 7 in (sheet 5)  |
+| Draft aft      | 15.72 ft | 15 ft 9 in (sheet 2)  |
+| Draft forward  | 9 ft     | 9 ft 0 in (sheet 2)   |
+
+- Sheet 5 is drawn on the keel and she floats 6 ft 9 in deeper aft, so the
+  lines are turned to her waterline before the sections are cut.
+- Turned that way, sheet 5's outline falls on sheet 1's profile, which is
+  another draughtsman's work of 1989. The rudder differs by about half a foot.
+- The propeller aperture is filled in: the loft has one bottom per station.
+
+## Eureka
+
+A double-ended sidewheel ferry of San Francisco Bay, launched in 1890, rebuilt
+in 1920 to 1922 and afloat at San Francisco. The main deck is nearly twice as
+wide as the hull, carried out on guards around the paddle wheels.
+
+| Quantity             | Lofted   | Drawing                      |
+| -------------------- | -------- | ---------------------------- |
+| Overall length       | 299.5 ft | 299 ft 6 in (sheet 1)        |
+| Length, post to post | 276.3 ft | 276 ft 4 in (sheet 1)        |
+| Beam over the guards | 77.9 ft  | 78 ft 0 in (sheet 1)         |
+| Beam of the hull     | 42.33 ft | 42 ft 4 in planked (sheet 5) |
+| Draft, light         | 8.57 ft  | 8.58 ft, scaled off sheet 2  |
+
+- The hull is sheet 5's table of offsets, lifted from her in dry dock in 1993.
+  Two heights in the table are misprints and are read from the curves: the
+  12 ft buttock at stations 16 and 3.
+- Sheet 1's profile follows a railroad drawing of 1921, which floats her about
+  1.5 ft higher than the survey's light waterline. The survey's is used.
+- Decks and houses are `tiers`: each has its own plan, a bottom and a top.
+- She has a rudder at each end and runs either way. The bow is the end sheet 4
+  labels so, station 0.
+
+## Shenandoah
+
+A wooden purse seiner of 1925, built and kept at Gig Harbor, Washington. The
+survey took her lines off with a total station in 2007.
+
+| Quantity         | Lofted   | Drawing                               |
+| ---------------- | -------- | ------------------------------------- |
+| Length           | 63.58 ft | 63 ft 7 in (sheet 3), 64 ft (sheet 2) |
+| Beam             | 15.33 ft | 15.4 ft (sheet 2)                     |
+| Waterline length | 58.18 ft | 58.7 ft (sheet 2)                     |
+
+- The table's waterline labels are not the drawing's. Its "WL -4" to "WL 2"
+  are heights from 2 ft above the scribed waterline down to 4 ft below it:
+  read so, they agree with the table's own buttocks and with the drawn curves.
+- Sheet 3 letters 15 ft 9 in across the body plan, and draws and tabulates
+  15 ft 4 in there.
+- The table has no sheer half-breadths, so those are read off the half-breadth
+  plan, and so is the lower rim of the raked round stern.
+- Her mast and boom were gone by 2007. Sheet 2 draws them from a historic
+  photograph, and the trace follows it.

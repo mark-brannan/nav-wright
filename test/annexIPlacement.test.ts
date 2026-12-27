@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { DisplayLight, FactRecord } from 'colregs-engine';
 import type { GeometryData, LightsData } from 'colregs-engine/schema';
 import { metresPerZ } from '../src/annexI.js';
-import { allHulls } from '../src/hulls.js';
+import { allHulls, deckZAt } from '../src/hulls.js';
 import { placeLights, type PlacedLight } from '../src/placement.js';
 
 const geometry = JSON.parse(
@@ -41,8 +41,12 @@ const cases = Object.entries(allHulls).flatMap(([name, hull]) =>
   lengths.map((len) => [`${name} @ ${len} m`, hull, len] as const),
 );
 
-const metres = (l: PlacedLight, hull: (typeof allHulls)[keyof typeof allHulls], len: number) =>
-  (l.z - hull.spec.sideLightZ) * metresPerZ(len);
+type H = (typeof allHulls)[keyof typeof allHulls];
+/** Height above the hull: above the deck vertically beneath the light (1(a)). */
+const metres = (l: PlacedLight, hull: H, len: number) =>
+  (l.z - deckZAt(hull.spec, l.fx)) * metresPerZ(len);
+/** How far `a` stands vertically above `b`, in metres. */
+const apart = (a: PlacedLight, b: PlacedLight, len: number) => (a.z - b.z) * metresPerZ(len);
 const only = (ls: PlacedLight[], pred: (l: PlacedLight) => boolean) => ls.filter(pred);
 
 describe('Annex I light placement, every hull', () => {
@@ -62,7 +66,7 @@ describe('Annex I light placement, every hull', () => {
       expect(fwd.basis).toContain('AnxI.2(c)');
     } else {
       const sides = only(ls, (l) => l.lightId.startsWith('light:sidelight'));
-      for (const s of sides) expect(h - metres(s, hull, len)).toBeGreaterThanOrEqual(1 - 1e-9);
+      for (const s of sides) expect(apart(fwd, s, len)).toBeGreaterThanOrEqual(1 - 1e-9);
       expect(fwd.basis).toContain('AnxI.2(d)');
     }
   });
@@ -72,7 +76,7 @@ describe('Annex I light placement, every hull', () => {
     const fwd = only(ls, (l) => l.lightId === 'light:masthead' && l.fx === hull.spec.mastX)[0];
     const aft = only(ls, (l) => l.lightId === 'light:masthead' && l.fx === hull.spec.aftMastX)[0];
     if (len >= 20) {
-      expect(metres(aft, hull, len) - metres(fwd, hull, len)).toBeGreaterThanOrEqual(4.5 - 1e-9);
+      expect(apart(aft, fwd, len)).toBeGreaterThanOrEqual(4.5 - 1e-9);
       expect(aft.basis).toContain('AnxI.2(a)(ii)');
     }
     for (const s of only(ls, (l) => l.lightId.startsWith('light:sidelight'))) {
@@ -95,9 +99,7 @@ describe('Annex I light placement, every hull', () => {
         expect((col[i - 1].z - col[i].z) * metresPerZ(len)).toBeCloseTo(spacing, 6);
       }
       expect(metres(col[2], hull, len)).toBeGreaterThanOrEqual(lowest - 1e-9);
-      expect(metres(mast, hull, len) - metres(col[0], hull, len)).toBeGreaterThanOrEqual(
-        spacing - 1e-9,
-      );
+      expect(apart(mast, col[0], len)).toBeGreaterThanOrEqual(spacing - 1e-9);
       expect(col[0].basis).toContain(len >= 20 ? 'AnxI.2(i)(i)' : 'AnxI.2(i)(ii)');
     },
   );
@@ -212,7 +214,7 @@ describe('Annex I placement of every light group, every hull', () => {
     const f = facts(len, { 'fact:position': 'position:anchored' });
     const ls = placeLights(anchored, hull.spec, f, lightsData, geometry);
     const [fore, aft] = [...ls].sort((a, b) => b.fx - a.fx);
-    expect(metres(fore, hull, len) - metres(aft, hull, len)).toBeGreaterThanOrEqual(4.5 - 1e-9);
+    expect(apart(fore, aft, len)).toBeGreaterThanOrEqual(4.5 - 1e-9);
     if (len >= 50) expect(metres(fore, hull, len)).toBeGreaterThanOrEqual(6 - 1e-9);
     for (const l of [fore, aft]) expect(l.basis).toContain('AnxI.2(k)');
   });
@@ -236,9 +238,7 @@ describe('Annex I placement of every light group, every hull', () => {
       expect(pair[0].z).toBeLessThanOrEqual(col[2].z + 1e-12);
       for (const l of pair) expect(l.basis).toEqual(expect.arrayContaining(['AnxI.4(b)']));
     }
-    expect(metres(mast, hull, len) - metres(col[0], hull, len)).toBeGreaterThanOrEqual(
-      spacingAt(len) - 1e-9,
-    );
+    expect(apart(mast, col[0], len)).toBeGreaterThanOrEqual(spacingAt(len) - 1e-9);
   });
 
   it.each(cases)('%s: 27(f) lights below and clear of the masthead light', (_n, hull, len) => {
@@ -249,19 +249,22 @@ describe('Annex I placement of every light group, every hull', () => {
     const yards = only(ls, (l) => l.key.includes(':yard-'));
     const hand = placeLights(mineClearing, hull.spec, f, lightsData);
     const handHead = hand.find((l) => l.key === head.key)!;
-    expect(metres(mast, hull, len) - metres(head, hull, len)).toBeGreaterThanOrEqual(
-      spacingAt(len) - 1e-9,
-    );
+    expect(apart(mast, head, len)).toBeGreaterThanOrEqual(spacingAt(len) - 1e-9);
     expect(yards).toHaveLength(2);
     for (const y of yards) {
       const handYard = hand.find((l) => l.key === y.key)!;
-      const floor = Math.min(handYard.z, hull.spec.sideLightZ);
-      // the yard keeps its drawn drop below the head, down to the sidelights
-      expect(y.z).toBeGreaterThanOrEqual(floor - 1e-12);
-      if (y.z > floor + 1e-12) expect(head.z - y.z).toBeCloseTo(handHead.z - handYard.z, 9);
-      else expect(head.z - y.z).toBeLessThanOrEqual(handHead.z - handYard.z + 1e-12);
+      const sideTop = Math.max(
+        ...only(ls, (l) => l.lightId.startsWith('light:sidelight')).map((l) => l.z),
+      );
+      const floor = Math.max(sideTop, deckZAt(hull.spec, y.fx));
+      const drop = handHead.z - handYard.z;
+      // the yard keeps its drawn drop below the head, unless held up by the
+      // sidelights' height or the deck, and is never further below it
+      expect(y.z).toBeGreaterThanOrEqual(deckZAt(hull.spec, y.fx) - 1e-12);
+      expect(head.z - y.z).toBeLessThanOrEqual(drop + 1e-12);
+      if (y.z > floor + 1e-12) expect(head.z - y.z).toBeCloseTo(drop, 9);
     }
-    if (head.z !== handHead.z) expect(head.basis).toContain('AnxI.2(f)(i)');
+    if (head.z < handHead.z) expect(head.basis).toContain('AnxI.2(f)(i)');
   });
 
   it.each(cases)(
@@ -307,14 +310,59 @@ describe('Annex I placement of every light group, every hull', () => {
     expect(white.basis).toContain('AnxI.2(j)');
   });
 
-  const displays = { underway, withColumn, towing, anchored, dredging, mineClearing, fishingGear };
-  it.each(cases)('%s: heightM is the drawn height, never below the hull', (_n, hull, len) => {
-    for (const d of Object.values(displays)) {
-      for (const l of placeLights(d, hull.spec, power(len), lightsData, geometry)) {
-        const m = metres(l, hull, len);
-        if (m < -1e-9) expect(l.heightM, l.key).toBeUndefined();
-        else expect(l.heightM, l.key).toBeCloseTo(m, 6);
+  const displays: [DisplayLight[], Record<string, unknown>][] = [
+    [underway, {}],
+    [withColumn, {}],
+    [towing, { 'fact:activity': 'activity:towing' }],
+    [anchored, { 'fact:position': 'position:anchored' }],
+    [
+      dredging,
+      {
+        'fact:activity': 'activity:ram_underwater',
+        'fact:obstruction_side': 'obstruction_side:port',
+      },
+    ],
+    [mineClearing, { 'fact:activity': 'activity:mine' }],
+    [fishingGear, { 'fact:activity': 'activity:fishing', 'fact:gear_extent_m': 200 }],
+  ];
+  it.each(cases)('%s: every light has its height above the hull', (_n, hull, len) => {
+    for (const [d, extra] of displays) {
+      for (const l of placeLights(d, hull.spec, facts(len, extra), lightsData, geometry)) {
+        expect(l.heightM, l.key).toBeDefined();
+        expect(l.heightM!, l.key).toBeCloseTo(metres(l, hull, len), 6);
+        expect(l.heightM!, l.key).toBeGreaterThanOrEqual(0);
       }
     }
   });
+
+  // The lights #162 left without a height: the sternlight, the towing light
+  // and the after anchor light, which stand aft where the deck is lowest.
+  it.each(cases)(
+    '%s: sternlight, towing and after anchor light are on or above the deck',
+    (_n, hull, len) => {
+      const tow = placeLights(
+        towing,
+        hull.spec,
+        facts(len, { 'fact:activity': 'activity:towing' }),
+        lightsData,
+        geometry,
+      );
+      const anc = placeLights(
+        anchored,
+        hull.spec,
+        facts(len, { 'fact:position': 'position:anchored' }),
+        lightsData,
+        geometry,
+      );
+      const aft = [...anc].sort((a, b) => a.fx - b.fx)[0];
+      for (const l of [
+        only(tow, (x) => x.lightId === 'light:sternlight')[0],
+        only(tow, (x) => x.lightId === 'light:towing')[0],
+        aft,
+      ]) {
+        expect(l.heightM, l.key).toBeGreaterThanOrEqual(0);
+        expect(l.z, l.key).toBeGreaterThanOrEqual(deckZAt(hull.spec, l.fx) - 1e-12);
+      }
+    },
+  );
 });

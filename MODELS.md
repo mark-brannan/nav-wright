@@ -55,18 +55,24 @@ is the same schema as JSON Schema.
 
 ## `models/<vessel-id>.glb`
 
-One mesh per real sailing vessel traced in
+One mesh per real vessel traced in
 [docs/research/sailboat-lines](docs/research/sailboat-lines/README.md),
 lofted by [scripts/sailboat-lines.mjs](scripts/sailboat-lines.mjs) from the
 hand trace of a published drawing. Unlike the hull lofts above these are to
 true aspect, feet all round: the underbody down to the keel, boot-top paint,
-deck, coachroof or deckhouses, and the rig as spars and wire. Low-poly and
+deck, coachroof or deckhouses, bulwark, funnel and paddle wheels where she has
+them, and the
+rig as spars and wire. Low-poly and
 faceted, five flat materials, no textures.
 
 - **Source:** the trace json; the drawings it was read from are not
   committed, and the json names each one. Where the trace has no body plan
   the sections are an assumed canoe body (the research README's method).
-- **License:** the trace's, this package's.
+- **License:** the trace's, this package's. `hercules.glb` is traced from
+  public-domain sheets of the Historic American Engineering Record, National
+  Park Service (HAER CA-62, Dana Lockett, 1997), `eureka.glb` likewise
+  (HAER CA-59, Richard K. Anderson, Jr., 1996, and Dana Lockett, 1998),
+  and `shenandoah.glb` from its sheets HAER WA-178 (Todd A. Croteau, 2007).
 - **Orientation:** the Benchy convention, Z up, bow on local `+X`,
   half-length units. The root node's glTF extras carry `waterlineZ: 0`, the
   model's own waterline, which `placeHullModel` floats her on, and
@@ -79,7 +85,7 @@ faceted, five flat materials, no textures.
   Deterministic.
 - **Shipped in the package** under `./models/*`, e.g.
   `nav-wright/models/westsail-32.glb`. The playground's vessels page
-  shows each one lit as a sailing vessel of her own length.
+  shows each one lit as a vessel of her own length, under sail or power.
 
 | File                                | Trace                                                                                                 |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -90,19 +96,24 @@ faceted, five flat materials, no textures.
 | `cheoy-lee-clipper-48-schooner.glb` | [cheoy-lee-clipper-48-schooner.json](docs/research/sailboat-lines/cheoy-lee-clipper-48-schooner.json) |
 | `wyoming.glb`                       | [wyoming.json](docs/research/sailboat-lines/wyoming.json)                                             |
 | `thomas-w-lawson.glb`               | [thomas-w-lawson.json](docs/research/sailboat-lines/thomas-w-lawson.json)                             |
+| `hercules.glb`                      | [hercules.json](docs/research/sailboat-lines/hercules.json)                                           |
+| `eureka.glb`                        | [eureka.json](docs/research/sailboat-lines/eureka.json)                                               |
+| `shenandoah.glb`                    | [shenandoah.json](docs/research/sailboat-lines/shenandoah.json)                                       |
 
 ## `models/loft-<hull-id>.glb`
 
 One base mesh per hull in `allHulls`, thirty in all (plus three variants each, below), lofted from that hull's
 own 2D drawings by [scripts/loft-hulls.mjs](scripts/loft-hulls.mjs) — the
 fallback nav-wright#44 names for hulls with no sourced mesh. Low-poly and
-faceted: three flat materials (hull, deckhouse, rig), no textures.
+faceted: flat materials (hull, deckhouse, rig, and oars where she has them), no textures.
 
 - **Source:** this repo's hull drawings in [src/hulls.tsx](src/hulls.tsx).
   The side profile gives each part's keel and deck line at every station;
   the plan outline gives the half-beam. The lowest filled shape is the hull,
   lofted through rounded sections; every other filled shape is a deckhouse,
   a box at 0.82 of the hull's half-beam; rig lines become thin spars.
+  Oars go over each side in a node of their own, marked `gear` in its glTF
+  extras, and count toward none of the hull's measurements.
 - **License:** the same as the drawings they come from, this package's.
 - **Orientation:** the Benchy convention above, so `ModelView` and
   `placeHullModel` take them unchanged — Z up, bow on local `+X`,

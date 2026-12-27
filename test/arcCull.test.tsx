@@ -84,7 +84,7 @@ describe('3D bearing view: a light shows only inside its arc', () => {
     });
   }
 
-  it('the sidelight cutoff: green at 112, gone at 113; stern light the other way', () => {
+  it('the aft limit of the sidelight sector: green at 112, gone at 113; stern light the other way', () => {
     expect(seen3d(112)).toContain('starboard');
     expect(seen3d(112)).not.toContain('stern');
     expect(seen3d(113)).not.toContain('starboard');

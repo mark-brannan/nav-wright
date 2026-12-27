@@ -21,9 +21,9 @@ describe('lofted hull meshes', () => {
   }
 });
 
-// Every traced sailing vessel (docs/research/sailboat-lines/<id>.json) ships
+// Every traced vessel (docs/research/sailboat-lines/<id>.json) ships
 // its own loft, models/<id>.glb, afloat on the waterline it names.
-describe('traced sailing-vessel meshes', () => {
+describe('traced vessel meshes', () => {
   const dir = new URL('../docs/research/sailboat-lines/', import.meta.url);
   const ids = readdirSync(dir)
     .filter((n) => n.endsWith('.json'))

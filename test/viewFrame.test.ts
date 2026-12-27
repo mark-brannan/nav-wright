@@ -28,7 +28,7 @@ import { allHulls, selectHull } from '../src/hulls.js';
 import { meshCatalog } from '../src/meshCatalog.js';
 import { framedTo, meshTopZ } from '../src/modelTransform.js';
 import type { HullSpec } from '../src/hulls.js';
-import { placeScene, profileHullModel } from '../src/sceneProfile.js';
+import { isGear, placeScene, profileHullModel } from '../src/sceneProfile.js';
 import { MAX_TILT, MIN_TILT } from '../src/tilt.js';
 
 // three's texture path reaches for browser globals under Node; the frame is
@@ -71,13 +71,13 @@ function lightsOf(s: HullSpec): LightSeat[] {
 }
 
 /** Everything BenchyModel's Hull draws, in view units: the mesh's vertices
- * and each light's halo, seated on that mesh. */
+ * (`hull` is those without her oars) and each light's halo, seated on it. */
 function drawn(
   file: string,
   s: HullSpec,
   L: number,
   topZ?: number,
-): { mesh: THREE.Vector3[]; lights: THREE.Vector3[] } {
+): { mesh: THREE.Vector3[]; hull: THREE.Vector3[]; lights: THREE.Vector3[] } {
   const scene = scenes.get(file)!;
   const placed = placeScene(scene, L, s);
   const lights = lightsOf(s);
@@ -85,12 +85,16 @@ function drawn(
   const view = (v: THREE.Vector3): THREE.Vector3 =>
     v.multiplyScalar(scale).add(new THREE.Vector3(...position));
   const mesh: THREE.Vector3[] = [];
+  const hull: THREE.Vector3[] = [];
   placed.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     const pos = m.geometry.getAttribute('position');
-    for (let i = 0; i < pos.count; i++)
-      mesh.push(view(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)));
+    for (let i = 0; i < pos.count; i++) {
+      const p = view(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld));
+      mesh.push(p);
+      if (!isGear(m)) hull.push(p);
+    }
   });
   const profile = profileHullModel(scene, L, s)!;
   const halo = lightRadius(L) * 2.6;
@@ -101,7 +105,7 @@ function drawn(
       view(new THREE.Vector3(x, y, z + d * halo)),
     ]),
   );
-  return { mesh, lights: seats };
+  return { mesh, hull, lights: seats };
 }
 
 function camera(theta: number, tilt: number): THREE.PerspectiveCamera {
@@ -156,8 +160,8 @@ const FULL = 150;
 type Pair = [string, HullSpec, number?];
 
 /** The hull a shipped mesh is drawn for: a loft's own drawing; a traced
- * vessel the sailing spec of her size (as the playground's vessels page); a
- * kit mesh the hull selectHull picks for the catalog's record of her. Benchy
+ * sailing vessel the sailing spec of her size (as the playground's vessels
+ * page); any other mesh the hull selectHull picks for its catalog record. Benchy
  * stands on every hull and is paired below. */
 function own(f: string): Pair | undefined {
   const r = meshCatalog.find((m) => m.file === f);
@@ -165,7 +169,8 @@ function own(f: string): Pair | undefined {
   const topZ = meshTopZ(r.proportions.lengthHeight);
   const loft = f.match(/^loft-(.*?)(-slender|-sheered|-highside)?\.glb$/);
   if (loft) return [f, spec(loft[1]!), topZ];
-  if (r.kind === 'traced') return [f, spec(r.loaM! < 20 ? 'sail-small' : 'sail-large'), topZ];
+  if (r.kind === 'traced' && r.propulsion.includes('sail'))
+    return [f, spec(r.loaM! < 20 ? 'sail-small' : 'sail-large'), topZ];
   const propulsion = r.propulsion.includes('sail')
     ? 'propulsion:sail'
     : r.propulsion.includes('power')
@@ -241,7 +246,7 @@ describe('view frame', () => {
       // A traced vessel is fitted by her hull's own extent; her spars reach
       // past it, so her mesh spans more than the spec she stands on.
       if (file === BENCHY || meshCatalog.find((m) => m.file === file)?.kind === 'traced') continue;
-      const mine = drawn(file, s, 40).mesh;
+      const mine = drawn(file, s, 40).hull;
       const benchy = drawn(BENCHY, s, 40).mesh;
       // Bow to stern in view units: both are fitted to the spec's span.
       const span = (ps: THREE.Vector3[]): number =>

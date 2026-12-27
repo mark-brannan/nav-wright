@@ -14,17 +14,20 @@ import applicabilityJson from 'colregs/data/applicability.json' with { type: 'js
 import {
   PlanView,
   ProfileView,
+  TowBearingView,
   TowPlanView,
   TowProfileView,
   towGroupFromRecords,
   towThreshold,
   allHulls,
+  bearingLabel,
+  defaultSceneLabels,
   hullStyleIds,
   hullStyles,
   placeLights,
   placeShapes,
 } from '../src/index.js';
-import type { HullStyle, ShapesData } from '../src/index.js';
+import type { HullStyle, ShapesData, TowGroup } from '../src/index.js';
 import { BearingScene } from '../src/BearingView.js';
 import '../src/style.css';
 import './playground.css';
@@ -107,6 +110,38 @@ const tows: TowCase[] = [150, 250]
     },
   ]);
 
+/** The bearings each tow opens on: ahead, her starboard bow, abeam, astern. */
+const TOW_BEARINGS = [0, 45, 90, 180];
+
+function TowFrom({
+  start,
+  group,
+  time,
+}: {
+  start: number;
+  group: TowGroup;
+  time: 'day' | 'night';
+}) {
+  const [theta, setTheta] = useState(start);
+  return (
+    <div>
+      <TowBearingView
+        group={group}
+        theta={theta}
+        onTheta={setTheta}
+        threshold={threshold}
+        hullHint={0.6}
+        seascape
+        time={time}
+        controls={false}
+      />
+      <span className="muted">
+        {theta}° {defaultSceneLabels.aspect[bearingLabel(theta)]}
+      </span>
+    </div>
+  );
+}
+
 function TowRow({ tow, time }: { tow: TowCase; time: 'day' | 'night' }) {
   const group = useMemo(() => {
     const rec = (f: object) => {
@@ -127,6 +162,9 @@ function TowRow({ tow, time }: { tow: TowCase; time: 'day' | 'night' }) {
     <div className="gallery-views gallery-tow">
       <TowProfileView group={group} threshold={threshold} time={time} />
       <TowPlanView group={group} threshold={threshold} />
+      {TOW_BEARINGS.map((b) => (
+        <TowFrom key={b} start={b} group={group} time={time} />
+      ))}
     </div>
   );
 }

@@ -384,6 +384,8 @@ export interface LightSeat {
   fx: number;
   py: number;
   z: number;
+  /** Stands off from the lights on the mast (PlacedLight.offMast). */
+  offMast?: boolean;
 }
 
 /** The hull spec's stations that placeLights keys lights on, in fx/py
@@ -414,6 +416,10 @@ export interface HullStations extends HullSpan {
  *   forward one by the same margin the 2D profile gives it.
  * - Lights at the stern (fx = sternX) go to the aftmost point of the
  *   hull, on the transom's top edge.
+ * - A light that stands off from the mast's (`offMast`: Annex I 4's gear
+ *   light and 27(d) pairs) keeps its distance from them in metres and rides
+ *   their lift. On the centreline it also clears the mesh there, but never
+ *   goes above the lowest light on the mast.
  * - Every other light keeps its analytic station, and athwartships every
  *   light keeps its offset as a fraction of the half-beam, so a yard-end
  *   light hangs the same proportion outboard as in the 2D views.
@@ -438,8 +444,9 @@ export function anchorLights(
   const isSide = (l: LightSeat): boolean => {
     if (!(beam > 0)) return false;
     const r = Math.abs(l.py) / beam;
-    return r >= SIDE_LIGHT_BAND[0] && r <= SIDE_LIGHT_BAND[1];
+    return !l.offMast && r >= SIDE_LIGHT_BAND[0] && r <= SIDE_LIGHT_BAND[1];
   };
+  const mastShift = profile.mast.foreX - (hull.mastX * lengthMeters) / 2;
 
   // Where each light's station lands on the mesh, and how high the mesh
   // is there.
@@ -461,13 +468,27 @@ export function anchorLights(
     seat[i].mast ? 'mast' : String(Math.round(l.fx * 1000));
   const lift = new Map<string, number>();
   lights.forEach((l, i) => {
-    if (isSide(l)) return;
+    if (isSide(l) || l.offMast) return;
     const key = groupKey(l, i);
     const need = seat[i].top + clearance - analytic[i][1];
     lift.set(key, Math.max(lift.get(key) ?? 0, need, 0));
   });
 
+  const mastLift = lift.get('mast') ?? 0;
+  const mastLow = Math.min(
+    ...lights.map((l, i) =>
+      !l.offMast && same(l.fx, hull.mastX) ? analytic[i][1] + mastLift : Infinity,
+    ),
+  );
+
   return lights.map((l, i) => {
+    if (l.offMast) {
+      const [ax, ay, az] = analytic[i];
+      const y = ay + mastLift;
+      if (l.py !== 0) return [ax + mastShift, y, az];
+      const clear = stationAt(profile, ax + mastShift).top + clearance;
+      return [ax + mastShift, Math.max(y, Math.min(clear, mastLow)), az];
+    }
     const { x } = seat[i];
     const s = stationAt(profile, x);
     const z = beam > 0 ? (l.py / beam) * s.halfBeam : 0;

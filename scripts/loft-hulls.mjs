@@ -8,7 +8,8 @@
 // profile becomes a solid: the lowest one is the hull, lofted through
 // rounded sections, and the rest are deckhouses, lofted as boxes a little
 // narrower than the hull under them. Rig lines become thin spars on the
-// centreline.
+// centreline. Lines marked `data-oar` become oars over each side, down to
+// the water.
 //
 // The output follows the Benchy convention ModelView relies on (see
 // MODELS.md): Z up, bow on +X, half-length units, so a mesh drops into the
@@ -82,6 +83,7 @@ const COLOURS = {
   hull: [0.16, 0.23, 0.32],
   house: [0.86, 0.87, 0.85],
   rig: [0.55, 0.57, 0.6],
+  oar: [0.55, 0.57, 0.6],
 };
 
 // --- reading the drawings ------------------------------------------------
@@ -130,10 +132,19 @@ function readProfile(Profile) {
   const svg = renderToStaticMarkup(createElement(Profile));
   const solids = [];
   const spars = [];
+  const oars = [];
   for (const m of svg.matchAll(/<(path|line)\b[^>]*>/g)) {
     const a = attrs(m[0]);
     if (m[1] === 'line') {
-      if (a.stroke === 'var(--rig-stroke)')
+      if (a['data-oar'])
+        oars.push({
+          from: [fx(+a.x1), fz(+a.y1)],
+          to: [fx(+a.x2), fz(+a.y2)],
+          reach: +a['data-oar'],
+          sides: a['data-oar-side'] === 'starboard' ? [-1] : [-1, 1],
+          half: +a['stroke-width'] / 185 / 2,
+        });
+      else if (a.stroke === 'var(--rig-stroke)')
         spars.push([
           [fx(+a.x1), fz(+a.y1)],
           [fx(+a.x2), fz(+a.y2)],
@@ -145,7 +156,7 @@ function readProfile(Profile) {
     else if (a.stroke === 'var(--rig-stroke)')
       for (let k = 1; k < pts.length; k++) spars.push([pts[k - 1], pts[k]]);
   }
-  return { solids, spars };
+  return { solids, spars, oars };
 }
 
 // --- polygon queries -----------------------------------------------------
@@ -242,6 +253,36 @@ function spar(part, [[ax, az], [bx, bz]], lift = () => 0) {
   part.quad(rb[0], rb[1], rb[2], rb[3]);
 }
 
+/** A square bar between two points, `half` its half-thickness. */
+function bar(part, A, B, half) {
+  const d = B.map((x, c) => x - A[c]);
+  const len = Math.hypot(...d);
+  if (len < 1e-6) return;
+  const unit = (v) => {
+    const l = Math.hypot(...v);
+    return v.map((x) => (x / l) * half);
+  };
+  const cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+  const n = unit(cross(d, [1, 0, 0]));
+  const w = unit(cross(d, n));
+  const ring = (P) =>
+    [
+      [1, 1],
+      [-1, 1],
+      [-1, -1],
+      [1, -1],
+    ].map(([i, j]) => P.map((x, c) => x + i * n[c] + j * w[c]));
+  const ra = ring(A);
+  const rb = ring(B);
+  for (let k = 0; k < 4; k++) part.quad(ra[k], rb[k], rb[(k + 1) % 4], ra[(k + 1) % 4]);
+  part.quad(ra[3], ra[2], ra[1], ra[0]);
+  part.quad(rb[0], rb[1], rb[2], rb[3]);
+}
+
 function planBeamAt(plan) {
   return (x) => {
     const e = extentAt(plan, x);
@@ -250,7 +291,7 @@ function planBeamAt(plan) {
 }
 
 function buildHull(hull, v = VARIANTS.base) {
-  const { solids, spars } = readProfile(hull.Profile);
+  const { solids, spars, oars } = readProfile(hull.Profile);
   const lowest = (p) => Math.min(...p.map((q) => q[1]));
   solids.sort((a, b) => lowest(a) - lowest(b));
   const [shell, ...houses] = solids;
@@ -308,7 +349,27 @@ function buildHull(hull, v = VARIANTS.base) {
       (x, lo, hi) => [lo + lift(x), lo + lift(x) + (hi - lo) * v.house],
     );
   for (const s of spars) spar(parts.rig, s, lift);
-  return parts;
+  // Each oar leaves the hull's side where the drawing starts it and stops at
+  // the water, the lowest point of the loft.
+  const oar = new Part();
+  const water = lowest(shell) * LIGHT_Z_TO_X;
+  for (const { from, to, reach, sides, half } of oars) {
+    const [lo, hi] = extentAt(shell, from[0]).map((z) => z * LIGHT_Z_TO_X);
+    const top = from[1] * LIGHT_Z_TO_X;
+    const down = Math.min(1, Math.max(0, (hi - top) / (hi - lo)));
+    const side = beam(from[0]) * (1 - down ** fullness) ** (1 / fullness);
+    const z0 = top + lift(from[0]);
+    const cut = (from[1] - lowest(shell)) / (from[1] - to[1]);
+    const x1 = from[0] + (to[0] - from[0]) * cut;
+    for (const s of sides)
+      bar(
+        oar,
+        [from[0], s * side, z0],
+        [x1, s * (side + (z0 - water) * reach), water + half],
+        half,
+      );
+  }
+  return { parts, gear: { oar } };
 }
 
 /** The sidecar each loft ships beside its mesh (docs/design/mesh-catalog.md):
@@ -618,11 +679,15 @@ mkdirSync(OUT, { recursive: true });
 for (const hull of Object.values(allHulls)) {
   for (const [name, v] of Object.entries(VARIANTS)) {
     const stem = name === 'base' ? `loft-${hull.spec.id}` : `loft-${hull.spec.id}-${name}`;
-    const bytes = glb(
-      buildHull(hull, { ...v, ...(name === 'base' ? {} : EXTRAS[hull.spec.id]) }),
-      name === 'base' ? hull.spec.id : stem,
-      { generator: 'nav-wright scripts/loft-hulls.mjs', colours: COLOURS },
-    );
+    const { parts, gear } = buildHull(hull, {
+      ...v,
+      ...(name === 'base' ? {} : EXTRAS[hull.spec.id]),
+    });
+    const bytes = glb(parts, name === 'base' ? hull.spec.id : stem, {
+      generator: 'nav-wright scripts/loft-hulls.mjs',
+      colours: COLOURS,
+      gear,
+    });
     writeFileSync(join(OUT, `${stem}.glb`), bytes);
     writeFileSync(
       join(OUT, `${stem}.json`),
