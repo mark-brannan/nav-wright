@@ -201,3 +201,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t211447z
 - goldens history: copied the script per repo as searoom and portolani do, rather than moving the three to one shared workflow Undo: revert the PR ([#239](https://github.com/mark-brannan/nav-wright/pull/239))
+
+### 20261227t215341z
+- goldens history: shared as a reusable workflow in mark-brannan/.github with a caller in nav-wright; this replaces the earlier call to copy the script Undo: revert both PRs ([#239](https://github.com/mark-brannan/nav-wright/pull/239))
