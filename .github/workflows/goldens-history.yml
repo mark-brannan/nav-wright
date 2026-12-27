@@ -1,0 +1,22 @@
+name: goldens-history
+
+# The goldens history sheet: before / after / diff and the golden-diff engine's score for every golden
+# the last N golden-touching commits changed. Dispatch only; never on push or pull_request. The
+# workflow and its script live in mark-brannan/.github.
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "How many of the latest golden-touching commits to walk"
+        type: string
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  goldens-history:
+    uses: mark-brannan/.github/.github/workflows/goldens-history.yml@main
+    with:
+      n: ${{ inputs.n }}
+      golden-dir: goldens/
