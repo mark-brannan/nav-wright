@@ -10,6 +10,12 @@ export function wrapDegrees(deg: number): number {
   return ((deg % 360) + 360) % 360;
 }
 
+/** Two angles in degrees within whole-degree rounding of each other, across
+ *  the wrap: an orbit's own report, rounded, coming back as a prop. */
+export function nearDegree(a: number, b: number): boolean {
+  return Math.abs(((a - b + 540) % 360) - 180) <= 0.5 + 1e-9;
+}
+
 /** θ after a horizontal drag of `dx` pixels on a surface `height` pixels
  *  tall. One surface height is one full turn and a rightward drag increases
  *  θ: the same rate and sense as the 3D view's orbit drag, so grabbing the
