@@ -129,7 +129,8 @@ export function BearingModelView({
    *  to 180 at the far waterline. Only past a pole does it change which
    *  lights show: arcs are horizontal. With `verticalSector` it dims them.
    *  Without `onTilt` it is where the view starts, and a drag goes on from
-   *  there; with it, a parent that clamps the tilt stops the orbit there. */
+   *  there. With it, a parent that clamps at a pole stops the orbit there;
+   *  a clamp anywhere else does not hold the camera. */
   tilt?: number;
   onTilt?: (t: number) => void;
   /** Hull visibility, 0 (lights only) .. 1 (plain to see); range fades it further. */

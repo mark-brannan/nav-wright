@@ -67,7 +67,8 @@ export function thetaFor(bearing: number, tilt: number): number {
 export function dragTilt(from: number, by: number, shown: number): { tilt: number; ask?: number } {
   const want = wrapTilt(from + by);
   if (!viewerAt(0, want).inverted || viewerAt(0, shown).inverted) return { tilt: want };
-  const side = Math.sign(want);
+  const side = Math.sign(by);
   // At least a whole degree past, so a slow drag gets over too.
-  return { tilt: side * MAX_TILT, ask: side * Math.max(MAX_TILT + 1, Math.round(Math.abs(want))) };
+  const past = Math.min(WRAP_TILT - 1, Math.round(Math.abs(from + by)));
+  return { tilt: side * MAX_TILT, ask: side * Math.max(MAX_TILT + 1, past) };
 }

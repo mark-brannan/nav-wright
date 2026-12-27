@@ -174,6 +174,8 @@ export function PoleOrbitRig({
     el.addEventListener('pointercancel', up);
     el.addEventListener('lostpointercapture', lost);
     el.addEventListener('wheel', wheel, { passive: false });
+    // As OrbitControls did: no browser menu over the view.
+    el.oncontextmenu = (e) => e.preventDefault();
     return () => {
       el.style.touchAction = touchAction;
       el.removeEventListener('pointerdown', down);
