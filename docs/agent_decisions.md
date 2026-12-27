@@ -186,3 +186,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t213614z
 - Shenandoah mesh carries the mast and boom the survey draws from a historic photograph; stack square, flying bridge as wide as the house; boot-top 0.3 ft above the scribed waterline; sternpost plumb; navy hull as the other traced vessels Undo: edit docs/research/sailboat-lines/shenandoah.json and run npm run models ([#233](https://github.com/mark-brannan/nav-wright/pull/233))
+
+### 20261227t042751z
+- In the bearing view a parent that clamps the tilt it is given stops the orbit at its own clamp; with no onTilt the view goes over the pole unbounded Undo: revert f8777da and 08053b4 ([#214](https://github.com/mark-brannan/nav-wright/pull/214#discussion_r5064455106)) ([#214](https://github.com/mark-brannan/nav-wright/pull/214))
