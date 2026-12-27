@@ -36,13 +36,13 @@ const fishing = (len?: number) =>
     'fact:gear_extent_m': 200,
     ...(len === undefined ? {} : { 'fact:length_m': len }),
   }) as FactRecord;
-const dredging = (len: number, side = 'port') =>
+const dredging = (len?: number, side = 'port') =>
   ({
     ...underway,
     'fact:activity': 'activity:ram_underwater',
     'fact:obstruction_exists': true,
     'fact:obstruction_side': `obstruction_side:${side}`,
-    'fact:length_m': len,
+    ...(len === undefined ? {} : { 'fact:length_m': len }),
   }) as FactRecord;
 
 type At = { fx: number; py: number; z: number; sourceEntry: string };
@@ -125,5 +125,25 @@ describe('4(b): the 27(d) pairs', () => {
     const topOf = (s: (typeof ss)[number]) => s.z + (s.heightM / 2) * s.zPerM;
     const lowest = of(ss, 'rule:27b').sort((a, b) => a.z - b.z)[0]!;
     for (const s of of(ss, 'rule:27d')) expect(topOf(s)).toBeLessThanOrEqual(topOf(lowest) + 1e-9);
+  });
+});
+
+describe.each([
+  ['4(a)', 'rule:26c_ii', fishing],
+  ['4(b)', 'rule:27d', dredging],
+])('the day shapes cite %s only at a distance it sets', (_, entry, factsAt) => {
+  const { cite } = ruleFor(entry);
+  const basesAt = (len?: number) => of(shapesOf(factsAt(len)), entry).map((s) => s.basis);
+
+  it.each(lengths)('%s m: cited', (len) => {
+    const bases = basesAt(len);
+    expect(bases.length).toBeGreaterThan(0);
+    for (const basis of bases) expect(basis).toContain(cite);
+  });
+
+  it('no length: placed by hand, not cited', () => {
+    const bases = basesAt();
+    expect(bases.length).toBeGreaterThan(0);
+    for (const basis of bases) expect(basis).not.toContain(cite);
   });
 });
