@@ -210,3 +210,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t052037z
 - nav-wright names colregs-engine by caret range ^0.1.14, as searoom does, not an exact version nav-wright's dev-only colregs stays on its GitHub tag v0.3.11 in this PR Undo: revert the PR (no PR, branch main)
+
+### 20261230t060611z
+- The cargo ship traced is American Racer, a break-bulk ship of 1964 Undo: revert the PR (no PR, branch main)
