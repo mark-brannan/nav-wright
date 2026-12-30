@@ -1,6 +1,6 @@
 # Vessel lines from published drawings
 
-Realistic outlines of sailing vessels, a tug, a ferry and a fishing vessel, traced by hand from a published
+Realistic outlines of sailing vessels, a tug, a ferry, a fishing vessel and a cargo ship, traced by hand from a published
 drawing and lofted into 3D. The trace is the data; everything else, these
 SVGs and the shipped mesh `models/<id>.glb` (MODELS.md), is
 regenerated from it:
@@ -24,6 +24,7 @@ each mesh in the 3D bearing view beside these drawings.
 | Hercules                      | [json](hercules.json)                      | ![](hercules-profile.svg)                      | ![](hercules-plan.svg)                      | ![](hercules-bodyplan.svg)                      | ![](hercules-loft.svg)                      |
 | Eureka                        | [json](eureka.json)                        | ![](eureka-profile.svg)                        | ![](eureka-plan.svg)                        | ![](eureka-bodyplan.svg)                        | ![](eureka-loft.svg)                        |
 | Shenandoah                    | [json](shenandoah.json)                    | ![](shenandoah-profile.svg)                    | ![](shenandoah-plan.svg)                    | ![](shenandoah-bodyplan.svg)                    | ![](shenandoah-loft.svg)                    |
+| American Racer                | [json](american-racer.json)                | ![](american-racer-profile.svg)                | ![](american-racer-plan.svg)                | ![](american-racer-bodyplan.svg)                | ![](american-racer-loft.svg)                |
 
 ## Sources
 
@@ -39,6 +40,7 @@ each mesh in the 3D bearing view beside these drawings.
 | Hercules                      | <https://www.loc.gov/pictures/item/ca1507/>                             | Historic American Engineering Record, HAER CA-62: lines and table of offsets, [sheet 5](https://www.loc.gov/pictures/item/ca1507.sheet.00005a); profile, [sheet 1](https://www.loc.gov/pictures/item/ca1507.sheet.00001a); drafts, [sheet 2](https://www.loc.gov/pictures/item/ca1507.sheet.00002a); deck plans, [sheet 3](https://www.loc.gov/pictures/item/ca1507.sheet.00003a). Public domain: [the National Park Service's terms](https://www.nps.gov/subjects/heritagedocumentation/collection.htm). The json names the scans on Wikimedia Commons, which `curl` can fetch          |
 | Eureka                        | <https://www.loc.gov/pictures/item/ca1504/>                             | Historic American Engineering Record, HAER CA-59: profile and small lines, [sheet 1](https://www.loc.gov/pictures/item/ca1504.sheet.00001a); lines, [sheet 2](https://www.loc.gov/pictures/item/ca1504.sheet.00002a) to sheet 4; table of offsets, [sheet 5](https://www.loc.gov/pictures/item/ca1504.sheet.00005a); deck plans and midship section, addendum sheets [1](https://www.loc.gov/pictures/item/ca1504.sheet.00006a) and [2](https://www.loc.gov/pictures/item/ca1504.sheet.00007a). Public domain, on the same terms as Hercules. The json names scans that `curl` can fetch |
 | Shenandoah                    | <https://www.loc.gov/pictures/item/wa0757/>                             | Historic American Engineering Record, HAER WA-178: lines and table of offsets, [sheet 3](https://www.loc.gov/pictures/item/wa0757.sheet.00003a); profile, [sheet 2](https://www.loc.gov/pictures/item/wa0757.sheet.00002a); deck plan, [sheet 4](https://www.loc.gov/pictures/item/wa0757.sheet.00004a). Public domain: [the National Park Service's terms](https://www.nps.gov/subjects/heritagedocumentation/collection.htm). The json names the scans on Wikimedia Commons                                                                                                            |
+| American Racer                | <https://www.loc.gov/pictures/item/ca3463/>                             | Historic American Engineering Record, HAER CA-346: lines, sheet 7; profiles, sheet 2; deck plans, sheet 3; cross sections, sheet 6; particulars, sheet 1. Public domain: [the National Park Service's terms](https://www.nps.gov/subjects/heritagedocumentation/collection.htm). The json names the scans on Wikimedia Commons                                                                                                                                                                                                                                                           |
 
 The drawings are not committed; the json records each URL and the size it had.
 sailboatdata.com sits behind Cloudflare: a plain `curl` gets a challenge page.
@@ -203,3 +205,24 @@ survey took her lines off with a total station in 2007.
   plan, and so is the lower rim of the raked round stern.
 - Her mast and boom were gone by 2007. Sheet 2 draws them from a historic
   photograph, and the trace follows it.
+
+## American Racer
+
+A break-bulk cargo ship of 1964, built at Chester, Pennsylvania, for United
+States Lines: six holds, kingposts and booms, the house abaft amidships.
+
+| Quantity       | Lofted   | Drawing               |
+| -------------- | -------- | --------------------- |
+| Overall length | 544 ft   | 544 ft 0 in (sheet 1) |
+| Beam           | 75.02 ft | 75 ft 0 in (sheet 1)  |
+| Draft          | 26.98 ft | 27 ft 0 in (sheet 1)  |
+
+- These are the builder's design lines. The survey scanned them in 2009 from
+  the original drawings; it did not measure the ship.
+- Straight facets between stations cut inside the drawn curves: by up to half
+  a foot at the turn of the bilge amidships.
+- The hull's side runs up to the top of the bulwark, and the deck
+  (`sunkDeck`) lies inside it.
+- She has no funnel. The kingposts at the after end of the house are also the
+  uptakes, and the tall mast above the wheelhouse carries the radar.
+- The booms lie stowed, as the outboard profile draws them.
