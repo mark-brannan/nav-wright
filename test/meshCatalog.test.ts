@@ -107,6 +107,8 @@ describe('traced meshes measure as their traces say', () => {
   it("american-racer.glb's masthead light is on the mast above her wheelhouse", () => {
     const { lights } = traced.find((m) => m.file === 'american-racer.glb')!;
     // That mast tops out 105 ft above the water, the tallest kingposts 78 ft.
-    expect(lights.masthead[1] * 272).toBeGreaterThan(80);
+    // The record's z is per half-length (272 ft) over LIGHT_Z_TO_X, so those
+    // read 0.478 and 0.354 here; `* 272` alone would put the kingposts at 96.
+    expect(lights.masthead[1]).toBeGreaterThan(0.42);
   });
 });
