@@ -87,8 +87,10 @@ function hullPoints(geometry: THREE.BufferGeometry): THREE.Vector3[] {
   const all = Array.from({ length: pos.count }, (_, i) =>
     new THREE.Vector3().fromBufferAttribute(pos, i),
   );
+  // Flat shading repeats each position; under coverage the repeats double the hull's cost.
+  const unique = [...new Map(all.map((v) => [`${v.x},${v.y},${v.z}`, v])).values()];
   const corners = new Set<THREE.Vector3>();
-  for (const face of new ConvexHull().setFromPoints(all).faces) {
+  for (const face of new ConvexHull().setFromPoints(unique).faces) {
     let edge = face.edge;
     do {
       corners.add(edge.head().point);
@@ -305,8 +307,7 @@ describe('view frame', () => {
             `${file} on ${s.id}, θ ${theta}, tilt ${tilt}`,
           ).toBeLessThan(1);
     }
-    // Block coverage slows this loop about 4x; measured 40 s under it.
-  }, 90_000);
+  }, 30_000);
 
   it('keeps the frame itself inside the margin, from between the checked angles too', () => {
     // The frame is solved on a 3-degree grid; a box corner between grid
