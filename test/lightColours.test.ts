@@ -7,14 +7,13 @@
 // its distance from the polygon. White and green must lie inside.
 
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { LIGHT_COLORS, lightFill } from '../src/svg.js';
+import { geometry } from './colregsData.js';
 
 type XY = [number, number];
-const corners = JSON.parse(
-  readFileSync(createRequire(import.meta.url).resolve('colregs/data/geometry.json'), 'utf8'),
-).colors.chromaticity_corners as Record<string, { x: number[]; y: number[] }>;
+const corners = (geometry as unknown as { colors: { chromaticity_corners: unknown } }).colors
+  .chromaticity_corners as Record<string, { x: number[]; y: number[] }>;
 const polygon = (name: string): XY[] => corners[name]!.x.map((x, i) => [x, corners[name]!.y[i]!]);
 
 function xyOfHex(hex: string): XY {

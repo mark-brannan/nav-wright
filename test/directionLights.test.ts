@@ -6,17 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateSignals } from 'colregs-engine';
 import type { FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
-import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
-import shapesJson from 'colregs/data/shapes.json' with { type: 'json' };
+import type { GeometryData } from 'colregs-engine/schema';
 import { selectHull } from '../src/hulls.js';
 import { placeLights } from '../src/placement.js';
-import { placeShapes, type ShapesData } from '../src/shapes.js';
-
-const geometry = geometryJson as unknown as GeometryData;
-const lightsData = lightsJson as unknown as LightsData;
-const shapesData = shapesJson as unknown as ShapesData;
+import { placeShapes } from '../src/shapes.js';
+import { geometry, lightsData, shapesData } from './colregsData.js';
 
 const ruleFor = (entry: string) =>
   geometry.direction_indicating!.find((e) => e.applies_to_entries?.includes(entry))!;

@@ -22,12 +22,10 @@
 // recovered from its bounding box — longest horizontal axis is the length —
 // and both headings are tried, keeping whichever reads better. A shipped
 // mesh's heading is known, so only +X is tried.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   PROFILE_STATIONS,
   bowShoulder,
@@ -37,7 +35,7 @@ import {
   type ModelBox,
 } from '../src/modelTransform.js';
 import { allHulls } from '../src/hulls.js';
-import { isGear } from '../src/sceneProfile.js';
+import { loadGlb, meshPoints, type MeshUp, type Points } from './loadGlb.js';
 
 /** Any length works: every criterion is a ratio. */
 const LENGTH = 30;
@@ -54,57 +52,6 @@ const RAIL_STATIONS = 3;
 /** Widest mast band, as a fraction of hull length, that still reads as a
  * mast rather than as the whole superstructure. */
 const MAST_SPAN = 0.35;
-
-interface Points {
-  xyz: number[];
-  index: number[];
-}
-
-/** three's texture path reaches for browser globals under Node. The profile
- * is geometry only, so stub them rather than decode an image; GLTFLoader
- * still warns about the texture it could not fetch, which is harmless. */
-const g = globalThis as Record<string, unknown>;
-g.self ??= globalThis;
-g.createImageBitmap ??= async () => ({ width: 1, height: 1, close() {} });
-
-function loadScene(file: string): Promise<THREE.Object3D> {
-  const buf = readFileSync(file);
-  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-  return new Promise((resolve, reject) => {
-    new GLTFLoader().parse(ab as ArrayBuffer, '', (g) => resolve(g.scene), reject);
-  });
-}
-
-/** Which way is up in a file. Raw kit files are glTF Y-up; everything
- * shipped in models/ is baked into the Benchy convention, Z up with the bow
- * on +X (MODELS.md), and is read through (x, y, z) -> (x, z, -y). */
-export type MeshUp = 'y' | 'z';
-
-/** Every mesh's vertices in scene coordinates, turned Y-up, with one merged
- * triangle index so sampleEdges() sees the real edges rather than the seams
- * between the parts. */
-function meshPoints(scene: THREE.Object3D, up: MeshUp): Points {
-  scene.updateMatrixWorld(true);
-  const xyz: number[] = [];
-  const index: number[] = [];
-  const v = new THREE.Vector3();
-  scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh || isGear(mesh)) return;
-    const pos = mesh.geometry.getAttribute('position');
-    if (!pos) return;
-    const base = xyz.length / 3;
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos as THREE.BufferAttribute, i).applyMatrix4(mesh.matrixWorld);
-      if (up === 'z') xyz.push(v.x, v.z, -v.y);
-      else xyz.push(v.x, v.y, v.z);
-    }
-    const idx = mesh.geometry.getIndex();
-    if (idx) for (let i = 0; i < idx.count; i++) index.push(base + idx.getX(i));
-    else for (let i = 0; i < pos.count; i++) index.push(base + i);
-  });
-  return { xyz, index };
-}
 
 /** Permute a Y-up glTF onto the Z-up, bow-on-local-+X convention
  * placeHullModel() expects, so the placement under test is the real one. */
@@ -214,7 +161,7 @@ export async function checkHullMesh(
   file: string,
   { up = 'y', knownBow = false }: { up?: MeshUp; knownBow?: boolean } = {},
 ): Promise<MeshVerdict | null> {
-  const pts = meshPoints(await loadScene(file), up);
+  const pts = meshPoints(await loadGlb(file), up);
   if (pts.xyz.length === 0) return null;
   let best: MeshVerdict | null = null;
   for (const flip of knownBow ? [false] : [false, true]) {

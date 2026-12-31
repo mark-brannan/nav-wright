@@ -6,8 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { evaluateSignals } from 'colregs-engine';
 import type { FactRecord } from 'colregs-engine';
-import type { LightsData } from 'colregs-engine/schema';
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { PlanView, planRings, planThetaForKey } from '../src/PlanView.js';
 import { DAY_GROUND, hullStyles } from '../src/hullStyles.js';
 import { defaultSceneLabels } from '../src/labels.js';
@@ -15,8 +13,8 @@ import type { PlacedShape } from '../src/shapes.js';
 import { selectHull } from '../src/hulls.js';
 import { placeLights } from '../src/placement.js';
 import { AA_NORMAL_TEXT, contrast } from './contrast.js';
+import { lightsData } from './colregsData.js';
 
-const lightsData = lightsJson as unknown as LightsData;
 const facts = {
   'fact:propulsion': 'propulsion:power',
   'fact:position': 'position:underway',

@@ -11,14 +11,11 @@
 //
 //   HULL_MESH_DIR=/path/to/glbs npx vitest run test/oceanLinerRender.test.ts
 //
-// The load and frame code below is hullMeshCheck.test.ts's, narrowed to
-// the one mesh; a test file cannot be imported without running its suite.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// The frame code below is hullMeshCheck.test.ts's, narrowed to the one mesh.
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { allHulls } from '../src/hulls.js';
 import {
   MAST_BAND,
@@ -31,6 +28,7 @@ import {
   type StationProfile,
 } from '../src/modelTransform.js';
 import { placeLights } from '../src/placement.js';
+import { loadGlb, meshPoints } from './loadGlb.js';
 
 /** Any length works for the shape; this is the one hullMeshCheck uses. */
 const LENGTH = 30;
@@ -42,10 +40,6 @@ const LENGTH = 30;
  * kit's boats and ships), and this hull's keel rises 3.2 m (at LENGTH 30) to
  * the +Z end, a cut-away forefoot, where the -Z end's runs out square. */
 const BOW_AT_HIGH_Z = true;
-
-const g = globalThis as Record<string, unknown>;
-g.self ??= globalThis;
-g.createImageBitmap ??= async () => ({ width: 1, height: 1, close() {} });
 
 const dir = process.env.HULL_MESH_DIR;
 const file = dir ? join(dir, 'ship-ocean-liner.glb') : '';
@@ -156,28 +150,8 @@ interface Points {
 }
 
 async function loadPoints(path: string): Promise<Points> {
-  const buf = readFileSync(path);
-  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-  const scene: THREE.Object3D = await new Promise((resolve, reject) => {
-    new GLTFLoader().parse(ab as ArrayBuffer, '', (gltf) => resolve(gltf.scene), reject);
-  });
-  scene.updateMatrixWorld(true);
-  const xyz: number[] = [];
-  const index: number[] = [];
-  const v = new THREE.Vector3();
-  scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const pos = mesh.geometry.getAttribute('position');
-    const base = xyz.length / 3;
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos as THREE.BufferAttribute, i).applyMatrix4(mesh.matrixWorld);
-      xyz.push(v.x, v.y, v.z);
-    }
-    const idx = mesh.geometry.getIndex();
-    if (idx) for (let i = 0; i < idx.count; i++) index.push(base + idx.getX(i));
-    else for (let i = 0; i < pos.count; i++) index.push(base + i);
-  });
+  const scene = await loadGlb(path);
+  const { xyz, index } = meshPoints(scene, 'y');
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < xyz.length / 3; i++) {
