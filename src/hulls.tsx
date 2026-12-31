@@ -81,7 +81,7 @@ function segment(a: Point, b: Point, width: number, stroke: string, lift: number
 const spar = (a: Point, b: Point, width: number, stroke = rigStroke) =>
   segment(a, b, width, stroke, 0);
 
-/** A stay from the head of the mast() that stands to `a`. */
+/** A stay from `a`, the head of a mast() that stands there, down to `b`. */
 const stay = (a: Point, b: Point, width: number, stroke = rigStroke) =>
   segment(a, b, width, stroke, 6);
 
