@@ -73,8 +73,10 @@ function hullPoints(geometry: THREE.BufferGeometry): THREE.Vector3[] {
   const all = Array.from({ length: pos.count }, (_, i) =>
     new THREE.Vector3().fromBufferAttribute(pos, i),
   );
+  // Flat shading repeats each position; under coverage the repeats double the hull's cost.
+  const unique = [...new Map(all.map((v) => [`${v.x},${v.y},${v.z}`, v])).values()];
   const corners = new Set<THREE.Vector3>();
-  for (const face of new ConvexHull().setFromPoints(all).faces) {
+  for (const face of new ConvexHull().setFromPoints(unique).faces) {
     let edge = face.edge;
     do {
       corners.add(edge.head().point);

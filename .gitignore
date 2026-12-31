@@ -5,3 +5,6 @@ _site/
 tsconfig.tsbuildinfo
 playground-dist/
 renders/
+
+# Coverage report
+coverage/
