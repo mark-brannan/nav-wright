@@ -7,9 +7,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement } from 'react';
 import { evaluateSignals } from 'colregs-engine';
 import type { FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
-import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { BearingScene } from '../src/BearingView.js';
 import { ProfileView } from '../src/ProfileView.js';
 import { SCENE_FRAME, frameHolding } from '../src/frame.js';
@@ -17,9 +14,7 @@ import { selectHull } from '../src/hulls.js';
 import { placeLights } from '../src/placement.js';
 import type { PlacedLight } from '../src/placement.js';
 import { TowProfileView, towGroupFromRecords } from '../src/towScene.js';
-
-const lights = lightsJson as unknown as LightsData;
-const geometry = geometryJson as unknown as GeometryData;
+import { geometry, lightsData as lights } from './colregsData.js';
 
 type Drawn = { frame: number[]; lamps: { x: number; y: number; r: number }[] };
 

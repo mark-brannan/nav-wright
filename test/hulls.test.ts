@@ -3,14 +3,12 @@
 // inside the drawn hull, and selectHull must route every fact that names a
 // vessel kind to the drawing for it.
 
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { evaluateSignals, type FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
 import { allHulls, PZ, selectHull } from '../src/hulls.js';
 import { placeLights } from '../src/placement.js';
 import { hullFacts } from '../playground/hullFacts.js';
+import { geometry, lightsData } from './colregsData.js';
 
 const hulls = Object.entries(allHulls);
 
@@ -242,10 +240,6 @@ describe('gallery lights in the profile frame', () => {
   // and its glow clear the top of the profile viewBox. Annex I can lift a
   // masthead light above its anchor; past the top edge the viewer is shown
   // one light fewer than the vessel carries. Checked with the gallery's facts.
-  const json = (id: string) =>
-    JSON.parse(readFileSync(createRequire(import.meta.url).resolve(id), 'utf8')) as unknown;
-  const lightsData = json('colregs/data/lights.json') as LightsData;
-  const geometry = json('colregs/data/geometry.json') as GeometryData;
   it.each(hulls)('%s puts every gallery light inside the profile', (name, hull) => {
     const facts = hullFacts[name as keyof typeof hullFacts];
     const display = evaluateSignals(facts).displays[0];
