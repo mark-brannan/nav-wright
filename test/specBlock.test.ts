@@ -2,12 +2,9 @@
 // the spec's span but drawn by hand, so a light seated at a spec station can
 // land off it; the block is built from those stations and must not.
 
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { evaluateSignals } from 'colregs-engine';
 import type { DisplayEvaluation } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
 import { allHulls } from '../src/hulls.js';
 import { lightsInView, placeLights } from '../src/placement.js';
 import type { PlacedLight } from '../src/placement.js';
@@ -15,11 +12,7 @@ import { lightPosition, orbitPosition } from '../src/modelTransform.js';
 import { blockTriangles, growPrism, insidePrism, specBlock } from '../src/specBlock.js';
 import type { BlockPrism } from '../src/specBlock.js';
 import { hullFacts } from '../playground/hullFacts.js';
-
-const json = (id: string) =>
-  JSON.parse(readFileSync(createRequire(import.meta.url).resolve(id), 'utf8')) as unknown;
-const lightsData = json('colregs/data/lights.json') as LightsData;
-const geometry = json('colregs/data/geometry.json') as GeometryData;
+import { geometry, lightsData } from './colregsData.js';
 
 /** Every light any lawful display (and optional addition) of the hull's
  * gallery facts places on it. */

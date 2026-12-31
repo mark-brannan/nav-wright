@@ -7,9 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { evaluateSignals } from 'colregs-engine';
 import type { FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
-import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { BearingScene } from '../src/BearingView.js';
 import { PlanView } from '../src/PlanView.js';
 import { ProfileView } from '../src/ProfileView.js';
@@ -17,9 +14,7 @@ import { allHulls } from '../src/hulls.js';
 import { hasSails, hullStyleIds, hullStyles, meshDrawing } from '../src/hullStyles.js';
 import { placeLights } from '../src/placement.js';
 import { LIGHT_COLORS } from '../src/svg.js';
-
-const lightsData = lightsJson as unknown as LightsData;
-const geometryData = geometryJson as unknown as GeometryData;
+import { geometry as geometryData, lightsData } from './colregsData.js';
 
 const facts: FactRecord = {
   'fact:propulsion': 'propulsion:power',

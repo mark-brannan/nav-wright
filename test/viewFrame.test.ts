@@ -5,12 +5,11 @@
 // from any bearing or tilt, and swapping Benchy in for her own mesh changes
 // the mesh and nothing else: same length on screen, same place.
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BAND_FILL,
   LENGTH_BANDS,
@@ -31,28 +30,15 @@ import { framedTo, meshTopZ } from '../src/modelTransform.js';
 import type { HullSpec } from '../src/hulls.js';
 import { isGear, placeScene, profileHullModel } from '../src/sceneProfile.js';
 import { MAX_TILT, MIN_TILT } from '../src/tilt.js';
-
-// three's texture path reaches for browser globals under Node; the frame is
-// geometry only.
-const g = globalThis as Record<string, unknown>;
-g.self ??= globalThis;
-g.createImageBitmap ??= async () => ({ width: 1, height: 1, close() {} });
+import { loadGlb } from './loadGlb.js';
 
 const MODELS = join(__dirname, '..', 'models');
 const BENCHY = '3dbenchy-lowpoly.glb';
 
-function load(file: string): Promise<THREE.Object3D> {
-  const buf = readFileSync(join(MODELS, file));
-  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-  return new Promise((resolve, reject) => {
-    new GLTFLoader().parse(ab as ArrayBuffer, '', (gltf) => resolve(gltf.scene), reject);
-  });
-}
-
 const scenes = new Map<string, THREE.Object3D>();
 beforeAll(async () => {
   for (const f of readdirSync(MODELS).filter((f) => f.endsWith('.glb')))
-    scenes.set(f, await load(f));
+    scenes.set(f, await loadGlb(join(MODELS, f)));
   // Here so that no one test's timeout pays for every hull, which coverage slows about ninefold.
   for (const scene of scenes.values())
     scene.traverse((o) => {
