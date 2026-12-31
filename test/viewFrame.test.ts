@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
+import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BAND_FILL,
@@ -70,14 +71,40 @@ function lightsOf(s: HullSpec): LightSeat[] {
   return out;
 }
 
-/** Everything BenchyModel's Hull draws, in view units: the mesh's vertices
- * (`hull` is those without her oars) and each light's halo, seated on it. */
+const hullCache = new WeakMap<THREE.BufferGeometry, THREE.Vector3[]>();
+
+/** A geometry's convex hull vertices. With every point in front of the camera,
+ * no other vertex can be furthest out on screen or along an axis. */
+function hullPoints(geometry: THREE.BufferGeometry): THREE.Vector3[] {
+  const cached = hullCache.get(geometry);
+  if (cached) return cached;
+  const pos = geometry.getAttribute('position');
+  const all = Array.from({ length: pos.count }, (_, i) =>
+    new THREE.Vector3().fromBufferAttribute(pos, i),
+  );
+  const corners = new Set<THREE.Vector3>();
+  for (const face of new ConvexHull().setFromPoints(all).faces) {
+    let edge = face.edge;
+    do {
+      corners.add(edge.head().point);
+      edge = edge.next;
+    } while (edge !== face.edge);
+  }
+  // ConvexHull builds no faces from fewer than four points.
+  const out = corners.size ? [...corners] : all;
+  hullCache.set(geometry, out);
+  return out;
+}
+
+/** Everything BenchyModel's Hull draws, in view units: the hull corners of the
+ * mesh's vertices (`hull` is those without her oars) and, when called, each
+ * light's halo, seated on it. */
 function drawn(
   file: string,
   s: HullSpec,
   L: number,
   topZ?: number,
-): { mesh: THREE.Vector3[]; hull: THREE.Vector3[]; lights: THREE.Vector3[] } {
+): { mesh: THREE.Vector3[]; hull: THREE.Vector3[]; lights: () => THREE.Vector3[] } {
   const scene = scenes.get(file)!;
   const placed = placeScene(scene, L, s);
   const lights = lightsOf(s);
@@ -89,23 +116,24 @@ function drawn(
   placed.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    const pos = m.geometry.getAttribute('position');
-    for (let i = 0; i < pos.count; i++) {
-      const p = view(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld));
+    for (const v of hullPoints(m.geometry)) {
+      const p = view(v.clone().applyMatrix4(m.matrixWorld));
       mesh.push(p);
       if (!isGear(m)) hull.push(p);
     }
   });
-  const profile = profileHullModel(scene, L, s)!;
-  const halo = lightRadius(L) * 2.6;
-  const seats = anchorLights(lights, L, s, profile, lightRadius(L)).flatMap(([x, y, z]) =>
-    [-1, 1].flatMap((d) => [
-      view(new THREE.Vector3(x + d * halo, y, z)),
-      view(new THREE.Vector3(x, y + d * halo, z)),
-      view(new THREE.Vector3(x, y, z + d * halo)),
-    ]),
-  );
-  return { mesh, hull, lights: seats };
+  const lightPoints = (): THREE.Vector3[] => {
+    const profile = profileHullModel(scene, L, s)!;
+    const halo = lightRadius(L) * 2.6;
+    return anchorLights(lights, L, s, profile, lightRadius(L)).flatMap(([x, y, z]) =>
+      [-1, 1].flatMap((d) => [
+        view(new THREE.Vector3(x + d * halo, y, z)),
+        view(new THREE.Vector3(x, y + d * halo, z)),
+        view(new THREE.Vector3(x, y, z + d * halo)),
+      ]),
+    );
+  };
+  return { mesh, hull, lights: lightPoints };
 }
 
 function camera(theta: number, tilt: number): THREE.PerspectiveCamera {
@@ -125,16 +153,18 @@ function camera(theta: number, tilt: number): THREE.PerspectiveCamera {
  * the starboard beam at the default tilt: the length the viewer compares. */
 function screenLength(points: THREE.Vector3[]): number {
   const cam = camera(90, 10);
-  const xs = points.map((p) => p.clone().project(cam).x);
+  const q = new THREE.Vector3();
+  const xs = points.map((p) => q.copy(p).project(cam).x);
   return (Math.max(...xs) - Math.min(...xs)) / 2;
 }
 
 /** The furthest any point lands from the canvas centre, in NDC (1 is the edge). */
 function reach(points: THREE.Vector3[], theta: number, tilt: number): number {
   const cam = camera(theta, tilt);
+  const q = new THREE.Vector3();
   let r = 0;
   for (const p of points) {
-    const q = p.clone().project(cam);
+    q.copy(p).project(cam);
     r = Math.max(r, Math.abs(q.x), Math.abs(q.y));
   }
   return r;
@@ -262,10 +292,11 @@ describe('view frame', () => {
   it('keeps every mesh and her lights on the canvas from every bearing and tilt', () => {
     for (const [file, s, topZ] of pairs()) {
       const d = drawn(file, s, FULL, topZ);
+      const points = [...d.mesh, ...d.lights()];
       for (const theta of BEARINGS)
         for (const tilt of TILTS)
           expect(
-            reach([...d.mesh, ...d.lights], theta, tilt),
+            reach(points, theta, tilt),
             `${file} on ${s.id}, θ ${theta}, tilt ${tilt}`,
           ).toBeLessThan(1);
     }
