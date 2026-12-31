@@ -2,20 +2,13 @@
 // lights in a vertical line, two and three past 200 m, and every towing
 // light a display counts (US Inland 24(c) gives two).
 
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { evaluateSignals } from 'colregs-engine';
 import type { DisplayLight, FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
 import { metresPerZ } from '../src/annexI.js';
 import { allHulls } from '../src/hulls.js';
 import { placeLights, type PlacedLight } from '../src/placement.js';
-
-const load = <T>(p: string) =>
-  JSON.parse(readFileSync(createRequire(import.meta.url).resolve(p), 'utf8')) as T;
-const geometry = load<GeometryData>('colregs/data/geometry.json');
-const lightsData = load<LightsData>('colregs/data/lights.json');
+import { geometry, lightsData } from './colregsData.js';
 
 const towing = (towM: number) =>
   ({

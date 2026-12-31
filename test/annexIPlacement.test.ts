@@ -1,18 +1,14 @@
 // Annex I placement: heights and vertical separations come from colregs
 // geometry.json, for every hull in the roster at every length band.
 
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import type { DisplayLight, FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
+import type { LightsData } from 'colregs-engine/schema';
 import { metresPerZ } from '../src/annexI.js';
 import { allHulls, deckZAt } from '../src/hulls.js';
 import { placeLights, type PlacedLight } from '../src/placement.js';
+import { geometry } from './colregsData.js';
 
-const geometry = JSON.parse(
-  readFileSync(createRequire(import.meta.url).resolve('colregs/data/geometry.json'), 'utf8'),
-) as GeometryData;
 const lightsData = { lights: {} } as unknown as LightsData;
 
 const dl = (light: string, extra: Record<string, unknown> = {}, entry = 'test'): DisplayLight =>

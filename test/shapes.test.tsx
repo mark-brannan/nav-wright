@@ -6,9 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { evaluateSignals } from 'colregs-engine';
 import type { Display, DisplayShape, FactRecord } from 'colregs-engine';
-import type { GeometryData } from 'colregs-engine/schema';
-import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
-import shapesJson from 'colregs/data/shapes.json' with { type: 'json' };
 import fixturesJson from 'colregs/fixtures/applicability-fixtures.json' with { type: 'json' };
 import { PlanView } from '../src/PlanView.js';
 import { ProfileView } from '../src/ProfileView.js';
@@ -17,13 +14,9 @@ import { allHulls, selectHull } from '../src/hulls.js';
 import { hullStyles } from '../src/hullStyles.js';
 import { placeLights } from '../src/placement.js';
 import { placeShapes } from '../src/shapes.js';
-import type { PlacedShape, ShapesData } from '../src/shapes.js';
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
-import type { LightsData } from 'colregs-engine/schema';
+import type { PlacedShape } from '../src/shapes.js';
+import { geometry, lightsData, shapesData } from './colregsData.js';
 
-const geometry = geometryJson as unknown as GeometryData;
-const shapesData = shapesJson as unknown as ShapesData;
-const lightsData = lightsJson as unknown as LightsData;
 const SPACING = geometry.shapes.vertical_spacing_min_m!;
 
 const day = (f: Record<string, unknown>) => ({ ...f, 'fact:time': 'time:day' }) as FactRecord;

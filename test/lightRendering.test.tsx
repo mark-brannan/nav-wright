@@ -4,8 +4,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { FactRecord } from 'colregs-engine';
-import type { LightsData } from 'colregs-engine/schema';
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { BearingView } from '../src/BearingView.js';
 import { selectHull } from '../src/hulls.js';
 import {
@@ -18,8 +16,8 @@ import { ANNEX_I_PROFILE, sectorIntensity } from '../src/sectorProfile.js';
 import type { LightIntensity } from '../src/sectorProfile.js';
 import type { PlacedLight } from '../src/placement.js';
 import { declaredFlashRate, flashPeriodSeconds, glowProfile, lightRangesFor } from '../src/svg.js';
+import { lightsData } from './colregsData.js';
 
-const lightsData = lightsJson as unknown as LightsData;
 const hull = selectHull({} as FactRecord);
 
 const mk = (over: Partial<PlacedLight>): PlacedLight => ({
