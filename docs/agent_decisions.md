@@ -213,3 +213,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t060611z
 - The cargo ship traced is American Racer, a break-bulk ship of 1964 Undo: revert the PR (no PR, branch main)
+
+### 20261231t110241z
+- viewFrame speed-up builds the convex hulls in beforeAll, not in the first test that needs them (no PR, branch main)
