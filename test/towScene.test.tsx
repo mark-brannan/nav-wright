@@ -7,15 +7,10 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { evaluateSignals } from 'colregs-engine';
 import type { Display, DisplayLight, FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
 import applicabilityJson from 'colregs/data/applicability.json' with { type: 'json' };
-import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
-import shapesJson from 'colregs/data/shapes.json' with { type: 'json' };
 import { lightFill } from '../src/svg.js';
 import { bearingPoint, hullSilhouette } from '../src/BearingView.js';
 import { allHulls } from '../src/hulls.js';
-import type { ShapesData } from '../src/shapes.js';
 import { layoutTow, towThreshold } from '../src/towGeometry.js';
 import type { TowGroup, TowRecord } from '../src/towScene.js';
 import {
@@ -27,11 +22,12 @@ import {
   towLayout,
 } from '../src/towScene.js';
 import * as entry from '../src/index.js';
+import { geometry, lightsData, shapesData } from './colregsData.js';
 
 const data = {
-  lights: lightsJson as unknown as LightsData,
-  geometry: geometryJson as unknown as GeometryData,
-  shapes: shapesJson as unknown as ShapesData,
+  lights: lightsData,
+  geometry: geometry,
+  shapes: shapesData,
 };
 const applicability = applicabilityJson as unknown as {
   entries: { id: string; lights?: DisplayLight['spec'][]; modality: DisplayLight['modality'] }[];

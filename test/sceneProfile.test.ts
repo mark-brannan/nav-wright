@@ -1,11 +1,11 @@
 // placeScene() reads what a mesh says about its own frame from its glTF
 // extras, the way three's GLTFLoader delivers them (node extras land in
 // userData): a traced vessel's waterline and hull extent.
-import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { modelFrame, placeScene } from '../src/sceneProfile.js';
+import { loadGlb } from './loadGlb.js';
 
 const FILE = new URL('../models/westsail-32.glb', import.meta.url);
 const L = 9.75;
@@ -13,11 +13,7 @@ const span = { sternX: -0.88, bowX: 0.92 };
 
 let scene: THREE.Object3D;
 beforeAll(async () => {
-  const buf = readFileSync(FILE);
-  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-  scene = await new Promise((resolve, reject) => {
-    new GLTFLoader().parse(ab as ArrayBuffer, '', (g) => resolve(g.scene), reject);
-  });
+  scene = await loadGlb(fileURLToPath(FILE));
 });
 
 /** World-space box of the meshes whose material is `name`. */
