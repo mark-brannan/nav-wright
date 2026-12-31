@@ -594,6 +594,45 @@ function Playground() {
       ? (facts[k as keyof FactRecord] as number)
       : '';
 
+  const scene = {
+    modelUrl: models[model]!,
+    hull,
+    placed,
+    facts,
+    hullHint,
+    range,
+    sky,
+    sea,
+    seascape,
+    horizonGlow,
+    horizonHaze,
+    time: (day ? 'day' : 'night') as 'day' | 'night',
+    labels,
+    controls: false,
+  };
+  const lightLook = {
+    lightRangesNm,
+    transmissivity,
+    glowSize,
+    glowFalloff,
+    rangeGlow,
+    closingGlare,
+    haze,
+    singleLantern,
+    flashesPerMinute: flashRate,
+    flashOnSeconds,
+    verticalSector,
+    heel,
+    filamentBleed,
+    screenSkew,
+    saltedLens,
+    tiredBulb,
+    exposure,
+    bloom,
+    bloomRadius,
+    bloomThreshold,
+  };
+
   return (
     <div className="pg">
       <header>
@@ -656,24 +695,11 @@ function Playground() {
                   <figcaption>today: hard cut, no dropout</figcaption>
                   <BearingModelView
                     key={`${model}-today`}
-                    modelUrl={models[model]!}
-                    hull={hull}
-                    placed={placed}
-                    facts={facts}
+                    {...scene}
                     theta={shownTheta}
                     onTheta={dragTheta}
                     tilt={tilt}
                     onTilt={setTilt}
-                    hullHint={hullHint}
-                    range={range}
-                    sky={sky}
-                    sea={sea}
-                    seascape={seascape}
-                    horizonGlow={horizonGlow}
-                    horizonHaze={horizonHaze}
-                    time={day ? 'day' : 'night'}
-                    labels={labels}
-                    controls={false}
                   />
                 </figure>
               )}
@@ -685,53 +711,21 @@ function Playground() {
                 </figcaption>
                 <BearingModelView
                   key={model}
-                  modelUrl={models[model]!}
-                  hull={hull}
-                  placed={placed}
-                  facts={facts}
+                  {...scene}
                   theta={shownTheta}
                   onTheta={dragTheta}
                   tilt={tilt}
                   onTilt={setTilt}
-                  hullHint={hullHint}
-                  range={range}
-                  sky={sky}
-                  sea={sea}
-                  seascape={seascape}
-                  horizonGlow={horizonGlow}
-                  horizonHaze={horizonHaze}
                   reflection={reflection}
                   chop={chop}
                   streak={streak}
                   reflectionBlend={reflectionBlend}
                   lightsOnHull={lightsOnHull}
                   moon={moon}
-                  time={day ? 'day' : 'night'}
                   sectorProfile={sectorProfile}
                   rangeDropout={dropout}
-                  lightRangesNm={lightRangesNm}
-                  transmissivity={transmissivity}
+                  {...lightLook}
                   whiteLoom={whiteLoom}
-                  glowSize={glowSize}
-                  glowFalloff={glowFalloff}
-                  rangeGlow={rangeGlow}
-                  closingGlare={closingGlare}
-                  haze={haze}
-                  singleLantern={singleLantern}
-                  flashesPerMinute={flashRate}
-                  flashOnSeconds={flashOnSeconds}
-                  verticalSector={verticalSector}
-                  heel={heel}
-                  filamentBleed={filamentBleed}
-                  screenSkew={screenSkew}
-                  saltedLens={saltedLens}
-                  tiredBulb={tiredBulb}
-                  exposure={exposure}
-                  bloom={bloom}
-                  bloomRadius={bloomRadius}
-                  bloomThreshold={bloomThreshold}
-                  labels={labels}
-                  controls={false}
                 />
               </figure>
             </div>
@@ -747,43 +741,11 @@ function Playground() {
                     </figcaption>
                     <BearingModelView
                       key={v === 'mesh' ? model : v}
-                      modelUrl={models[model]!}
-                      hull={hull}
-                      placed={placed}
-                      facts={facts}
+                      {...scene}
                       theta={theta}
                       onTheta={setTheta}
-                      hullHint={hullHint}
-                      range={range}
-                      sky={sky}
-                      sea={sea}
-                      seascape={seascape}
-                      horizonGlow={horizonGlow}
-                      horizonHaze={horizonHaze}
-                      time={day ? 'day' : 'night'}
                       silhouette={v}
-                      lightRangesNm={lightRangesNm}
-                      transmissivity={transmissivity}
-                      glowSize={glowSize}
-                      glowFalloff={glowFalloff}
-                      rangeGlow={rangeGlow}
-                      closingGlare={closingGlare}
-                      haze={haze}
-                      singleLantern={singleLantern}
-                      flashesPerMinute={flashRate}
-                      flashOnSeconds={flashOnSeconds}
-                      verticalSector={verticalSector}
-                      heel={heel}
-                      filamentBleed={filamentBleed}
-                      screenSkew={screenSkew}
-                      saltedLens={saltedLens}
-                      tiredBulb={tiredBulb}
-                      exposure={exposure}
-                      bloom={bloom}
-                      bloomRadius={bloomRadius}
-                      bloomThreshold={bloomThreshold}
-                      labels={labels}
-                      controls={false}
+                      {...lightLook}
                     />
                   </figure>
                 ),

@@ -404,48 +404,30 @@ export function BearingModelView({
     tiredBulb,
   ]);
 
-  const flat = (
-    <BearingView
-      hull={hull}
-      placed={placed}
-      theta={bearing}
-      onTheta={onBearing}
-      hullHint={hullHint}
-      range={range}
-      sky={sky}
-      time={time}
-      rangeGlow={rangeGlow}
-      lightRangesNm={lightRangesNm}
-      singleLantern={singleLantern}
-      flashesPerMinute={flashesPerMinute}
-      sectorProfile={sectorProfile}
-      labels={labels}
-      controls={controls}
-    />
-  );
+  // The dial's 2D picture: the fallback, and the stand-in while the model loads.
+  const drawing = {
+    hull,
+    placed,
+    theta: bearing,
+    onTheta: onBearing,
+    hullHint,
+    range,
+    sky,
+    time,
+    rangeGlow,
+    lightRangesNm,
+    singleLantern,
+    flashesPerMinute,
+    sectorProfile,
+    labels,
+  };
+  const flat = <BearingView {...drawing} controls={controls} />;
   if (modelFailed) return flat;
 
   const lengthMeters = typeof facts['fact:length_m'] === 'number' ? facts['fact:length_m'] : 12;
   const day = time === 'day';
   const background = day ? DAY_GROUND.sky : skyColor(sky);
-  const standIn = (
-    <BearingScene
-      hull={hull}
-      placed={placed}
-      theta={bearing}
-      onTheta={onBearing}
-      hullHint={hullHint}
-      range={range}
-      sky={sky}
-      time={time}
-      rangeGlow={rangeGlow}
-      lightRangesNm={lightRangesNm}
-      singleLantern={singleLantern}
-      flashesPerMinute={flashesPerMinute}
-      sectorProfile={sectorProfile}
-      labels={labels}
-    />
-  );
+  const standIn = <BearingScene {...drawing} />;
   const blank = <div className="scene-3d" style={{ background }} aria-hidden="true" />;
   const noneInView = day
     ? false
