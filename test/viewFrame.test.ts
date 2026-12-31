@@ -53,6 +53,11 @@ const scenes = new Map<string, THREE.Object3D>();
 beforeAll(async () => {
   for (const f of readdirSync(MODELS).filter((f) => f.endsWith('.glb')))
     scenes.set(f, await load(f));
+  // Here so that no one test's timeout pays for every hull, which coverage slows about ninefold.
+  for (const scene of scenes.values())
+    scene.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) hullPoints((o as THREE.Mesh).geometry);
+    });
 });
 
 const specs: HullSpec[] = Object.values(allHulls).map((h) => h.spec);
