@@ -269,7 +269,8 @@ describe('view frame', () => {
             `${file} on ${s.id}, θ ${theta}, tilt ${tilt}`,
           ).toBeLessThan(1);
     }
-  }, 30_000);
+    // Block coverage slows this loop about 4x; measured 40 s under it.
+  }, 90_000);
 
   it('keeps the frame itself inside the margin, from between the checked angles too', () => {
     // The frame is solved on a 3-degree grid; a box corner between grid
