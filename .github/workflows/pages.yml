@@ -1,39 +1,163 @@
 name: Pages
 
-# Publishes the playground (`npm run build:playground`) to GitHub Pages on
-# every push to main. One-time prerequisite: repo Settings -> Pages -> Source
-# = "GitHub Actions".
+# Publishes the playground (`npm run build:playground`) to GitHub Pages: main's
+# at the root, and each holding branch's (hold/<name>, not yet merged) beside
+# it under preview/<name>/. One-time prerequisite: repo Settings -> Pages ->
+# Source = "GitHub Actions".
+#
+# Pages serves one deployment per repo, so a preview cannot be deployed on its
+# own: every run builds main's latest commit and every listed holding branch
+# into one artifact. A merge to main is what takes a merged branch's preview
+# down, so no path filter narrows the push trigger. A branch deleted without
+# merging drops out at the next run.
 
 on:
   push:
     branches: [main]
-    paths: [playground/**, src/**, models/**, package.json, package-lock.json, .github/workflows/pages.yml]
   workflow_dispatch:
+  # A push to a holding branch, relayed so this runs on main's ref: see
+  # preview-relay.yml.
+  workflow_run:
+    workflows: [preview-relay]
+    types: [completed]
+    branches: ['hold/**']
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# A relayed run never cancels a run in progress, so a push to a holding branch
+# cannot cancel main's deploy; it waits. A newer run replaces a waiting one,
+# which loses nothing: every run builds main's latest commit and lists the
+# holding branches afresh. A relayed run that fails the gate (list's `if`,
+# mirrored here) gets a group of its own, so it cannot replace a waiting one.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: >-
+    ${{ (github.event_name != 'workflow_run'
+         || (github.event.workflow_run.event == 'push'
+             && github.event.workflow_run.head_repository.full_name == github.repository
+             && startsWith(github.event.workflow_run.head_branch, 'hold/')))
+        && 'pages' || format('pages-ignored-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_run' }}
 
 jobs:
-  deploy:
+  # Which holding branches the site previews, freshest first, at most
+  # MAX_PREVIEWS. main's code only. Its `if` is the whole run's gate: a relayed
+  # run counts only for a push to a hold/ branch of this repository.
+  list:
+    if: >-
+      github.event_name != 'workflow_run'
+      || (github.event.workflow_run.event == 'push'
+          && github.event.workflow_run.head_repository.full_name == github.repository
+          && startsWith(github.event.workflow_run.head_branch, 'hold/'))
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      previews: ${{ steps.list.outputs.previews }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # assigned first, so a failure fails the step rather than writing an empty output
+          previews=$(node .github/scripts/preview-branches.mjs --json)
+          echo "previews=$previews" >> "$GITHUB_OUTPUT"
+
+  # A holding branch's own build. This runs the branch's code in main's
+  # context, so the job gets a token with no scopes, no secrets and no actions
+  # cache. Only those with write access can push a hold/ branch. One that does
+  # not build is left out of the site and never blocks main.
+  preview:
+    needs: list
+    if: needs.list.outputs.previews != '[]' && needs.list.outputs.previews != ''
+    runs-on: ubuntu-latest
+    permissions: {}
+    # Documented by GitHub; actionlint 1.7.12 does not know the key yet. Without
+    # it, a push to main lets this job save to main's cache.
+    cache-mode: none
+    continue-on-error: true
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.previews) }}
+    env:
+      SHA: ${{ matrix.sha }}
+      SLUG: ${{ matrix.slug }}
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      # A plain anonymous fetch of the one commit, not actions/checkout, so no
+      # token is handed over.
+      - run: git init -q . && git fetch -q --no-tags --depth=1 "$REPO_URL" "$SHA" && git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci
+      # The playground is built with a relative base, so it runs from any path.
+      - run: npm run build:playground
+      # The artifact carries the slug as a directory of its own: download-artifact
+      # gives each artifact a directory only when there are two or more.
+      - run: mkdir preview-out && mv playground-dist "preview-out/$SLUG"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: preview-${{ matrix.slug }}
+          path: preview-out
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: [list, preview]
+    # main deploys whatever became of the list and the previews.
+    if: ${{ !cancelled() && needs.list.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
       - run: npm run build:playground
+      - uses: actions/download-artifact@v8
+        if: needs.list.outputs.previews != '[]' && needs.list.outputs.previews != ''
+        continue-on-error: true
+        with:
+          pattern: preview-*
+          path: ${{ runner.temp }}/previews
+          merge-multiple: true
+      - name: Place previews under preview/<slug>/
+        if: needs.list.outputs.previews != '[]' && needs.list.outputs.previews != ''
+        continue-on-error: true
+        env:
+          PREVIEWS: ${{ needs.list.outputs.previews }}
+          PREVIEW_DIR: ${{ runner.temp }}/previews
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: bash .github/scripts/place-previews.sh
       - uses: actions/upload-pages-artifact@v5
         with:
           path: playground-dist
+
+  deploy:
+    needs: build
+    # A skipped preview upstream would otherwise make the implicit success() false.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
