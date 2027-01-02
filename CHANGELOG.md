@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.16](https://github.com/mark-brannan/nav-wright/compare/v0.1.15...v0.1.16) (2027-01-02)
+
+
+### Added
+
+* **models:** a real cargo ship, American Racer, lofted from her lines ([#243](https://github.com/mark-brannan/nav-wright/issues/243)) ([13eb3fb](https://github.com/mark-brannan/nav-wright/commit/13eb3fba4b1c66a9ee461c09320a24d582a343c2))
+
+
+### Fixed
+
+* **models:** Eureka's drawings show two masts and her paddle wheels ([#235](https://github.com/mark-brannan/nav-wright/issues/235)) ([b829d0a](https://github.com/mark-brannan/nav-wright/commit/b829d0a6f4eb705b6ae8d0107844dc52cf51d250))
+* **shapes:** the day shapes cite Annex I 4 only when a length is stated ([#238](https://github.com/mark-brannan/nav-wright/issues/238)) ([fba6c87](https://github.com/mark-brannan/nav-wright/commit/fba6c87420e336ad7299e0558ea7b39821efb5ee))
+* **views:** the flat views' frames grow to hold every placed light ([#237](https://github.com/mark-brannan/nav-wright/issues/237)) ([2dd434b](https://github.com/mark-brannan/nav-wright/commit/2dd434bc0eb8b792ed8136a7a495f380279ead02))
+
 ## [0.1.15](https://github.com/mark-brannan/nav-wright/compare/v0.1.14...v0.1.15) (2026-12-27)
 
 
