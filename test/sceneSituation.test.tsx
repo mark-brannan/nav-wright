@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { evaluateSignals, type Situation } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
-import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import situationJson from 'colregs/fixtures/situation-fixtures.json' with { type: 'json' };
 import { SceneView } from '../src/SceneView.js';
 import { selectHull } from '../src/hulls.js';
 import { lightsInView, placeLights } from '../src/placement.js';
 import { bearingTheta } from '../src/sceneGeometry.js';
 import { situationPair, situationToScene } from '../src/sceneSituation.js';
+import { geometry, lightsData } from './colregsData.js';
 
 const cases = (situationJson as unknown as { cases: { name: string; situation: Situation }[] })
   .cases;
@@ -30,8 +28,8 @@ const placed = placeLights(
   evaluateSignals(facts).displays[0]!.lights,
   hull.spec,
   facts,
-  lightsJson as unknown as LightsData,
-  geometryJson as unknown as GeometryData,
+  lightsData,
+  geometry,
 );
 const vessels = { own: { hull, placed }, target: { hull, placed } };
 const colours = (theta: number) => new Set(lightsInView(placed, theta).map((l) => l.color));

@@ -97,4 +97,18 @@ describe('traced meshes measure as their traces say', () => {
     expect(r.rig).toBeUndefined();
     expect(r.aisType).toBe(30);
   });
+  it('american-racer.glb is within 2% of her drawings, and a cargo ship', () => {
+    const r = traced.find((m) => m.file === 'american-racer.glb')!;
+    expect(Math.abs(r.proportions.lengthBeam / (544 / 75) - 1)).toBeLessThan(0.02);
+    expect(r.propulsion).toEqual(['power']);
+    expect(r.rig).toBeUndefined();
+    expect(r.aisType).toBe(70);
+  });
+  it("american-racer.glb's masthead light is on the mast above her wheelhouse", () => {
+    const { lights } = traced.find((m) => m.file === 'american-racer.glb')!;
+    // That mast tops out 105 ft above the water, the tallest kingposts 78 ft.
+    // The record's z is per half-length (272 ft) over LIGHT_Z_TO_X, so those
+    // read 0.478 and 0.354 here; `* 272` alone would put the kingposts at 96.
+    expect(lights.masthead[1]).toBeGreaterThan(0.42);
+  });
 });

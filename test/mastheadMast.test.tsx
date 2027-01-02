@@ -2,21 +2,14 @@
 // masthead light at any length its hull is drawn at, the profile draws an
 // upright spar through that point, and the spar's foot stands on the vessel.
 
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { evaluateSignals, type Display, type FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
 import { allHulls, PX, PZ, selectHull, type Hull } from '../src/hulls.js';
 import { meshCatalog } from '../src/meshCatalog.js';
 import { placeLights } from '../src/placement.js';
 import { hullFacts, type HullKey } from '../playground/hullFacts.js';
-
-const json = (id: string) =>
-  JSON.parse(readFileSync(createRequire(import.meta.url).resolve(id), 'utf8')) as unknown;
-const lightsData = json('colregs/data/lights.json') as LightsData;
-const geometry = json('colregs/data/geometry.json') as GeometryData;
+import { geometry, lightsData } from './colregsData.js';
 
 type Pt = [x: number, y: number];
 type Seg = [Pt, Pt];

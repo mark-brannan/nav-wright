@@ -63,15 +63,18 @@ describe('projectTriangles', () => {
     expect(area(p, 1)).toBeCloseTo(0.1 * 0.2, 3);
   });
 
+  // A quarter of the default's side, for speed under coverage; the areas hold to 2 places.
+  const coarse = { pixelsPerUnit: 200 };
+
   it('paints each pixel with the nearest surface', () => {
     // Two overlapping plates; the starboard one hides part of the port one.
     const far = box([-1, 0.5], [0, 1], [-0.3, -0.2]);
     const near = box([0, 1], [0, 1], [0.2, 0.3]);
     const s = scene(far, near);
-    const stbd = projectTriangles(s.xyz, s.paint, { kind: 'profile', bearing: 90 });
+    const stbd = projectTriangles(s.xyz, s.paint, { kind: 'profile', bearing: 90 }, coarse);
     expect(area(stbd, 1)).toBeCloseTo(1, 2);
     expect(area(stbd, 0)).toBeCloseTo(1, 2);
-    const port = projectTriangles(s.xyz, s.paint, { kind: 'profile', bearing: 270 });
+    const port = projectTriangles(s.xyz, s.paint, { kind: 'profile', bearing: 270 }, coarse);
     expect(area(port, 0)).toBeCloseTo(1.5, 2);
     expect(area(port, 1)).toBeCloseTo(0.5, 2);
     expect(area(stbd)).toBeCloseTo(2, 2);
@@ -84,7 +87,7 @@ describe('projectTriangles', () => {
       box([-1, -0.5], [-0.5, 0.5], [0, 0.1]),
       box([0.5, 1], [-0.5, 0.5], [0, 0.1]),
     );
-    const p = projectTriangles(ring.xyz, ring.paint, { kind: 'profile' });
+    const p = projectTriangles(ring.xyz, ring.paint, { kind: 'profile' }, coarse);
     expect(p.outline).toHaveLength(2);
     expect(p.outline.map((l) => Math.sign(loopArea(l))).sort()).toEqual([-1, 1]);
     expect(area(p)).toBeCloseTo(4 - 1, 2);

@@ -37,6 +37,40 @@ export const meshCatalog: readonly MeshRecord[] = [
     },
   },
   {
+    file: 'american-racer.glb',
+    name: 'American Racer',
+    kind: 'traced',
+    fidelity: 'traced',
+    source: {
+      trace: 'docs/research/sailboat-lines/american-racer.json',
+      url: 'https://www.loc.gov/pictures/item/ca3463/',
+      license: 'AGPL-3.0',
+    },
+    hullForm:
+      'break-bulk cargo ship, steel, single screw, six holds, kingposts and booms, house abaft amidships',
+    propulsion: ['power'],
+    shows: ['bridge', 'masts', 'cranes', 'hatches', 'lifeboats'],
+    loaM: 165.81,
+    beamM: 22.86,
+    draftM: 8.23,
+    nominal: false,
+    fitLengthM: [133, 207],
+    aisType: 70,
+    proportions: {
+      lengthBeam: 7.251,
+      lengthHeight: 5.164,
+    },
+    frame: {
+      waterlineZ: 0,
+      hullX: [-1, 1],
+    },
+    lights: {
+      masthead: [-0.213, 0.478],
+      sidelight: [0.73, 0.153],
+      stern: [-1, 0.108],
+    },
+  },
+  {
     file: 'catalina-30-mkii.glb',
     name: 'Catalina 30 Mk II',
     kind: 'traced',

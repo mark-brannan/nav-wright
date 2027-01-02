@@ -72,7 +72,8 @@ faceted, five flat materials, no textures.
   public-domain sheets of the Historic American Engineering Record, National
   Park Service (HAER CA-62, Dana Lockett, 1997), `eureka.glb` likewise
   (HAER CA-59, Richard K. Anderson, Jr., 1996, and Dana Lockett, 1998),
-  and `shenandoah.glb` from its sheets HAER WA-178 (Todd A. Croteau, 2007).
+  `shenandoah.glb` from its sheets HAER WA-178 (Todd A. Croteau, 2007), and
+  `american-racer.glb` from HAER CA-346 (Ashley T. Walker, 2009).
 - **Orientation:** the Benchy convention, Z up, bow on local `+X`,
   half-length units. The root node's glTF extras carry `waterlineZ: 0`, the
   model's own waterline, which `placeHullModel` floats her on, and
@@ -99,6 +100,7 @@ faceted, five flat materials, no textures.
 | `hercules.glb`                      | [hercules.json](docs/research/sailboat-lines/hercules.json)                                           |
 | `eureka.glb`                        | [eureka.json](docs/research/sailboat-lines/eureka.json)                                               |
 | `shenandoah.glb`                    | [shenandoah.json](docs/research/sailboat-lines/shenandoah.json)                                       |
+| `american-racer.glb`                | [american-racer.json](docs/research/sailboat-lines/american-racer.json)                               |
 
 ## `models/loft-<hull-id>.glb`
 

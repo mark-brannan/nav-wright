@@ -57,6 +57,34 @@ function d(points: [number, number][]): string {
   );
 }
 
+/** A closed outline through `points`. */
+function shape(points: [number, number][], width: number, fill = hullFill): ReactElement {
+  return <path d={d(points)} fill={fill} stroke={hullStroke} strokeWidth={width} />;
+}
+
+type Point = [fx: number, z: number];
+
+function segment(a: Point, b: Point, width: number, stroke: string, lift: number): ReactElement {
+  return (
+    <line
+      x1={PX(a[0])}
+      y1={PZ(a[1]) - lift}
+      x2={PX(b[0])}
+      y2={PZ(b[1])}
+      stroke={stroke}
+      strokeWidth={width}
+    />
+  );
+}
+
+/** A straight piece of rig or trim. */
+const spar = (a: Point, b: Point, width: number, stroke = rigStroke) =>
+  segment(a, b, width, stroke, 0);
+
+/** A stay from `a`, the head of a mast() that stands there, down to `b`. */
+const stay = (a: Point, b: Point, width: number, stroke = rigStroke) =>
+  segment(a, b, width, stroke, 6);
+
 /** An upright spar from `deckZ` to just over `topZ`. Annex I fixes a masthead
  * light in metres, so it rides at another z at each length: a mast spans them
  * all (test/mastheadMast.test.tsx). */
@@ -126,8 +154,8 @@ const sailSmall: Hull = {
   plan: sailPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.2],
           [0.98, 0.12],
           [0.85, 0.02],
@@ -135,49 +163,24 @@ const sailSmall: Hull = {
           [-0.9, 0.14],
           [-0.88, 0.2],
           [0.4, 0.24],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* cabin trunk */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.35, 0.2],
           [0.3, 0.3],
           [-0.45, 0.3],
           [-0.55, 0.2],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.12, 0.92, 0.3)}
       {/* boom + backstay + forestay */}
-      <line
-        x1={PX(0.12)}
-        y1={PZ(0.4)}
-        x2={PX(-0.6)}
-        y2={PZ(0.36)}
-        stroke={rigStroke}
-        strokeWidth={1.5}
-      />
-      <line
-        x1={PX(0.12)}
-        y1={PZ(0.92) - 6}
-        x2={PX(0.94)}
-        y2={PZ(0.18)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
-      <line
-        x1={PX(0.12)}
-        y1={PZ(0.92) - 6}
-        x2={PX(-0.87)}
-        y2={PZ(0.18)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([0.12, 0.4], [-0.6, 0.36], 1.5)}
+      {stay([0.12, 0.92], [0.94, 0.18], 0.75)}
+      {stay([0.12, 0.92], [-0.87, 0.18], 0.75)}
     </g>
   ),
 };
@@ -208,36 +211,20 @@ const openBoat: Hull = {
   plan: sailPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.85, 0.2],
           [0.9, 0.1],
           [0.75, 0.03],
           [-0.7, 0.03],
           [-0.8, 0.12],
           [-0.8, 0.18],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* thwarts */}
-      <line
-        x1={PX(0.25)}
-        y1={PZ(0.16)}
-        x2={PX(0.25)}
-        y2={PZ(0.08)}
-        stroke={rigStroke}
-        strokeWidth={1}
-      />
-      <line
-        x1={PX(-0.35)}
-        y1={PZ(0.16)}
-        x2={PX(-0.35)}
-        y2={PZ(0.08)}
-        stroke={rigStroke}
-        strokeWidth={1}
-      />
+      {spar([0.25, 0.16], [0.25, 0.08], 1)}
+      {spar([-0.35, 0.16], [-0.35, 0.08], 1)}
     </g>
   ),
 };
@@ -330,8 +317,8 @@ const dragonBoat: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.88, 0.1],
           [0.9, 0.07],
           [0.78, 0.02],
@@ -339,14 +326,12 @@ const dragonBoat: Hull = {
           [-0.88, 0.06],
           [-0.88, 0.1],
           [0, 0.085],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* dragon head */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.86, 0.1],
           [0.9, 0.18],
           [0.93, 0.25],
@@ -355,24 +340,22 @@ const dragonBoat: Hull = {
           [0.97, 0.21],
           [0.94, 0.19],
           [0.92, 0.11],
-        ])}
-        fill={hullStroke}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+        hullStroke,
+      )}
       {/* tail */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.86, 0.1],
           [-0.92, 0.17],
           [-0.97, 0.22],
           [-0.95, 0.16],
           [-0.9, 0.1],
-        ])}
-        fill={hullStroke}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+        hullStroke,
+      )}
       {/* drum */}
       <circle cx={PX(0.72)} cy={PZ(0.13)} r={3} fill="none" stroke={hullStroke} strokeWidth={1} />
       {/* paddles, ten benches, blade entering ahead of the paddler */}
@@ -424,8 +407,8 @@ const longship: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.34],
           [0.93, 0.24],
           [0.86, 0.1],
@@ -439,25 +422,22 @@ const longship: Hull = {
           [0, 0.15],
           [0.6, 0.17],
           [0.88, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* figurehead on the stem */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.34],
           [0.97, 0.4],
           [1.02, 0.42],
           [1.04, 0.39],
           [1.0, 0.38],
           [0.97, 0.33],
-        ])}
-        fill={hullStroke}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+        hullStroke,
+      )}
       {/* sternpost curl */}
       <path
         d={`M${PX(-0.94).toFixed(1)},${PZ(0.32).toFixed(1)} Q${PX(-0.99).toFixed(1)},${PZ(0.4).toFixed(1)} ${PX(-0.92).toFixed(1)},${PZ(0.39).toFixed(1)}`}
@@ -470,31 +450,10 @@ const longship: Hull = {
       {steeringOar(-0.72, 0.2, -0.06, 2.5, 'starboard')}
       {mast(0, 0.85, 0.15)}
       {/* yard with the sail furled on it */}
-      <line
-        x1={PX(-0.3)}
-        y1={PZ(0.76)}
-        x2={PX(0.3)}
-        y2={PZ(0.76)}
-        stroke={rigStroke}
-        strokeWidth={2.5}
-      />
+      {spar([-0.3, 0.76], [0.3, 0.76], 2.5)}
       {/* forestay and backstay */}
-      <line
-        x1={PX(0)}
-        y1={PZ(0.85) - 6}
-        x2={PX(0.88)}
-        y2={PZ(0.26)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
-      <line
-        x1={PX(0)}
-        y1={PZ(0.85) - 6}
-        x2={PX(-0.86)}
-        y2={PZ(0.26)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {stay([0, 0.85], [0.88, 0.26], 0.75)}
+      {stay([0, 0.85], [-0.86, 0.26], 0.75)}
     </g>
   ),
 };
@@ -542,8 +501,8 @@ const trireme: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.93, 0.27],
           [0.88, 0.2],
           [0.9, 0.08],
@@ -559,11 +518,9 @@ const trireme: Hull = {
           [-0.6, 0.21],
           [0.5, 0.21],
           [0.85, 0.24],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* aphlaston */}
       <path
         d={`M${PX(-0.98).toFixed(1)},${PZ(0.45).toFixed(1)} Q${PX(-0.96).toFixed(1)},${PZ(0.54).toFixed(1)} ${PX(-0.88).toFixed(1)},${PZ(0.5).toFixed(1)}`}
@@ -572,50 +529,28 @@ const trireme: Hull = {
         strokeWidth={2}
       />
       {/* bronze ram */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.9, 0.08],
           [1.0, 0.05],
           [0.98, 0.02],
           [0.9, 0.03],
-        ])}
-        fill={hullStroke}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+        hullStroke,
+      )}
       {/* eye */}
       <circle cx={PX(0.85)} cy={PZ(0.14)} r={2.5} fill={hullStroke} />
       {/* outrigger the thranites row from */}
-      <line
-        x1={PX(-0.55)}
-        y1={PZ(0.18)}
-        x2={PX(0.6)}
-        y2={PZ(0.18)}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+      {spar([-0.55, 0.18], [0.6, 0.18], 1, hullStroke)}
       {/* three files of oars, staggered */}
       {oarBank(stations(0.55, -0.55, 12), 0.19, 0.06)}
       {oarBank(stations(0.58, -0.52, 12), 0.13, 0.05)}
       {oarBank(stations(0.56, -0.54, 12), 0.08, 0.04)}
       {steeringOar(-0.72, 0.22, -0.1, 2.5)}
       {mast(0.05, 0.8, 0.21)}
-      <line
-        x1={PX(-0.22)}
-        y1={PZ(0.72)}
-        x2={PX(0.32)}
-        y2={PZ(0.72)}
-        stroke={rigStroke}
-        strokeWidth={2}
-      />
-      <line
-        x1={PX(0.05)}
-        y1={PZ(0.8) - 6}
-        x2={PX(0.9)}
-        y2={PZ(0.25)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([-0.22, 0.72], [0.32, 0.72], 2)}
+      {stay([0.05, 0.8], [0.9, 0.25], 0.75)}
     </g>
   ),
 };
@@ -670,8 +605,8 @@ const tessarakonteres: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.38],
           [0.9, 0.3],
           [0.92, 0.12],
@@ -687,23 +622,19 @@ const tessarakonteres: Hull = {
           [-0.6, 0.33],
           [0.6, 0.33],
           [0.88, 0.36],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* fighting deck */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.7, 0.335],
           [0.68, 0.41],
           [-0.68, 0.41],
           [-0.7, 0.335],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {/* aphlaston */}
       <path
         d={`M${PX(-0.98).toFixed(1)},${PZ(0.47).toFixed(1)} Q${PX(-0.96).toFixed(1)},${PZ(0.57).toFixed(1)} ${PX(-0.87).toFixed(1)},${PZ(0.53).toFixed(1)}`}
@@ -743,22 +674,8 @@ const tessarakonteres: Hull = {
       {steeringOar(-0.72, 0.34, -0.12, 3)}
       {steeringOar(-0.78, 0.36, -0.1, 3)}
       {mast(0.1, 0.95, 0.41)}
-      <line
-        x1={PX(-0.2)}
-        y1={PZ(0.86)}
-        x2={PX(0.4)}
-        y2={PZ(0.86)}
-        stroke={rigStroke}
-        strokeWidth={2.5}
-      />
-      <line
-        x1={PX(0.1)}
-        y1={PZ(0.95) - 6}
-        x2={PX(0.9)}
-        y2={PZ(0.37)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([-0.2, 0.86], [0.4, 0.86], 2.5)}
+      {stay([0.1, 0.95], [0.9, 0.37], 0.75)}
     </g>
   ),
 };
@@ -784,31 +701,27 @@ const powerSmall: Hull = {
   plan: sailPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.92, 0.28],
           [0.95, 0.16],
           [0.8, 0.04],
           [-0.75, 0.04],
           [-0.85, 0.14],
           [-0.85, 0.24],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* windscreen + hardtop */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.4, 0.26],
           [0.25, 0.44],
           [-0.35, 0.44],
           [-0.45, 0.24],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.05, 0.78, 0.44)}
     </g>
   ),
@@ -835,32 +748,28 @@ const powerLarge: Hull = {
   plan: shipPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.94, 0.34],
           [0.97, 0.2],
           [0.85, 0.05],
           [-0.85, 0.05],
           [-0.9, 0.2],
           [-0.9, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
-      <path
-        d={d([
+        ],
+        1.5,
+      )}
+      {shape(
+        [
           [0.45, 0.32],
           [0.4, 0.5],
           [0.05, 0.5],
           [-0.05, 0.62],
           [-0.6, 0.62],
           [-0.68, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.2, 1.07, 0.5)}
       {mast(-0.5, 0.95, 0.62)}
     </g>
@@ -888,39 +797,28 @@ const containerShip: Hull = {
   plan: shipPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.97, 0.42],
           [1.0, 0.3],
           [0.9, 0.08],
           [-0.9, 0.08],
           [-0.95, 0.26],
           [-0.93, 0.4],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* container stacks: two tiers forward of the house, bay lines between */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.7, 0.42],
           [0.7, 0.66],
           [-0.3, 0.66],
           [-0.3, 0.42],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={0.75}
-      />
-      <line
-        x1={PX(0.7)}
-        y1={PZ(0.54)}
-        x2={PX(-0.3)}
-        y2={PZ(0.54)}
-        stroke={hullStroke}
-        strokeWidth={0.5}
-      />
+        ],
+        0.75,
+      )}
+      {spar([0.7, 0.54], [-0.3, 0.54], 0.5, hullStroke)}
       {[0.5, 0.3, 0.1, -0.1].map((fx) => (
         <line
           key={fx}
@@ -933,31 +831,27 @@ const containerShip: Hull = {
         />
       ))}
       {/* aft superstructure */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.35, 0.4],
           [-0.35, 0.72],
           [-0.7, 0.72],
           [-0.7, 0.4],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.82, 0.85, 0.42)}
       {mast(-0.35, 1.05, 0.72)}
       {/* funnel */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.55, 0.72],
           [-0.52, 0.86],
           [-0.62, 0.86],
           [-0.65, 0.72],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
     </g>
   ),
 };
@@ -983,31 +877,27 @@ const trawler: Hull = {
   plan: sailPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.93, 0.36],
           [0.96, 0.22],
           [0.82, 0.05],
           [-0.8, 0.05],
           [-0.86, 0.16],
           [-0.86, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* wheelhouse forward */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.55, 0.34],
           [0.5, 0.56],
           [0.15, 0.56],
           [0.1, 0.32],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.15, 0.72, 0.56)}
       {/* aft gantry */}
       <path
@@ -1018,14 +908,7 @@ const trawler: Hull = {
       />
       {mast(-0.55, 0.95, 0.9)}
       {/* trawl warp */}
-      <line
-        x1={PX(-0.55)}
-        y1={PZ(0.88)}
-        x2={PX(-0.95)}
-        y2={PZ(0.02)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([-0.55, 0.88], [-0.95, 0.02], 0.75)}
     </g>
   ),
 };
@@ -1060,41 +943,30 @@ const tug: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.9, 0.4],
           [0.94, 0.24],
           [0.8, 0.06],
           [-0.8, 0.06],
           [-0.86, 0.18],
           [-0.86, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* tall wheelhouse */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.4, 0.38],
           [0.35, 0.68],
           [-0.05, 0.68],
           [-0.12, 0.36],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.1, 1.08, 0.33)}
       {/* towing bitts + fender bow */}
-      <line
-        x1={PX(-0.4)}
-        y1={PZ(0.26)}
-        x2={PX(-0.4)}
-        y2={PZ(0.36)}
-        stroke={rigStroke}
-        strokeWidth={2.5}
-      />
+      {spar([-0.4, 0.26], [-0.4, 0.36], 2.5)}
       <path
         d={`M${PX(0.9)},${PZ(0.4)} q6,-4 4,-16`}
         fill="none"
@@ -1135,31 +1007,27 @@ const barge: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.92, 0.2],
           [0.95, 0.1],
           [0.9, 0.04],
           [-0.9, 0.04],
           [-0.94, 0.1],
           [-0.92, 0.2],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* cargo mound */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.7, 0.2],
           [0.4, 0.3],
           [-0.5, 0.3],
           [-0.75, 0.2],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={0.75}
-      />
+        ],
+        0.75,
+      )}
     </g>
   ),
 };
@@ -1199,65 +1067,55 @@ const pusher: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.97, 0.3],
           [0.97, 0.08],
           [0.9, 0.04],
           [-0.8, 0.04],
           [-0.88, 0.16],
           [-0.88, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* push knees, standing proud of the bow */}
-      <path
-        d={d([
+      {shape(
+        [
           [1.0, 0.46],
           [1.0, 0.06],
           [0.95, 0.06],
           [0.95, 0.46],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {/* lower house, pillar and raised wheelhouse */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.42, 0.3],
           [0.42, 0.46],
           [-0.22, 0.46],
           [-0.22, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [0.26, 0.46],
           [0.26, 0.64],
           [0.04, 0.64],
           [0.04, 0.46],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [0.36, 0.64],
           [0.4, 0.8],
           [-0.06, 0.8],
           [-0.1, 0.64],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.15, 1.02, 0.64)}
       {mast(-0.45, 1.08, 0.3)}
     </g>
@@ -1302,17 +1160,15 @@ const partlySubmerged: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.92, 0],
           [0.7, 0.07],
           [-0.6, 0.07],
           [-0.9, 0],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* the body under the water */}
       <path
         d={d([
@@ -1395,41 +1251,30 @@ const pilotBoat: Hull = {
   plan: finePlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.9, 0.32],
           [0.95, 0.18],
           [0.82, 0.04],
           [-0.78, 0.04],
           [-0.86, 0.14],
           [-0.86, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* raked wheelhouse */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.3, 0.3],
           [0.2, 0.5],
           [-0.3, 0.5],
           [-0.38, 0.28],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.0, 0.72, 0.5)}
       {/* fender strake */}
-      <line
-        x1={PX(0.86)}
-        y1={PZ(0.2)}
-        x2={PX(-0.84)}
-        y2={PZ(0.18)}
-        stroke={rigStroke}
-        strokeWidth={2}
-      />
+      {spar([0.86, 0.2], [-0.84, 0.18], 2)}
     </g>
   ),
 };
@@ -1455,31 +1300,27 @@ const ferry: Hull = {
   plan: shipPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.36],
           [0.98, 0.22],
           [0.88, 0.06],
           [-0.9, 0.06],
           [-0.95, 0.2],
           [-0.94, 0.34],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* full-length passenger deck */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.7, 0.34],
           [0.65, 0.56],
           [-0.75, 0.56],
           [-0.8, 0.34],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {[0.5, 0.3, 0.1, -0.1, -0.3, -0.5].map((fx) => (
         <line
           key={fx}
@@ -1492,28 +1333,24 @@ const ferry: Hull = {
         />
       ))}
       {/* bridge forward, funnel aft */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.6, 0.56],
           [0.55, 0.7],
           [0.3, 0.7],
           [0.25, 0.56],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [-0.5, 0.56],
           [-0.48, 0.7],
           [-0.58, 0.7],
           [-0.6, 0.56],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.5, 0.95, 0.56)}
       {mast(-0.65, 1.17, 0.56)}
     </g>
@@ -1541,74 +1378,57 @@ const tanker: Hull = {
   plan: bluffPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.97, 0.3],
           [1.0, 0.22],
           [0.9, 0.08],
           [-0.9, 0.08],
           [-0.96, 0.22],
           [-0.94, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* raised forecastle */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.97, 0.3],
           [0.97, 0.38],
           [0.7, 0.38],
           [0.7, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {/* pipe deck and midships manifold */}
-      <line
-        x1={PX(0.68)}
-        y1={PZ(0.34)}
-        x2={PX(-0.44)}
-        y2={PZ(0.34)}
-        stroke={rigStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+      {spar([0.68, 0.34], [-0.44, 0.34], 1)}
+      {shape(
+        [
           [0.12, 0.3],
           [0.12, 0.46],
           [-0.06, 0.46],
           [-0.06, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={0.75}
-      />
+        ],
+        0.75,
+      )}
       {/* aft accommodation block + funnel */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.45, 0.3],
           [-0.45, 0.72],
           [-0.8, 0.72],
           [-0.8, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [-0.62, 0.72],
           [-0.6, 0.86],
           [-0.72, 0.86],
           [-0.74, 0.72],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.75, 0.7, 0.38)}
       {mast(-0.5, 1.0, 0.72)}
     </g>
@@ -1636,30 +1456,26 @@ const bulker: Hull = {
   plan: bluffPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.97, 0.3],
           [1.0, 0.22],
           [0.9, 0.08],
           [-0.9, 0.08],
           [-0.96, 0.22],
           [-0.94, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
-      <path
-        d={d([
+        ],
+        1.5,
+      )}
+      {shape(
+        [
           [0.97, 0.3],
           [0.97, 0.38],
           [0.72, 0.38],
           [0.72, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {/* five hatch coamings */}
       {[0.5, 0.26, 0.02, -0.22, -0.46].map((fx) => (
         <path
@@ -1686,28 +1502,24 @@ const bulker: Hull = {
         />
       ))}
       {/* aft house + funnel */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.6, 0.3],
           [-0.6, 0.76],
           [-0.84, 0.76],
           [-0.84, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [-0.7, 0.76],
           [-0.68, 0.88],
           [-0.78, 0.88],
           [-0.8, 0.76],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.78, 0.68, 0.38)}
       {mast(-0.64, 1.0, 0.76)}
     </g>
@@ -1735,53 +1547,45 @@ const cruiseShip: Hull = {
   plan: shipPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.96, 0.4],
           [1.0, 0.26],
           [0.88, 0.08],
           [-0.9, 0.08],
           [-0.95, 0.24],
           [-0.93, 0.38],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* three stepped deck tiers */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.75, 0.38],
           [0.72, 0.58],
           [-0.85, 0.58],
           [-0.88, 0.38],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [0.62, 0.58],
           [0.58, 0.76],
           [-0.76, 0.76],
           [-0.8, 0.58],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [0.5, 0.76],
           [0.46, 0.9],
           [-0.62, 0.9],
           [-0.66, 0.76],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {[0.48, 0.66].map((z) => (
         <line
           key={z}
@@ -1794,17 +1598,15 @@ const cruiseShip: Hull = {
         />
       ))}
       {/* raked funnel */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.32, 0.9],
           [-0.26, 1.02],
           [-0.42, 1.02],
           [-0.5, 0.9],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.5, 1.0, 0.39)}
       {mast(-0.55, 1.1, 0.9)}
     </g>
@@ -1832,51 +1634,38 @@ const warship: Hull = {
   plan: finePlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.4],
           [1.0, 0.3],
           [0.9, 0.06],
           [-0.88, 0.06],
           [-0.93, 0.2],
           [-0.93, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* forward gun mount */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.62, 0.38],
           [0.6, 0.48],
           [0.48, 0.48],
           [0.46, 0.37],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <line
-        x1={PX(0.6)}
-        y1={PZ(0.45)}
-        x2={PX(0.82)}
-        y2={PZ(0.5)}
-        stroke={rigStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1,
+      )}
+      {spar([0.6, 0.45], [0.82, 0.5], 1.5)}
       {/* bridge block */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.35, 0.36],
           [0.3, 0.68],
           [-0.08, 0.68],
           [-0.12, 0.35],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {/* pyramid mast, a pole up its middle */}
       <path
         d={`M${PX(0.08)},${PZ(0.68)} L${PX(-0.02)},${PZ(0.85) - 6} L${PX(-0.12)},${PZ(0.68)}`}
@@ -1885,28 +1674,24 @@ const warship: Hull = {
         strokeWidth={2}
       />
       {/* funnel + hangar aft */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.2, 0.34],
           [-0.2, 0.56],
           [-0.3, 0.56],
           [-0.3, 0.34],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
-      <path
-        d={d([
+        ],
+        1,
+      )}
+      {shape(
+        [
           [-0.36, 0.33],
           [-0.36, 0.52],
           [-0.7, 0.52],
           [-0.7, 0.32],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(-0.02, 0.85, 0.36)}
       {mast(-0.5, 1.0, 0.52)}
     </g>
@@ -1936,8 +1721,8 @@ const squareRigger: Hull = {
   plan: sailPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.9, 0.3],
           [0.95, 0.2],
           [0.82, 0.03],
@@ -1946,20 +1731,11 @@ const squareRigger: Hull = {
           [-0.88, 0.3],
           [-0.4, 0.26],
           [0.3, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* bowsprit */}
-      <line
-        x1={PX(0.86)}
-        y1={PZ(0.3)}
-        x2={PX(1.06)}
-        y2={PZ(0.42)}
-        stroke={rigStroke}
-        strokeWidth={2}
-      />
+      {spar([0.86, 0.3], [1.06, 0.42], 2)}
       {/* fore, main, mizzen with braced yards */}
       {mast(0.5, 1.0, 0.26)}
       {mast(-0.05, 1.1, 0.26)}
@@ -1986,30 +1762,9 @@ const squareRigger: Hull = {
         ),
       )}
       {/* stays */}
-      <line
-        x1={PX(0.5)}
-        y1={PZ(1.0) - 6}
-        x2={PX(1.04)}
-        y2={PZ(0.4)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
-      <line
-        x1={PX(-0.05)}
-        y1={PZ(1.1) - 6}
-        x2={PX(0.5)}
-        y2={PZ(0.98)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
-      <line
-        x1={PX(-0.55)}
-        y1={PZ(0.9) - 6}
-        x2={PX(-0.05)}
-        y2={PZ(1.06)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {stay([0.5, 1.0], [1.04, 0.4], 0.75)}
+      {stay([-0.05, 1.1], [0.5, 0.98], 0.75)}
+      {stay([-0.55, 0.9], [-0.05, 1.06], 0.75)}
     </g>
   ),
 };
@@ -2045,41 +1800,30 @@ const seiner: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.92, 0.36],
           [0.96, 0.22],
           [0.82, 0.05],
           [-0.82, 0.05],
           [-0.88, 0.16],
           [-0.88, 0.24],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* wheelhouse forward */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.6, 0.34],
           [0.55, 0.56],
           [0.2, 0.56],
           [0.15, 0.32],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.15, 0.9, 0.56)}
       {/* boom */}
-      <line
-        x1={PX(0.15)}
-        y1={PZ(0.66)}
-        x2={PX(-0.4)}
-        y2={PZ(0.5)}
-        stroke={rigStroke}
-        strokeWidth={1.5}
-      />
+      {spar([0.15, 0.66], [-0.4, 0.5], 1.5)}
       {/* power block on its crane, net stacked aft */}
       <path
         d={`M${PX(-0.2)},${PZ(0.24)} L${PX(-0.45)},${PZ(0.78)}`}
@@ -2095,17 +1839,15 @@ const seiner: Hull = {
         stroke={hullStroke}
         strokeWidth={1}
       />
-      <path
-        d={d([
+      {shape(
+        [
           [-0.5, 0.24],
           [-0.55, 0.36],
           [-0.8, 0.36],
           [-0.85, 0.24],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={0.75}
-      />
+        ],
+        0.75,
+      )}
     </g>
   ),
 };
@@ -2131,19 +1873,17 @@ const dredger: Hull = {
   plan: pontoonPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.26],
           [0.97, 0.14],
           [0.92, 0.05],
           [-0.92, 0.05],
           [-0.97, 0.14],
           [-0.95, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* ladder gantry over the bow, ladder down into the water */}
       <path
         d={`M${PX(0.6)},${PZ(0.26)} L${PX(0.7)},${PZ(0.82) - 6} L${PX(0.8)},${PZ(0.26)}`}
@@ -2151,44 +1891,21 @@ const dredger: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
-      <line
-        x1={PX(0.72)}
-        y1={PZ(0.6)}
-        x2={PX(1.04)}
-        y2={PZ(-0.02)}
-        stroke={rigStroke}
-        strokeWidth={2.5}
-      />
-      <line
-        x1={PX(0.7)}
-        y1={PZ(0.78)}
-        x2={PX(0.98)}
-        y2={PZ(0.1)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([0.72, 0.6], [1.04, -0.02], 2.5)}
+      {spar([0.7, 0.78], [0.98, 0.1], 0.75)}
       {/* foremast through the gantry; aft house + mast, spud pole at the stern */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.3, 0.26],
           [-0.3, 0.56],
           [-0.75, 0.56],
           [-0.75, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.7, 1.05, 0.26)}
       {mast(-0.45, 1.15, 0.56)}
-      <line
-        x1={PX(-0.88)}
-        y1={PZ(-0.02)}
-        x2={PX(-0.88)}
-        y2={PZ(0.72)}
-        stroke={rigStroke}
-        strokeWidth={3}
-      />
+      {spar([-0.88, -0.02], [-0.88, 0.72], 3)}
     </g>
   ),
 };
@@ -2233,53 +1950,40 @@ const mineClearance: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.92, 0.42],
           [0.97, 0.32],
           [0.86, 0.05],
           [-0.84, 0.05],
           [-0.9, 0.18],
           [-0.9, 0.28],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* bridge and superstructure */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.5, 0.38],
           [0.44, 0.6],
           [0.0, 0.6],
           [-0.05, 0.34],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.18, 0.92, 0.6)}
       {/* yardarm for the mine-clearance lights */}
-      <line
-        x1={PX(0.1)}
-        y1={PZ(0.66)}
-        x2={PX(0.26)}
-        y2={PZ(0.66)}
-        stroke={rigStroke}
-        strokeWidth={1.5}
-      />
+      {spar([0.1, 0.66], [0.26, 0.66], 1.5)}
       {/* funnel house */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.15, 0.33],
           [-0.15, 0.5],
           [-0.36, 0.5],
           [-0.36, 0.32],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(-0.42, 1.14, 0.31)}
       {/* sweep davit, gear boom over the stern, sweep wire to the water */}
       <path
@@ -2288,22 +1992,8 @@ const mineClearance: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
-      <line
-        x1={PX(-0.72)}
-        y1={PZ(0.66)}
-        x2={PX(-0.97)}
-        y2={PZ(0.46)}
-        stroke={rigStroke}
-        strokeWidth={1.5}
-      />
-      <line
-        x1={PX(-0.97)}
-        y1={PZ(0.46)}
-        x2={PX(-0.98)}
-        y2={PZ(0.0)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([-0.72, 0.66], [-0.97, 0.46], 1.5)}
+      {spar([-0.97, 0.46], [-0.98, 0.0], 0.75)}
       {/* streamed sweep and its float, astern */}
       <path
         d={`M${PX(-0.98)},${PZ(0.0)} Q${PX(-1.03)},${PZ(-0.08)} ${PX(-1.08)},${PZ(-0.02)}`}
@@ -2312,17 +2002,16 @@ const mineClearance: Hull = {
         strokeWidth={0.75}
         strokeDasharray="3 2"
       />
-      <path
-        d={d([
+      {shape(
+        [
           [-1.06, 0.0],
           [-1.07, 0.04],
           [-1.11, 0.04],
           [-1.12, 0.0],
-        ])}
-        fill="none"
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+        'none',
+      )}
     </g>
   ),
 };
@@ -2352,49 +2041,31 @@ const fishingGear: Hull = {
   plan: sailPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.93, 0.38],
           [0.97, 0.24],
           [0.82, 0.04],
           [-0.8, 0.04],
           [-0.86, 0.16],
           [-0.86, 0.26],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* wheelhouse forward */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.55, 0.35],
           [0.5, 0.58],
           [0.15, 0.58],
           [0.1, 0.33],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.15, 0.74, 0.58)}
       {/* derrick boom, topped up from the mast foot */}
-      <line
-        x1={PX(0.05)}
-        y1={PZ(0.32)}
-        x2={PX(-0.3)}
-        y2={PZ(0.82)}
-        stroke={rigStroke}
-        strokeWidth={1.5}
-      />
-      <line
-        x1={PX(0.15)}
-        y1={PZ(0.7)}
-        x2={PX(-0.3)}
-        y2={PZ(0.82)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([0.05, 0.32], [-0.3, 0.82], 1.5)}
+      {spar([0.15, 0.7], [-0.3, 0.82], 0.75)}
       {/* stern gantry */}
       <path
         d={`M${PX(-0.45)},${PZ(0.24)} L${PX(-0.55)},${PZ(0.9)} L${PX(-0.65)},${PZ(0.24)}`}
@@ -2404,14 +2075,7 @@ const fishingGear: Hull = {
       />
       {mast(-0.55, 0.97, 0.9)}
       {/* trawl warp to the water */}
-      <line
-        x1={PX(-0.55)}
-        y1={PZ(0.88)}
-        x2={PX(-0.97)}
-        y2={PZ(0.0)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([-0.55, 0.88], [-0.97, 0.0], 0.75)}
       {/* the warp under water, and the net */}
       <line
         x1={PX(-0.97)}
@@ -2470,44 +2134,38 @@ const aground: Hull = {
         strokeWidth={1}
         strokeDasharray="4 2"
       />
-      <path
-        d={d([
+      {shape(
+        [
           [0.95, 0.52],
           [1.0, 0.42],
           [0.86, 0.14],
           [-0.86, 0.02],
           [-0.92, 0.18],
           [-0.92, 0.32],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* forecastle */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.92, 0.5],
           [0.92, 0.6],
           [0.7, 0.6],
           [0.7, 0.48],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.5, 0.88, 0.46)}
       {/* bridge aft */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.32, 0.37],
           [-0.36, 0.68],
           [-0.76, 0.68],
           [-0.78, 0.33],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(-0.55, 1.02, 0.68)}
     </g>
   ),
@@ -2541,8 +2199,8 @@ const diveSupport: Hull = {
   plan: shipPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.94, 0.4],
           [0.98, 0.28],
           [0.84, 0.03],
@@ -2551,36 +2209,30 @@ const diveSupport: Hull = {
           [-0.9, 0.22],
           [0.2, 0.24],
           [0.3, 0.36],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* wheelhouse forward */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.66, 0.36],
           [0.6, 0.56],
           [0.22, 0.56],
           [0.2, 0.3],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.38, 1.19, 0.56)}
       {/* decompression chamber on the dive deck */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.05, 0.24],
           [-0.05, 0.36],
           [-0.32, 0.36],
           [-0.32, 0.23],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {/* A-frame over the stern, its fall to the water */}
       <path
         d={`M${PX(-0.58)},${PZ(0.22)} L${PX(-0.72)},${PZ(0.78) - 6} L${PX(-0.84)},${PZ(0.21)}`}
@@ -2588,22 +2240,8 @@ const diveSupport: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
-      <line
-        x1={PX(-0.72)}
-        y1={PZ(0.74)}
-        x2={PX(-0.96)}
-        y2={PZ(0.64)}
-        stroke={rigStroke}
-        strokeWidth={1.5}
-      />
-      <line
-        x1={PX(-0.96)}
-        y1={PZ(0.64)}
-        x2={PX(-0.96)}
-        y2={PZ(0.0)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
+      {spar([-0.72, 0.74], [-0.96, 0.64], 1.5)}
+      {spar([-0.96, 0.64], [-0.96, 0.0], 0.75)}
       {/* the down-line under water, and the diving stage on it */}
       <line
         x1={PX(-0.96)}
@@ -2614,17 +2252,16 @@ const diveSupport: Hull = {
         strokeWidth={0.75}
         strokeDasharray="3 2"
       />
-      <path
-        d={d([
+      {shape(
+        [
           [-0.92, -0.2],
           [-0.92, -0.26],
           [-1.0, -0.26],
           [-1.0, -0.2],
-        ])}
-        fill="none"
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+        'none',
+      )}
     </g>
   ),
 };
@@ -2674,8 +2311,8 @@ const wingInGround: Hull = {
   ],
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.96, 0.16],
           [0.96, 0.1],
           [0.8, 0.02],
@@ -2683,23 +2320,19 @@ const wingInGround: Hull = {
           [-0.88, 0.1],
           [-0.9, 0.18],
           [0.4, 0.2],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* canopy forward */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.62, 0.19],
           [0.5, 0.3],
           [0.18, 0.3],
           [0.1, 0.18],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.3, 0.94, 0.3)}
       {/* stub wing, seen edge on, and its float */}
       <path
@@ -2715,14 +2348,7 @@ const wingInGround: Hull = {
         stroke={rigStroke}
         strokeWidth={2}
       />
-      <line
-        x1={PX(-0.72)}
-        y1={PZ(0.7)}
-        x2={PX(-0.96)}
-        y2={PZ(0.7)}
-        stroke={rigStroke}
-        strokeWidth={2.5}
-      />
+      {spar([-0.72, 0.7], [-0.96, 0.7], 2.5)}
     </g>
   ),
 };
@@ -2756,8 +2382,8 @@ const restrictedAbility: Hull = {
   plan: shipPlan,
   Profile: () => (
     <g>
-      <path
-        d={d([
+      {shape(
+        [
           [0.94, 0.46],
           [0.98, 0.34],
           [0.86, 0.04],
@@ -2766,64 +2392,43 @@ const restrictedAbility: Hull = {
           [-0.92, 0.26],
           [0.2, 0.28],
           [0.3, 0.4],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1.5}
-      />
+        ],
+        1.5,
+      )}
       {/* bridge and accommodation forward */}
-      <path
-        d={d([
+      {shape(
+        [
           [0.74, 0.42],
           [0.68, 0.64],
           [0.26, 0.64],
           [0.22, 0.34],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {mast(0.52, 1.11, 0.42)}
       {/* crane pedestal on the buoy deck */}
-      <path
-        d={d([
+      {shape(
+        [
           [-0.02, 0.28],
           [-0.02, 0.44],
           [-0.14, 0.44],
           [-0.14, 0.28],
-        ])}
-        fill={hullFill}
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+      )}
       {/* crane boom out over the quarter, the fall and the buoy in the sling */}
-      <line
-        x1={PX(-0.08)}
-        y1={PZ(0.44)}
-        x2={PX(-0.72)}
-        y2={PZ(0.86)}
-        stroke={rigStroke}
-        strokeWidth={2.5}
-      />
-      <line
-        x1={PX(-0.72)}
-        y1={PZ(0.86)}
-        x2={PX(-0.72)}
-        y2={PZ(0.44)}
-        stroke={rigStroke}
-        strokeWidth={0.75}
-      />
-      <path
-        d={d([
+      {spar([-0.08, 0.44], [-0.72, 0.86], 2.5)}
+      {spar([-0.72, 0.86], [-0.72, 0.44], 0.75)}
+      {shape(
+        [
           [-0.66, 0.44],
           [-0.69, 0.32],
           [-0.75, 0.32],
           [-0.78, 0.44],
-        ])}
-        fill="none"
-        stroke={hullStroke}
-        strokeWidth={1}
-      />
+        ],
+        1,
+        'none',
+      )}
       {/* after mast, on the stern */}
       {mast(-0.5, 1.18, 0.27)}
     </g>

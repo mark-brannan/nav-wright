@@ -5,9 +5,6 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateSignals } from 'colregs-engine';
 import type { FactRecord } from 'colregs-engine';
-import type { GeometryData, LightsData } from 'colregs-engine/schema';
-import geometryJson from 'colregs/data/geometry.json' with { type: 'json' };
-import lightsJson from 'colregs/data/lights.json' with { type: 'json' };
 import { allHulls } from '../src/hulls.js';
 import { placeLights } from '../src/placement.js';
 import {
@@ -16,9 +13,7 @@ import {
   changesDisplay,
   unlawfulDisplay,
 } from '../playground/unlawfulDisplays.js';
-
-const lightsData = lightsJson as unknown as LightsData;
-const geometryData = geometryJson as unknown as GeometryData;
+import { geometry as geometryData, lightsData } from './colregsData.js';
 
 const display = (facts: FactRecord, hull = allHulls.powerSmall) =>
   placeLights(

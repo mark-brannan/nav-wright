@@ -1,0 +1,31 @@
+{
+  "file": "american-racer.glb",
+  "name": "American Racer",
+  "kind": "traced",
+  "fidelity": "traced",
+  "source": {
+    "trace": "docs/research/sailboat-lines/american-racer.json",
+    "url": "https://www.loc.gov/pictures/item/ca3463/",
+    "license": "AGPL-3.0"
+  },
+  "hullForm": "break-bulk cargo ship, steel, single screw, six holds, kingposts and booms, house abaft amidships",
+  "propulsion": [
+    "power"
+  ],
+  "shows": [
+    "bridge",
+    "masts",
+    "cranes",
+    "hatches",
+    "lifeboats"
+  ],
+  "loaM": 165.81,
+  "beamM": 22.86,
+  "draftM": 8.23,
+  "nominal": false,
+  "fitLengthM": [
+    133,
+    207
+  ],
+  "aisType": 70
+}

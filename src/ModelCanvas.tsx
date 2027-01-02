@@ -76,6 +76,32 @@ function heelRotation(heel: number): [number, number, number] {
   return [Number.isFinite(heel) ? heel * DEG : 0, 0, 0];
 }
 
+/** What Hull and BlockHull both draw from; see ModelCanvas. */
+interface SceneProps {
+  lengthMeters: number;
+  hull: HullStations;
+  placed: PlacedLight[];
+  anchored: boolean;
+  /** Draw only the lights whose arc holds this bearing; undefined draws all. */
+  inViewAt?: number;
+  /** Mesh opacity, 0 (hidden) .. 1. The lights are never faded. */
+  opacity: number;
+  /** The sea's colour; undefined draws no sea. */
+  sea?: string;
+  horizon?: Horizon;
+  /** See ModelCanvas. */
+  reflection?: Reflection;
+  lightIntensity?: LightIntensity;
+  lightGlow?: LightGlow;
+  unlit?: boolean;
+  flashesPerMinute?: number;
+  flashOnSeconds?: number;
+  heel?: number;
+  topZ?: number;
+  /** Called once the hull is up and the lights are on it. */
+  onReady: () => void;
+}
+
 /** The placed hull and her lights, seated on it. One component because
  * the lights need the mesh's profile, which only exists once the model
  * has loaded — so they arrive together, on the hull, rather than the
@@ -104,34 +130,12 @@ function Hull({
   lightsOnHull = 0,
   topZ,
   onReady,
-}: {
+}: SceneProps & {
   modelUrl: string;
-  lengthMeters: number;
-  hull: HullStations;
-  placed: PlacedLight[];
-  anchored: boolean;
-  /** Draw only the lights whose arc holds this bearing; undefined draws all. */
-  inViewAt?: number;
-  /** Mesh opacity, 0 (hidden) .. 1. The lights are never faded. */
-  opacity: number;
   /** One unlit colour on every face: the silhouette's mesh variant. */
   flat?: boolean;
-  /** The sea's colour; undefined draws no sea. */
-  sea?: string;
-  horizon?: Horizon;
-  /** See ModelCanvas. */
-  reflection?: Reflection;
-  lightIntensity?: LightIntensity;
-  lightGlow?: LightGlow;
-  unlit?: boolean;
-  flashesPerMinute?: number;
-  flashOnSeconds?: number;
-  heel?: number;
   /** See ModelCanvas. */
   lightsOnHull?: number;
-  /** Called once the model has loaded and the lights are on it. */
-  topZ?: number;
-  onReady: () => void;
 }): ReactElement {
   const { scene } = useGLTF(modelUrl);
   useLayoutEffect(onReady, [onReady]);
@@ -286,26 +290,9 @@ function BlockHull({
   heel = 0,
   topZ,
   onReady,
-}: {
-  lengthMeters: number;
+}: SceneProps & {
   spec: BlockSpec;
-  hull: HullStations;
-  placed: PlacedLight[];
-  anchored: boolean;
-  inViewAt?: number;
-  opacity: number;
   soft: boolean;
-  sea?: string;
-  horizon?: Horizon;
-  reflection?: Reflection;
-  lightIntensity?: LightIntensity;
-  lightGlow?: LightGlow;
-  unlit?: boolean;
-  flashesPerMinute?: number;
-  flashOnSeconds?: number;
-  heel?: number;
-  topZ?: number;
-  onReady: () => void;
 }): ReactElement {
   useLayoutEffect(onReady, [onReady]);
   const fit = useMemo(
@@ -965,6 +952,25 @@ export function ModelCanvas({
   const opacity = Math.min(1, Math.max(0, hullOpacity));
   const seenAt = inViewAt === undefined ? undefined : seenFrom;
   const moonlight = night ? moonShare(moon) : 1;
+  const shared = {
+    lengthMeters,
+    hull,
+    placed,
+    anchored,
+    inViewAt: seenAt,
+    opacity,
+    sea,
+    horizon,
+    reflection,
+    lightIntensity,
+    lightGlow,
+    unlit,
+    flashesPerMinute,
+    flashOnSeconds,
+    heel,
+    topZ,
+    onReady: ready,
+  };
   return (
     <ModelErrorBoundary fallback={fallback} onError={onError}>
       <Canvas
@@ -1009,50 +1015,9 @@ export function ModelCanvas({
         )}
         <Suspense fallback={<Pending onPending={setPending} />}>
           {block ? (
-            <BlockHull
-              lengthMeters={lengthMeters}
-              spec={blockSpec}
-              hull={hull}
-              placed={placed}
-              anchored={anchored}
-              inViewAt={seenAt}
-              opacity={opacity}
-              soft={silhouette === 'soft'}
-              sea={sea}
-              horizon={horizon}
-              reflection={reflection}
-              lightIntensity={lightIntensity}
-              lightGlow={lightGlow}
-              unlit={unlit}
-              flashesPerMinute={flashesPerMinute}
-              flashOnSeconds={flashOnSeconds}
-              heel={heel}
-              topZ={topZ}
-              onReady={ready}
-            />
+            <BlockHull {...shared} spec={blockSpec} soft={silhouette === 'soft'} />
           ) : (
-            <Hull
-              modelUrl={modelUrl}
-              lengthMeters={lengthMeters}
-              hull={hull}
-              placed={placed}
-              anchored={anchored}
-              inViewAt={seenAt}
-              opacity={opacity}
-              flat={level}
-              sea={sea}
-              horizon={horizon}
-              reflection={reflection}
-              lightIntensity={lightIntensity}
-              lightGlow={lightGlow}
-              unlit={unlit}
-              flashesPerMinute={flashesPerMinute}
-              flashOnSeconds={flashOnSeconds}
-              heel={heel}
-              lightsOnHull={lightsOnHull}
-              topZ={topZ}
-              onReady={ready}
-            />
+            <Hull modelUrl={modelUrl} {...shared} flat={level} lightsOnHull={lightsOnHull} />
           )}
         </Suspense>
         {postEffectsOn(exposure, bloom) && (
