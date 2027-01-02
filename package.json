@@ -53,7 +53,7 @@
     "projections": "npm run build && node scripts/mesh-projections.mjs"
   },
   "dependencies": {
-    "colregs-engine": "github:mark-brannan/colregs-engine#main",
+    "colregs-engine": "^0.1.14",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
